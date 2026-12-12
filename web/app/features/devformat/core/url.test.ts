@@ -83,6 +83,36 @@ test('裸查询里的空值保留为空字符串', () => {
   expect(pairs.find((pair) => pair.key === 'empty')?.value).toBe('');
 });
 
+test('裸查询 a=1&flag 保留没有等号的 flag', () => {
+  const pairs = queryPairs('a=1&flag');
+  expect(pairs.find((pair) => pair.key === 'flag')?.value).toBe('');
+});
+
+test('裸查询 flag&a=1 解析出 a 的值', () => {
+  const pairs = queryPairs('flag&a=1');
+  expect(pairs.find((pair) => pair.key === 'a')?.value).toBe('1');
+});
+
+test('裸查询 a=1& 只保留 a', () => {
+  expect(
+    queryPairs('a=1&')
+      .map((pair) => pair.key)
+      .join(','),
+  ).toBe('a');
+});
+
+test('裸查询 a=1&&b=2 的键是 a,b', () => {
+  expect(
+    queryPairs('a=1&&b=2')
+      .map((pair) => pair.key)
+      .join(','),
+  ).toBe('a,b');
+});
+
+test('含换行的裸文本不解析出查询参数', () => {
+  expect(queryPairs('a=1\nb=2')).toHaveLength(0);
+});
+
 test('孤立代理项编码的错误码是 invalid-character', () => {
   const result = transformUrl('\uD800', 'component', 'encode');
   expect(result.ok ? null : result.code).toBe('invalid-character');

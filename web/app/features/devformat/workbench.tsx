@@ -141,19 +141,21 @@ export function ResultLine({
   copyName?: string;
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-3 border-b border-border py-2">
-      <span className="text-muted-foreground w-24 shrink-0 text-sm">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-border py-2 sm:grid-cols-[6rem_minmax(0,1fr)_auto]">
+      <span className="text-muted-foreground text-sm sm:col-start-1 sm:row-start-1">
         {label}
       </span>
-      <span className="min-w-0 flex-1 overflow-x-auto font-mono text-base whitespace-nowrap tabular-nums">
+      <span className="col-start-2 row-start-1 sm:col-start-3">
+        <CopyButton
+          text={value}
+          idle={devformatText.copy}
+          name={copyName ?? label}
+          size="sm"
+        />
+      </span>
+      <span className="col-span-2 font-mono text-xs whitespace-nowrap tabular-nums sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:text-sm">
         {value.length > 0 ? value : devformatText.emptyMark}
       </span>
-      <CopyButton
-        text={value}
-        idle={devformatText.copy}
-        name={copyName ?? label}
-        size="sm"
-      />
     </div>
   );
 }
