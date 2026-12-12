@@ -88,6 +88,10 @@ test('未声明服务绑定', () => {
   expect(wrangler().services).toBeUndefined();
 });
 
+test('previews 是空对象，供 wrangler preview 使用', () => {
+  expect(wrangler().previews).toEqual({});
+});
+
 test('缺失静态文件使用 404 页', () => {
   const assets = wrangler().assets as { not_found_handling: string };
   expect(assets.not_found_handling).toBe('404-page');
