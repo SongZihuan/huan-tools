@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import { Button } from '#/components/ui/button.tsx';
-import { PRELOAD_PROMPT_EVENT } from './preload.ts';
+import {
+  clearPreloadPrompt,
+  isPreloadPromptVisible,
+  PRELOAD_PROMPT_EVENT,
+} from './preload.ts';
 import { clientText } from './text.ts';
 
 export function PreloadNotice() {
@@ -9,7 +13,8 @@ export function PreloadNotice() {
   const [visible, setVisible] = useState(false);
   const seenPath = useRef<string | null>(null);
   useEffect(() => {
-    const show = () => setVisible(true);
+    const show = () => setVisible(isPreloadPromptVisible());
+    show();
     window.addEventListener(PRELOAD_PROMPT_EVENT, show);
     return () => window.removeEventListener(PRELOAD_PROMPT_EVENT, show);
   }, []);
@@ -21,6 +26,7 @@ export function PreloadNotice() {
     }
     if (seenPath.current === path) return;
     seenPath.current = path;
+    clearPreloadPrompt();
     setVisible(false);
   }, [location.pathname]);
   if (!visible) return null;
