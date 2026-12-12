@@ -63,10 +63,7 @@ export default function Home() {
 
 function FaqSection() {
   return (
-    <section
-      aria-labelledby="home-faq"
-      className="mx-auto flex w-full max-w-3xl flex-col gap-10"
-    >
+    <section aria-labelledby="home-faq" className="flex w-full flex-col gap-10">
       <h2
         id="home-faq"
         className="font-heading text-center text-2xl font-semibold tracking-tight sm:text-3xl"
