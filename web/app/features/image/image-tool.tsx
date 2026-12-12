@@ -14,6 +14,7 @@ import {
   TabsTrigger,
 } from '#/components/ui/tabs.tsx';
 import { BatchList } from './batch-list.tsx';
+import type { EncodeSettings } from './canvas.ts';
 import { CompareView } from './compare-view.tsx';
 import { outputFileName, uniqueNames } from './core/filename.ts';
 import { zipStore } from './core/zip.ts';
@@ -47,81 +48,152 @@ export function ImageTool() {
 
   return (
     <div className="flex flex-col gap-6">
-      <DropZone
-        compact={batch.sources.length > 0}
-        dragging={dragging}
-        onFiles={(files) => void batch.addFiles(files)}
-        onSample={(kind) => void addSample(kind, batch.addFiles)}
+      <BatchList
+        sources={batch.sources}
+        results={batch.results}
+        selectedId={selected?.id ?? null}
+        onSelect={batch.setSelectedId}
+        onDownload={(id) => downloadOne(batch.sources, batch.results, id)}
       />
-      {batch.sources.length > 0 ? (
-        <Tabs defaultValue="encode">
-          <TabsList>
-            <TabsTrigger value="encode">{imageText.tabEncode}</TabsTrigger>
-            <TabsTrigger value="favicon">{imageText.tabFavicon}</TabsTrigger>
-          </TabsList>
-          <TabsContent value="encode" className="flex flex-col gap-6">
-            <BatchList
-              sources={batch.sources}
-              results={batch.results}
-              selectedId={selected?.id ?? null}
-              onSelect={batch.setSelectedId}
-              onDownload={(id) => downloadOne(batch.sources, batch.results, id)}
-            />
-            <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-              <EncodeControls
-                settings={batch.settings}
-                webpSupported={batch.webpSupported}
-                onChange={batch.patchSettings}
-              />
-              <div className="flex min-w-0 flex-col gap-4">
-                {selected ? (
-                  <ResultStats source={selected} result={selectedResult} />
-                ) : null}
-                {selected && selectedResult?.url ? (
-                  <CompareView
-                    beforeUrl={selected.url}
-                    afterUrl={selectedResult.url}
-                  />
-                ) : null}
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                disabled={!canDownload(selectedResult)}
-                onClick={() => {
-                  if (!selected) return;
-                  downloadOne(batch.sources, batch.results, selected.id);
-                }}
-              >
-                {imageText.downloadCurrent}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!readyToPack(batch.sources, batch.results)}
-                onClick={() =>
-                  void downloadArchive(batch.sources, batch.results)
-                }
-              >
-                {imageText.downloadAll}
-              </Button>
-              <Button type="button" variant="outline" onClick={batch.clear}>
-                {imageText.clear}
-              </Button>
-            </div>
-          </TabsContent>
-          <TabsContent value="favicon">
-            <FaviconPanel
-              source={selected}
-              entry={cachedFavicon(favicons.entries, selected)}
-              onEntry={favicons.save}
-            />
-          </TabsContent>
-        </Tabs>
-      ) : null}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <PreviewStage
+          source={selected}
+          result={selectedResult}
+          dragging={dragging}
+          onFiles={(files) => void batch.addFiles(files)}
+          onSample={(kind) => void addSample(kind, batch.addFiles)}
+        />
+        <ControlColumn
+          source={selected}
+          result={selectedResult}
+          sources={batch.sources}
+          results={batch.results}
+          settings={batch.settings}
+          webpSupported={batch.webpSupported}
+          faviconEntry={cachedFavicon(favicons.entries, selected)}
+          onSettings={batch.patchSettings}
+          onFavicon={favicons.save}
+          onClear={batch.clear}
+        />
+      </div>
       <ErrorDialog errors={batch.errors} onClose={batch.dismissErrors} />
     </div>
+  );
+}
+
+function PreviewStage({
+  source,
+  result,
+  dragging,
+  onFiles,
+  onSample,
+}: {
+  source: SourceImage | null;
+  result: EncodeResult | undefined;
+  dragging: boolean;
+  onFiles: (files: FileList) => void;
+  onSample: (kind: SampleKind) => void;
+}) {
+  if (!source) {
+    return (
+      <DropZone dragging={dragging} onFiles={onFiles} onSample={onSample} />
+    );
+  }
+  if (result?.url) {
+    return <CompareView beforeUrl={source.url} afterUrl={result.url} />;
+  }
+  return (
+    <div className="border-border flex h-full min-h-80 flex-col gap-3 rounded-[min(var(--radius-4xl),24px)] border p-4">
+      <img
+        src={source.url}
+        alt=""
+        className="max-h-[32rem] w-full rounded-2xl object-contain"
+      />
+      <p className="text-muted-foreground text-sm">{imageText.processing}</p>
+    </div>
+  );
+}
+
+function ControlColumn({
+  source,
+  result,
+  sources,
+  results,
+  settings,
+  webpSupported,
+  faviconEntry,
+  onSettings,
+  onFavicon,
+  onClear,
+}: {
+  source: SourceImage | null;
+  result: EncodeResult | undefined;
+  sources: readonly SourceImage[];
+  results: Record<string, EncodeResult>;
+  settings: EncodeSettings;
+  webpSupported: boolean;
+  faviconEntry: FaviconEntry | undefined;
+  onSettings: (partial: Partial<EncodeSettings>) => void;
+  onFavicon: (id: string, entry: FaviconEntry) => void;
+  onClear: () => void;
+}) {
+  const idle = sources.length === 0;
+  return (
+    <Tabs defaultValue="encode">
+      <TabsList>
+        <TabsTrigger value="encode">{imageText.tabEncode}</TabsTrigger>
+        <TabsTrigger value="favicon">{imageText.tabFavicon}</TabsTrigger>
+      </TabsList>
+      <TabsContent value="encode" className="flex flex-col gap-4">
+        {idle ? (
+          <p className="text-muted-foreground text-sm">
+            {imageText.needsImage}
+          </p>
+        ) : null}
+        <EncodeControls
+          settings={settings}
+          webpSupported={webpSupported}
+          disabled={idle}
+          onChange={onSettings}
+        />
+        {source ? <ResultStats source={source} result={result} /> : null}
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            disabled={!canDownload(result)}
+            onClick={() => {
+              if (!source) return;
+              downloadOne(sources, results, source.id);
+            }}
+          >
+            {imageText.downloadCurrent}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!readyToPack(sources, results)}
+            onClick={() => void downloadArchive(sources, results)}
+          >
+            {imageText.downloadAll}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={idle}
+            onClick={onClear}
+          >
+            {imageText.clear}
+          </Button>
+        </div>
+      </TabsContent>
+      <TabsContent value="favicon">
+        <FaviconPanel
+          source={source}
+          entry={faviconEntry}
+          onEntry={onFavicon}
+        />
+      </TabsContent>
+    </Tabs>
   );
 }
 

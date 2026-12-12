@@ -10,7 +10,7 @@ export const imageText = {
   dropTitle: '把图片拖到这里',
   dropHint: '或点击选择，也可粘贴剪贴板图片',
   chooseFiles: '选择图片',
-  samplesHeading: '用示例图试一下',
+  samplePrompt: '没有现成图？',
   sampleGeometry: '渐变几何',
   sampleCard: '界面卡片',
   sampleGeometryFile: '示例-几何.png',
@@ -53,7 +53,7 @@ export const imageText = {
   faviconGenerate: '生成 Favicon',
   faviconPack: '打包下载',
   faviconArchive: 'favicon.zip',
-  faviconEmpty: '先添加一张图片。',
+  needsImage: '先添加一张图片。',
   faviconWorking: '正在生成',
   faviconSizes: '16、32、180、512 的 PNG，以及多尺寸 ICO',
 } as const;

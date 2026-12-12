@@ -22,10 +22,12 @@ import { imageText } from './text.ts';
 export function EncodeControls({
   settings,
   webpSupported,
+  disabled = false,
   onChange,
 }: {
   settings: EncodeSettings;
   webpSupported: boolean;
+  disabled?: boolean;
   onChange: (partial: Partial<EncodeSettings>) => void;
 }) {
   const png = settings.format === 'png';
@@ -36,6 +38,7 @@ export function EncodeControls({
         <FormatToggle
           format={settings.format}
           webpSupported={webpSupported}
+          disabled={disabled}
           onChange={onChange}
         />
         {webpSupported ? null : (
@@ -51,7 +54,7 @@ export function EncodeControls({
           max={MAX_QUALITY}
           step={1}
           value={settings.quality}
-          disabled={png}
+          disabled={disabled || png}
           aria-label={imageText.qualityLabel}
           onValueChange={(value) => {
             const next = typeof value === 'number' ? value : value[0];
@@ -66,18 +69,21 @@ export function EncodeControls({
         id="max-width"
         label={imageText.maxWidth}
         limit={settings.maxWidth}
+        disabled={disabled}
         onLimit={(maxWidth) => onChange({ maxWidth })}
       />
       <LimitField
         id="max-height"
         label={imageText.maxHeight}
         limit={settings.maxHeight}
+        disabled={disabled}
         onLimit={(maxHeight) => onChange({ maxHeight })}
       />
       <Field orientation="horizontal">
         <Switch
           id="keep-aspect"
           checked={settings.keepAspect}
+          disabled={disabled}
           onCheckedChange={(checked) => onChange({ keepAspect: checked })}
         />
         <FieldLabel htmlFor="keep-aspect">{imageText.keepAspect}</FieldLabel>
@@ -89,16 +95,20 @@ export function EncodeControls({
 function FormatToggle({
   format,
   webpSupported,
+  disabled,
   onChange,
 }: {
   format: OutputFormat;
   webpSupported: boolean;
+  disabled: boolean;
   onChange: (partial: Partial<EncodeSettings>) => void;
 }) {
   return (
     <ToggleGroup
       value={[format]}
+      disabled={disabled}
       onValueChange={(groupValue) => {
+        if (disabled) return;
         const next = groupValue[0];
         if (!isFormat(next) || (next === 'webp' && !webpSupported)) return;
         onChange({ format: next });
@@ -109,7 +119,7 @@ function FormatToggle({
         <ToggleGroupItem
           key={item}
           value={item}
-          disabled={item === 'webp' && !webpSupported}
+          disabled={disabled || (item === 'webp' && !webpSupported)}
         >
           {formatDisplayName(item)}
         </ToggleGroupItem>
@@ -122,11 +132,13 @@ function LimitField({
   id,
   label,
   limit,
+  disabled,
   onLimit,
 }: {
   id: string;
   label: string;
   limit: number | null;
+  disabled: boolean;
   onLimit: (limit: number | null) => void;
 }) {
   const [text, setText] = useState(limitText(limit));
@@ -142,6 +154,7 @@ function LimitField({
         id={id}
         inputMode="numeric"
         placeholder={imageText.unlimited}
+        disabled={disabled}
         value={text}
         onChange={(event) => {
           const next = event.currentTarget.value;

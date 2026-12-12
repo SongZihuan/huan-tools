@@ -5,4 +5,5 @@
  */
 export { SiteFooter } from './site-footer.tsx';
 export { SiteHeader } from './site-header.tsx';
+export { ToolLinkCard } from './tool-link-card.tsx';
 export { ToolPage } from './tool-page.tsx';
