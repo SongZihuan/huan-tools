@@ -6,10 +6,15 @@
  */
 
 export {
+  afterSuccessfulLoad,
+  applyPreloadFailure,
+  clearStalePreloadPrompt,
+  initialPreloadMemory,
   isFontOrImage,
   PRELOAD_PROMPT_EVENT,
   PRELOAD_PROMPT_KEY,
   PRELOAD_RETRY_KEY,
+  type PreloadMemory,
   preloadAction,
   shouldReloadPreloadError,
 } from './preload.ts';
