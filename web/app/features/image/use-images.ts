@@ -11,6 +11,7 @@ import { errorCode, type ImageErrorCode } from './core/errors.ts';
 import { type OutputFormat, outputMatchesSource } from './core/filename.ts';
 import { inspectImageFile, type LoadOutcome } from './load-file.ts';
 import { revokeAll, revokeUrl, trackUrl } from './object-url.ts';
+import { claimProcessed, encodeProcessedKey } from './processed-report.ts';
 import { imageText } from './text.ts';
 
 export type SourceImage = {
@@ -61,6 +62,7 @@ export function useImageBatch() {
   const tokenRef = useRef(0);
   const generationRef = useRef(0);
   const liveRef = useRef(new Set<string>());
+  const reportedRef = useRef(new Set<string>());
 
   useEffect(() => {
     const live = liveRef.current;
@@ -91,6 +93,7 @@ export function useImageBatch() {
         token,
         tokenRef,
         liveRef.current,
+        reportedRef.current,
         setResults,
       );
     }, REENCODE_DEBOUNCE_MS);
@@ -217,6 +220,7 @@ async function encodeAll(
   token: number,
   tokenRef: { current: number },
   live: Set<string>,
+  reported: Set<string>,
   setResults: (
     value: (prev: Record<string, EncodeResult>) => Record<string, EncodeResult>,
   ) => void,
@@ -225,7 +229,15 @@ async function encodeAll(
   for (const source of sources) {
     if (token !== tokenRef.current) return;
     setResults((prev) => markProcessing(prev, source.id));
-    await encodeOne(source, effective, token, tokenRef, live, setResults);
+    await encodeOne(
+      source,
+      effective,
+      token,
+      tokenRef,
+      live,
+      reported,
+      setResults,
+    );
   }
 }
 
@@ -235,6 +247,7 @@ async function encodeOne(
   token: number,
   tokenRef: { current: number },
   live: Set<string>,
+  reported: Set<string>,
   setResults: (
     value: (prev: Record<string, EncodeResult>) => Record<string, EncodeResult>,
   ) => void,
@@ -255,16 +268,26 @@ async function encodeOne(
       height: encoded.height,
     };
     setResults((prev) => commitReady(prev, source.id, ready, live));
-    track('tool_processed', {
-      tool: 'image',
-      action: outputMatchesSource(source.blob.type, settings.format)
-        ? 'compress'
-        : 'convert',
-    });
+    reportEncode(source, settings, reported);
   } catch (caught) {
     if (token !== tokenRef.current) return;
     setResults((prev) => commitError(prev, source.id, errorCode(caught), live));
   }
+}
+
+function reportEncode(
+  source: SourceImage,
+  settings: EncodeSettings,
+  reported: Set<string>,
+): void {
+  if (!claimProcessed(reported, encodeProcessedKey(source.id, settings)))
+    return;
+  track('tool_processed', {
+    tool: 'image',
+    action: outputMatchesSource(source.blob.type, settings.format)
+      ? 'compress'
+      : 'convert',
+  });
 }
 
 function markProcessing(

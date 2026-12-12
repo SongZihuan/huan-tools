@@ -73,6 +73,7 @@ export type ProductAnalyticsDeps = {
   readonly load: () => Promise<CaptureClient>;
   readonly schedule: (run: () => void) => void;
   readonly now?: () => Date;
+  readonly deliverOutbound?: (target: OutboundTarget) => void;
 };
 
 export type ProductAnalytics = {
@@ -126,6 +127,26 @@ export function buildPosthogConfig(origin: string): Partial<PostHogConfig> {
       return { ...event, properties: redactUrlProperties(event.properties) };
     },
   };
+}
+
+function deliverIfOutbound(
+  name: AnalyticsEventName,
+  props: object,
+  client: CaptureClient | null,
+  deliver: ((target: OutboundTarget) => void) | undefined,
+): boolean {
+  if (client || name !== 'outbound_clicked' || !deliver) return false;
+  const target = outboundTargetOf(props);
+  if (target) deliver(target);
+  return true;
+}
+
+function outboundTargetOf(props: object): OutboundTarget | null {
+  if (!('target' in props)) return null;
+  const target = props.target;
+  if (target === 'song_zh' || target === 'github' || target === 'x')
+    return target;
+  return null;
 }
 
 function redactUrlProperties(
@@ -182,22 +203,28 @@ export function createProductAnalytics(
     }
   };
 
+  const enqueue = (event: Pending) => {
+    if (client) {
+      send(event);
+      return;
+    }
+    queue.push(event);
+    if (queue.length > ANALYTICS_QUEUE_LIMIT) queue.shift();
+  };
+
   return {
     enabled,
     track(name, props) {
       if (!enabled) return;
       try {
-        const event: Pending = {
+        if (deliverIfOutbound(name, props, client, deps.deliverOutbound)) {
+          return;
+        }
+        enqueue({
           name,
           properties: sanitizeEventProperties(props),
           at: (deps.now ?? (() => new Date()))(),
-        };
-        if (client) {
-          send(event);
-          return;
-        }
-        queue.push(event);
-        if (queue.length > ANALYTICS_QUEUE_LIMIT) queue.shift();
+        });
       } catch {
         // 统计出错不能影响页面。
       }

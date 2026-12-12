@@ -6,6 +6,17 @@ export function isDevformatTab(value: string): value is DevformatTab {
   return (devformatTabs as readonly string[]).includes(value);
 }
 
+export function tabQuery(tab: DevformatTab): string {
+  return `?tab=${tab}`;
+}
+
+/** 哈希里若是合法标签，改写成只含 tab 的查询。其他哈希不处理。 */
+export function hashTabSearch(hash: string): string | null {
+  const tab = tabFromLocation('', hash);
+  if (!tab) return null;
+  return tabQuery(tab);
+}
+
 /** 查询参数优先。哈希支持 `#timestamp` 和 `#tab=timestamp`。 */
 export function tabFromLocation(
   search: string,

@@ -19,14 +19,24 @@ function fakeEnv(
 ) {
   const scripts: Array<{ async: boolean; src: string }> = [];
   const listeners = new Map<string, () => void>();
+  const replaced: string[] = [];
   let idle: (() => void) | null = null;
   let idleCancelled = false;
+  const location = { hostname, href };
   const win: AnalyticsWindow & {
     fireLoad: () => void;
     runIdle: () => void;
     idleCancelled: () => boolean;
   } = {
-    location: { hostname, href },
+    location,
+    history: {
+      state: null,
+      replaceState(_data, _unused, url) {
+        if (typeof url !== 'string') return;
+        replaced.push(url);
+        location.href = url;
+      },
+    },
     addEventListener(type, listener) {
       listeners.set(type, listener);
     },
@@ -72,7 +82,7 @@ function fakeEnv(
     },
   };
   const env: AnalyticsEnv = { window: win, document: doc };
-  return { env, scripts, win };
+  return { env, scripts, win, replaced };
 }
 
 function configCall(win: AnalyticsWindow) {
@@ -239,5 +249,40 @@ describe('空闲调度', () => {
     const stop = scheduleGoogleAnalytics('G-TEST', env);
     stop();
     expect(win.idleCancelled()).toBe(true);
+  });
+
+  test('注入前去掉敏感查询和 hash，并保留 tab', () => {
+    const { env, replaced } = fakeEnv(
+      GA_PRODUCTION_HOST,
+      'complete',
+      `https://${GA_PRODUCTION_HOST}/devformat/?tab=json&q=secret#note`,
+    );
+    scheduleGoogleAnalytics('G-TEST', env);
+    expect(replaced[0]).toBe(
+      `https://${GA_PRODUCTION_HOST}/devformat/?tab=json`,
+    );
+  });
+
+  test('空闲注入时 page_location 已经去掉 q', () => {
+    const { env, win } = fakeEnv(
+      GA_PRODUCTION_HOST,
+      'complete',
+      `https://${GA_PRODUCTION_HOST}/devformat/?tab=json&q=secret#note`,
+    );
+    scheduleGoogleAnalytics('G-TEST', env);
+    win.runIdle();
+    expect(configCall(win)[2]?.page_location).toBe(
+      `https://${GA_PRODUCTION_HOST}/devformat/?tab=json`,
+    );
+  });
+
+  test('干净地址不改写历史', () => {
+    const { env, replaced } = fakeEnv(
+      GA_PRODUCTION_HOST,
+      'complete',
+      `https://${GA_PRODUCTION_HOST}/image/`,
+    );
+    scheduleGoogleAnalytics('G-TEST', env);
+    expect(replaced).toEqual([]);
   });
 });
