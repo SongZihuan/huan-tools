@@ -1,4 +1,5 @@
 import type { JsonErrorCode } from './core/json.ts';
+import type { UrlErrorCode } from './core/url.ts';
 
 export const devformatText = {
   title: '开发者格式工具',
@@ -12,6 +13,8 @@ export const devformatText = {
   },
   sample: '载入示例',
   copy: '复制',
+  copied: '已复制',
+  copyFailed: '复制失败',
   copyResult: '复制结果',
   clear: '清空',
   fillInput: '回填到输入',
@@ -20,11 +23,6 @@ export const devformatText = {
   output: '输出',
   emptyMark: '—',
   copyNamed: (name: string) => `复制${name}`,
-  copyNotice: {
-    copied: { title: '已复制', detail: '内容已写入剪贴板。' },
-    failed: { title: '复制失败', detail: '浏览器没有允许写入剪贴板。' },
-    empty: { title: '没有可复制的内容', detail: '请先得到结果，再复制。' },
-  },
   json: {
     indentLabel: '缩进',
     indent2: '2 空格',
@@ -80,6 +78,7 @@ export const devformatText = {
       'invalid-timestamp': '请输入整数时间戳',
       'out-of-range': '这个时间戳超出可表示范围',
       'invalid-date': '请输入有效的日期时间',
+      'missing-local': '这个本地时间在所选时区不存在',
     },
   },
   base64: {
@@ -102,6 +101,7 @@ export const devformatText = {
     query: '查询参数',
     errors: {
       'invalid-percent': '百分号编码不完整或含有非法字符',
-    },
+      'invalid-character': '文本含有无法编码的字符',
+    } satisfies Record<UrlErrorCode, string>,
   },
 } as const;

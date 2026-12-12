@@ -41,10 +41,11 @@ export type DateToTimestamp =
       readonly iso: string;
       readonly readable: string;
     }
-  | { readonly ok: false; readonly code: 'invalid-date' };
+  | { readonly ok: false; readonly code: 'invalid-date' | 'missing-local' };
 
 const INTEGER = /^-?\d+$/;
-const LOCAL_VALUE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/;
+const LOCAL_VALUE =
+  /^([+-]?\d{4,})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/;
 const MAX_EPOCH_MS = 8_640_000_000_000_000n;
 
 type WallTime = {
@@ -90,6 +91,7 @@ export function zonedToTimestamp(
 ): DateToTimestamp {
   if (!validParts(parts)) return { ok: false, code: 'invalid-date' };
   const epoch = epochFromWall(parts, timeZone);
+  if (epoch === 'missing-local') return { ok: false, code: 'missing-local' };
   if (epoch == null) return { ok: false, code: 'invalid-date' };
   return {
     ok: true,
@@ -133,8 +135,11 @@ function epochMs(
   return Number(epoch);
 }
 
-function epochFromWall(parts: ZonedParts, timeZone: string): number | null {
-  const utcGuess = Date.UTC(
+function epochFromWall(
+  parts: ZonedParts,
+  timeZone: string,
+): number | 'missing-local' | null {
+  const utcGuess = utcMillis(
     parts.year,
     parts.month - 1,
     parts.day,
@@ -143,11 +148,30 @@ function epochFromWall(parts: ZonedParts, timeZone: string): number | null {
     parts.second,
     parts.millisecond,
   );
+  if (!Number.isFinite(utcGuess)) return null;
   const first = utcGuess - zoneOffsetMs(utcGuess, timeZone);
   const second = utcGuess - zoneOffsetMs(first, timeZone);
   const epoch = second === first ? first : second;
   if (!Number.isFinite(epoch)) return null;
+  if (!sameWall(epoch, parts, timeZone)) return 'missing-local';
   return epoch;
+}
+
+function sameWall(
+  epochMsValue: number,
+  parts: ZonedParts,
+  timeZone: string,
+): boolean {
+  const wall = wallClock(epochMsValue, timeZone);
+  return (
+    wall.year === parts.year &&
+    wall.month === parts.month &&
+    wall.day === parts.day &&
+    wall.hour === parts.hour &&
+    wall.minute === parts.minute &&
+    wall.second === parts.second &&
+    millisecondWithinSecond(epochMsValue) === parts.millisecond
+  );
 }
 
 function isoOf(epochMsValue: number, timeZone: string): string {
@@ -164,7 +188,11 @@ function readableOf(epochMsValue: number, timeZone: string): string {
 }
 
 function datePart(wall: WallTime): string {
-  return `${pad(wall.year, 4)}-${pad(wall.month)}-${pad(wall.day)}`;
+  return `${yearText(wall.year)}-${pad(wall.month)}-${pad(wall.day)}`;
+}
+
+function yearText(year: number): string {
+  return pad(year, year < 0 ? 6 : 4);
 }
 
 function timePart(wall: WallTime): string {
@@ -173,7 +201,7 @@ function timePart(wall: WallTime): string {
 
 function zoneOffsetMs(epochMsValue: number, timeZone: string): number {
   const wall = wallClock(epochMsValue, timeZone);
-  const asUtc = Date.UTC(
+  const asUtc = utcMillis(
     wall.year,
     wall.month - 1,
     wall.day,
@@ -188,7 +216,7 @@ function zoneOffsetMs(epochMsValue: number, timeZone: string): number {
 function wallClock(epochMsValue: number, timeZone: string): WallTime {
   const map = partMap(epochMsValue, timeZone);
   const wall = {
-    year: numberPart(map, 'year'),
+    year: isoYear(map.get('era'), numberPart(map, 'year')),
     month: numberPart(map, 'month'),
     day: numberPart(map, 'day'),
     hour: numberPart(map, 'hour'),
@@ -196,7 +224,7 @@ function wallClock(epochMsValue: number, timeZone: string): WallTime {
     second: numberPart(map, 'second'),
   };
   if (wall.hour !== 24) return wall;
-  const rolled = new Date(Date.UTC(wall.year, wall.month - 1, wall.day + 1));
+  const rolled = utcDate(wall.year, wall.month - 1, wall.day + 1);
   return {
     year: rolled.getUTCFullYear(),
     month: rolled.getUTCMonth() + 1,
@@ -207,11 +235,52 @@ function wallClock(epochMsValue: number, timeZone: string): WallTime {
   };
 }
 
+function isoYear(era: string | undefined, year: number): number {
+  if (era === 'BC') return 1 - year;
+  return year;
+}
+
+function utcDate(
+  year: number,
+  monthIndex: number,
+  day: number,
+  hour = 0,
+  minute = 0,
+  second = 0,
+  millisecond = 0,
+): Date {
+  const date = new Date(0);
+  date.setUTCFullYear(year, monthIndex, day);
+  date.setUTCHours(hour, minute, second, millisecond);
+  return date;
+}
+
+function utcMillis(
+  year: number,
+  monthIndex: number,
+  day: number,
+  hour = 0,
+  minute = 0,
+  second = 0,
+  millisecond = 0,
+): number {
+  return utcDate(
+    year,
+    monthIndex,
+    day,
+    hour,
+    minute,
+    second,
+    millisecond,
+  ).getTime();
+}
+
 function partMap(epochMsValue: number, timeZone: string): Map<string, string> {
   const dtf = new Intl.DateTimeFormat('en-US', {
     timeZone,
     hourCycle: 'h23',
     year: 'numeric',
+    era: 'short',
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
@@ -240,12 +309,17 @@ function offsetSuffix(offsetMs: number): string {
   const absolute = Math.abs(offsetMs);
   const hours = Math.floor(absolute / 3_600_000);
   const minutes = Math.floor((absolute % 3_600_000) / 60_000);
-  return `${sign}${pad(hours)}:${pad(minutes)}`;
+  const seconds = Math.floor((absolute % 60_000) / 1000);
+  const clock = `${sign}${pad(hours)}:${pad(minutes)}`;
+  return seconds === 0 ? clock : `${clock}:${pad(seconds)}`;
 }
 
 function pad(value: number, width = 2): string {
-  const text = String(Math.trunc(value));
-  return text.length >= width ? text : text.padStart(width, '0');
+  const truncated = Math.trunc(value);
+  const sign = truncated < 0 ? '-' : '';
+  const digits = String(Math.abs(truncated));
+  const body = digits.length >= width ? digits : digits.padStart(width, '0');
+  return sign + body;
 }
 
 function validParts(parts: ZonedParts): boolean {
@@ -268,7 +342,7 @@ function validClock(parts: ZonedParts): boolean {
 }
 
 function sameUtcDay(parts: ZonedParts): boolean {
-  const probe = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
+  const probe = utcDate(parts.year, parts.month - 1, parts.day);
   return (
     probe.getUTCFullYear() === parts.year &&
     probe.getUTCMonth() === parts.month - 1 &&

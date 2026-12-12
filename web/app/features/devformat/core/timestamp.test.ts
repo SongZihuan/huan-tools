@@ -152,3 +152,82 @@ test('缺少秒的 datetime-local 补成 0 秒', () => {
 test('空字符串不能解析为日期时间', () => {
   expect(partsFromLocalValue('')).toBeNull();
 });
+
+test('纽约 2024-03-10 02:30 的错误码是 missing-local', () => {
+  const result = zonedToTimestamp(
+    {
+      year: 2024,
+      month: 3,
+      day: 10,
+      hour: 2,
+      minute: 30,
+      second: 0,
+      millisecond: 0,
+    },
+    'America/New_York',
+  );
+  expect(result.ok ? null : result.code).toBe('missing-local');
+});
+
+test('公元 0 年 1 月 1 日的 ISO 年份是 0000', () => {
+  const result = zonedToTimestamp(
+    {
+      year: 0,
+      month: 1,
+      day: 1,
+      hour: 0,
+      minute: 0,
+      second: 0,
+      millisecond: 0,
+    },
+    'UTC',
+  );
+  expect(result.ok ? result.iso : null).toBe('0000-01-01T00:00:00.000Z');
+});
+
+test('公元 99 年 1 月 1 日的 ISO 年份是 0099', () => {
+  const result = zonedToTimestamp(
+    {
+      year: 99,
+      month: 1,
+      day: 1,
+      hour: 0,
+      minute: 0,
+      second: 0,
+      millisecond: 0,
+    },
+    'UTC',
+  );
+  expect(result.ok ? result.iso : null).toBe('0099-01-01T00:00:00.000Z');
+});
+
+test('公元前 1 年的 ISO 年份写成 -000001', () => {
+  const result = zonedToTimestamp(
+    {
+      year: -1,
+      month: 1,
+      day: 1,
+      hour: 0,
+      minute: 0,
+      second: 0,
+      millisecond: 0,
+    },
+    'UTC',
+  );
+  expect(result.ok ? result.iso : null).toBe('-000001-01-01T00:00:00.000Z');
+});
+
+test('10000-01-01T00:00 解析出的年份是 10000', () => {
+  expect(partsFromLocalValue('10000-01-01T00:00')?.year).toBe(10000);
+});
+
+test('1880 年纽约本地平均时的 ISO 偏移保留秒', () => {
+  const result = timestampToZoned(
+    String(Date.UTC(1880, 0, 1, 17, 0, 0)),
+    'milliseconds',
+    'America/New_York',
+  );
+  expect(result.ok ? result.iso : null).toBe(
+    '1880-01-01T12:03:58.000-04:56:02',
+  );
+});

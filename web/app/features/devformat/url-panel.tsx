@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Field, FieldLabel } from '#/components/ui/field.tsx';
-import { CopyNotice, useCopy } from './copy-notice.tsx';
 import {
   type QueryPair,
   queryPairs,
@@ -23,7 +22,6 @@ const modeOptions: readonly { value: UrlMode; label: string }[] = [
 ];
 
 export function UrlPanel() {
-  const copy = useCopy();
   const [input, setInput] = useState('');
   const [direction, setDirection] = useState<UrlDirection>('encode');
   const [mode, setMode] = useState<UrlMode>('component');
@@ -61,7 +59,7 @@ export function UrlPanel() {
           },
           {
             label: devformatText.copyResult,
-            onClick: () => void copy.copy(output),
+            copyText: output,
             disabled: output.length === 0,
             primary: true,
           },
@@ -91,11 +89,10 @@ export function UrlPanel() {
           label={devformatText.output}
           value={output}
           readOnly
-          onCopy={(text) => void copy.copy(text)}
+          copyable
         />
       </div>
       <QueryList pairs={queryPairs(plain)} />
-      <CopyNotice status={copy.status} onClose={copy.close} />
     </div>
   );
 }
