@@ -32,7 +32,7 @@ export function EncodeControls({
 }) {
   const png = settings.format === 'png';
   return (
-    <FieldGroup>
+    <FieldGroup className="gap-8">
       <Field>
         <FieldLabel>{imageText.formatLabel}</FieldLabel>
         <FormatToggle

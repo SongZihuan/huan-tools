@@ -60,7 +60,7 @@ export function ImageTool() {
         onSelect={batch.setSelectedId}
         onDownload={(id) => downloadOne(batch.sources, batch.results, id)}
       />
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
         <PreviewStage
           source={selected}
           result={selectedResult}
@@ -167,12 +167,12 @@ function ControlColumn({
 }) {
   const idle = sources.length === 0;
   return (
-    <Tabs defaultValue="encode">
+    <Tabs defaultValue="encode" className="gap-5">
       <TabsList>
         <TabsTrigger value="encode">{imageText.tabEncode}</TabsTrigger>
         <TabsTrigger value="favicon">{imageText.tabFavicon}</TabsTrigger>
       </TabsList>
-      <TabsContent value="encode" className="flex flex-col gap-4">
+      <TabsContent value="encode" className="flex flex-col gap-6">
         {idle ? (
           <p className="text-muted-foreground text-sm">
             {imageText.needsImage}

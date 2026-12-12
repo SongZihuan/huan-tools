@@ -9,7 +9,7 @@ export function meta() {
 
 export default function Privacy() {
   return (
-    <article className="flex flex-col gap-6">
+    <article className="flex flex-col gap-6 pt-12 sm:pt-16">
       <h1 className="font-heading text-3xl font-semibold tracking-tight">
         {legalText.privacyTitle}
       </h1>
