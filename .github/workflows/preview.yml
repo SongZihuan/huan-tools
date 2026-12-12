@@ -1,5 +1,7 @@
 # 目标为 main 的同仓库非草稿 PR 用 Workers Previews 部署为 pr-<PR 号>。
-# 构建传入 SITE_NOINDEX=1 与 Variable PREVIEW_SITE_URL。关闭、合并或转回草稿时删除。
+# 构建传入 SITE_NOINDEX=1。SITE_URL 默认是
+# https://pr-<PR 号>-huan-tools.songzihuan.workers.dev，Variable PREVIEW_SITE_URL 可覆盖。
+# 账号 ID 与 Worker 名在工作流里有默认值，Variables 可覆盖。关闭、合并或转回草稿时删除。
 # fork 的 PR 不部署。Secret 只读取，不修改。
 
 name: 预览版本发布
@@ -20,14 +22,14 @@ permissions:
 
 env:
   TZ: Asia/Shanghai
-  CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-  WORKER_NAME: ${{ vars.WORKER_NAME }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '0456c60bd8af48fee4d99b3a98b88552' }}
+  WORKER_NAME: ${{ vars.WORKER_NAME || 'huan-tools' }}
   PR_NUMBER: ${{ github.event.pull_request.number }}
   PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
   COMMENT_MARKER: "<!-- preview-deploy -->"
   WRANGLER_VERSION: ${{ vars.WRANGLER_VERSION || '4.170.0' }}
   SITE_NOINDEX: "1"
-  SITE_URL: ${{ vars.PREVIEW_SITE_URL }}
+  SITE_URL: "${{ vars.PREVIEW_SITE_URL || format('https://pr-{0}-huan-tools.songzihuan.workers.dev', github.event.pull_request.number) }}"
 
 defaults:
   run:
@@ -70,14 +72,6 @@ jobs:
             proceed=true
           fi
           echo "proceed=${proceed}" >> "$GITHUB_OUTPUT"
-
-      - name: 确认预览变量
-        if: steps.state.outputs.proceed == 'true'
-        run: |
-          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$WORKER_NAME" ] || [ -z "$SITE_URL" ]; then
-            echo "::error::需要 Variables CLOUDFLARE_ACCOUNT_ID、WORKER_NAME 与 PREVIEW_SITE_URL。不要把值写进工作流。"
-            exit 1
-          fi
 
       - name: 检出代码仓库
         uses: actions/checkout@v7
@@ -226,14 +220,6 @@ jobs:
             echo "::notice::PR 当前仍打开且不是草稿，预览应保留，本次下线跳过"
           fi
           echo "proceed=${proceed}" >> "$GITHUB_OUTPUT"
-
-      - name: 确认预览变量
-        if: steps.state.outputs.proceed == 'true'
-        run: |
-          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ] || [ -z "$WORKER_NAME" ]; then
-            echo "::error::需要 Variables CLOUDFLARE_ACCOUNT_ID 与 WORKER_NAME。不要把值写进工作流。"
-            exit 1
-          fi
 
       - name: 设置 Node.js
         uses: actions/setup-node@v7

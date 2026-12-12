@@ -171,7 +171,7 @@
 部署由 GitHub Actions 驱动。工作流内 `TZ=Asia/Shanghai`。
 
 - **检查（`test.yml`）**：目标为 `main` 的 PR（含草稿）以及推送到 `main`，运行检查、测试和构建，不部署。`release.yml` 复用它。
-- **预览（`preview.yml`）**：目标为 `main` 的同仓库非草稿 PR 用 `wrangler preview` 部署为 Workers Preview `pr-<PR 号>`，构建传入 `SITE_URL` 与 `SITE_NOINDEX=1`，访问统计不上报。PR 关闭、合并或转回草稿时删除预览。fork 的 PR 不部署。
+- **预览（`preview.yml`）**：目标为 `main` 的同仓库非草稿 PR 用 `wrangler preview` 部署为 Workers Preview `pr-<PR 号>`。构建传入 `SITE_NOINDEX=1`。`SITE_URL` 默认是 `https://pr-<PR 号>-huan-tools.songzihuan.workers.dev`，Variable `PREVIEW_SITE_URL` 可覆盖。访问统计不上报。PR 关闭、合并或转回草稿时删除预览。fork 的 PR 不部署。
 - **发布（`release.yml`）**：推送 `v*` tag 后，确认 tag 指向的提交在 `main` 历史上，复用检查，然后 `wrangler deploy` 直接上线。打 tag 前须维护者同意。
 - **回滚（`rollback.yml`）**：手动触发，输入 `rollback` 才执行 `wrangler rollback`。
 
