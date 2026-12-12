@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react';
 import { Button } from '#/components/ui/button.tsx';
 import { Field, FieldLabel } from '#/components/ui/field.tsx';
 import { ToggleGroup, ToggleGroupItem } from '#/components/ui/toggle-group.tsx';
+import { cn } from '#/lib/utils.ts';
 import { CopyButton } from './copy-notice.tsx';
 import { devformatText } from './text.ts';
 
@@ -47,6 +49,20 @@ export function ActionBar({
   );
 }
 
+export function ControlSlot({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn('inline-flex h-9 items-center', className)}>
+      {children}
+    </div>
+  );
+}
+
 export function ChoiceGroup<Value extends string>({
   label,
   value,
@@ -59,21 +75,23 @@ export function ChoiceGroup<Value extends string>({
   onChange: (value: Value) => void;
 }) {
   return (
-    <ToggleGroup
-      aria-label={label}
-      value={[value]}
-      onValueChange={(group) => {
-        const next = group[0];
-        const match = options.find((item) => item.value === next);
-        if (match) onChange(match.value);
-      }}
-    >
-      {options.map((item) => (
-        <ToggleGroupItem key={item.value} value={item.value}>
-          {item.label}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+    <ControlSlot>
+      <ToggleGroup
+        aria-label={label}
+        value={[value]}
+        onValueChange={(group) => {
+          const next = group[0];
+          const match = options.find((item) => item.value === next);
+          if (match) onChange(match.value);
+        }}
+      >
+        {options.map((item) => (
+          <ToggleGroupItem key={item.value} value={item.value}>
+            {item.label}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </ControlSlot>
   );
 }
 

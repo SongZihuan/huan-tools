@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '#/components/ui/button.tsx';
 import { Field, FieldLabel } from '#/components/ui/field.tsx';
 import { Input } from '#/components/ui/input.tsx';
+import { cn } from '#/lib/utils.ts';
 import { CopyButton } from './copy-notice.tsx';
 import {
   type DateToTimestamp,
@@ -16,7 +17,12 @@ import {
 } from './core/timestamp.ts';
 import { timestampSample } from './samples.ts';
 import { devformatText } from './text.ts';
-import { ActionBar, ChoiceGroup, ResultLine } from './workbench.tsx';
+import {
+  ActionBar,
+  ChoiceGroup,
+  ControlSlot,
+  ResultLine,
+} from './workbench.tsx';
 
 const unitOptions: readonly { value: TimestampUnit; label: string }[] = [
   { value: 'auto', label: devformatText.timestamp.unitAuto },
@@ -146,22 +152,24 @@ function TimestampSettings({
         <FieldLabel htmlFor="devformat-zone">
           {devformatText.timestamp.zoneLabel}
         </FieldLabel>
-        <select
-          id="devformat-zone"
-          className={selectClass}
-          value={zoneChoice}
-          onChange={(event) => {
-            const next = event.currentTarget.value;
-            if (isZoneChoice(next)) onZone(next);
-          }}
-        >
-          <option value="local">{localLabel}</option>
-          {namedTimeZones.map((zone) => (
-            <option key={zone} value={zone}>
-              {devformatText.timestamp.zones[zone]}
-            </option>
-          ))}
-        </select>
+        <ControlSlot>
+          <select
+            id="devformat-zone"
+            className={cn(selectClass, 'h-9')}
+            value={zoneChoice}
+            onChange={(event) => {
+              const next = event.currentTarget.value;
+              if (isZoneChoice(next)) onZone(next);
+            }}
+          >
+            <option value="local">{localLabel}</option>
+            {namedTimeZones.map((zone) => (
+              <option key={zone} value={zone}>
+                {devformatText.timestamp.zones[zone]}
+              </option>
+            ))}
+          </select>
+        </ControlSlot>
       </Field>
     </div>
   );
