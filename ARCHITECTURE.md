@@ -1,0 +1,174 @@
+# 系统架构
+
+本文为 `huan-tools`（纯本地免费在线工具站）的整体架构文档，涵盖前端目标、工具模块、边缘转发层、仓库目录结构与构建产物。各模块的依赖输入、目标输出和任务边界写在该模块
+`index.ts` 的头部。过程约定见 [AGENTS.md](AGENTS.md)。
+
+## 整体概览
+
+`huan-tools` 采用前后端同仓、单 Worker 部署的无服务架构。工具全部在浏览器里运行，没有后端数据库：
+
+```text
+浏览器 → huan-tools Worker
+          ├─ 静态资源 → Workers Static Assets（web/build/client/）
+          └─ /hz/*   → PostHog US（同域转发，仅正式域名的前端会请求）
+```
+
+- **前端（`web/`）**：React Router 8 构建期预渲染的纯静态站。每个工具的处理都在浏览器本地完成，文件和输入内容不上传服务器。
+- **边缘转发层（`api/`）**：无状态的 Cloudflare Worker，只把 `/hz/*` 转发给统计服务。没有业务数据、账号、支付和 `/api` 接口。
+
+`run_worker_first` 只包含 `/hz/*`。没有命中静态文件的路径返回预渲染的 `404.html`，状态码 404，不回退 `index.html`。
+
+## 前端架构（`web/`）
+
+### 前端目标
+
+- 预渲染首页、各工具页、隐私政策、服务条款和 404。每个工具页有独立的标题、描述和正文，面向自然搜索。
+- 用户打开工具页即可在浏览器里完成处理并下载结果，不需要账号。
+- 页首、页脚提供站点导航，并把用户引到站长的个人站点、GitHub 和 X。链接放在 `web/config.json`。
+- 新增工具时，只新增一个工具模块并在注册表登记，页面模板、路由、首页列表和站点地图自动带上。
+
+站点名称、导航、引流链接和法务页标题在 `web/config.json`。法务页说明工具在本地处理文件，以及访问统计的范围。
+
+### 上游依赖
+
+- shadcn 预设 `b3FPiSzTwe`（style rhea、baseColor neutral、theme blue、iconLibrary lucide、font noto-sans、fontHeading jetbrains-mono）：界面的设计令牌和基础组件。
+- 访问统计服务：Cloudflare Web Analytics、GA4、PostHog。没有业务 API，也没有人机校验。
+
+### 前端模块设计
+
+源码在 `web/app/features/`。`components` 分 `ui` 与 `layout`，不平铺。
+
+#### 工具注册表（`tools`）
+
+收集所有工具，供路由、首页和站点地图使用。
+
+- 工具定义包含：路径标识、标题、描述、关键词和工具组件。工具组件按需加载。
+- 注册表是有序列表。首页按它排列工具卡片，每个工具页按它生成相关工具链接。
+- 注册表只引用各工具模块的 `index.ts`。工具模块之间互不引用。
+
+#### 工具页模板（`components/layout`）
+
+所有工具页共用同一套布局：标题与简介、工具主体插槽、「文件在本地处理」的提示、相关工具、页脚引流。工具模块只提供主体和文案。
+
+#### 图片工具（`image`）
+
+图片本地压缩与格式转换。
+
+- 格式：JPG、PNG、WebP 互转。
+- 质量压缩、按尺寸或比例调整大小、批量处理后逐个或打包下载。
+- 生成 favicon：由一张图片输出常用尺寸的 PNG 和 `.ico`。
+- 纯逻辑（格式映射、尺寸计算、favicon 规格、ICO 编码）在 `core/`。解码、缩放和重新编码使用 Canvas，放在模块根目录。
+
+#### 开发者格式工具（`devformat`）
+
+开发者常用的文本格式工具，包含三个子工具。
+
+- JSON：格式化、压缩、校验并定位语法错误，两段 JSON 的差异对比。
+- 时间戳：秒与毫秒时间戳和日期时间互转，可选时区。
+- 编码：Base64 与 URL 的编码、解码。
+- 全部逻辑在 `core/`，界面只做输入与展示。
+
+#### 访问统计（`analytics`）
+
+访问统计只在正式域名发送。GA4 在页面 load 后空闲加载。PostHog 精简 SDK 懒加载，事件经本站 `/hz` 转发。Cloudflare Web Analytics 由 Cloudflare 自动注入。不弹 Cookie 条，不做广告追踪。
+
+- 上报页面浏览、工具选择、处理完成和下载这类操作类型与次数。
+- 不上报文件名、文件内容、输入文本和处理结果。
+- GA4 与 PostHog 的公开标识来自构建环境变量，缺失时跳过对应统计。
+
+#### 客户端运行时（`client`）
+
+- 监听 Vite 的模块预加载失败：同一会话自动刷新一次，再次失败则显示手动刷新。
+- 图片、字体和未知路由不触发自动刷新。未知路由仍走预渲染的 404 页。
+
+## 后端架构（`api/`）
+
+### 后端目标
+
+- 把 `/hz/*` 同域转发给 PostHog US，让统计请求不被广告拦截规则按第三方域名拦掉。
+
+### 上游依赖与下游对象
+
+- **上游依赖**
+  - PostHog US 采集接口。
+  - 部署和运维由 Cloudflare 负责。
+- **下游对象**
+  - 前端的统计模块。
+
+### 后端模块设计
+
+源码在 `api/src/`。
+
+#### 统计转发（`posthog`）
+
+- 只放行 `/hz/*` 到 PostHog US 的采集与静态资源路径，不放行其他域名。
+- 转发时不保留 Cookie，不记录请求正文。
+
+### 配置
+
+没有独立的配置模块。
+
+- 运行时配置由 `api/src/app.ts` 加载，没有密钥。
+- 站点信息在 `web/config.json`。
+- 部署声明只在 `wrangler.jsonc`。控制台不另维护一份会漂移的路由或自定义域名。
+
+### 技术组件
+
+- Cloudflare Worker（`api/src/worker.ts`）对 `app.ts` 的入口封装。`app.ts` 组装转发路由。
+- 响应头与 CSP 由构建期生成的 `_headers` 提供。`connect-src` 只放行本站和统计服务，不放行其他域名。
+
+## SEO 与分享
+
+- 每个公开页都有独立的标题、描述、规范网址（canonical）和 OG / Twitter 标签。404 页不收录。
+- 构建期生成 `sitemap.xml`、`robots.txt`、`_headers` 与 `_redirects`。站点地图只含公开页，工具页由工具注册表生成。无尾斜杠的路径 301 到带尾斜杠的地址。
+- 站点地址默认取 `web/config.json` 的正式地址。构建时传入 `SITE_URL` 与 `SITE_NOINDEX=1` 时，规范网址、OG 链接、`sitemap.xml` 与 `robots.txt` 指向该地址并禁止收录。
+
+## 仓库目录结构
+
+根目录 `scripts/` 与 `api/scripts/` 是构建脚本的约定位置。空目录不入库。
+
+```text
+.
+├─ web/                         # 前端 @huan-tools/web
+│  ├─ app/
+│  │  ├─ root.tsx、routes.ts、entry.server.tsx、vite-env.d.ts
+│  │  ├─ routes/                # 首页、工具页、隐私政策、服务条款、404
+│  │  ├─ features/              # tools、image、devformat、analytics、client
+│  │  ├─ components/            # ui、layout
+│  │  ├─ lib/
+│  │  └─ app.css、styles/
+│  ├─ public/
+│  ├─ scripts/build/            # 404 归位、_headers、_redirects、robots、sitemap
+│  ├─ config.json
+│  ├─ .env.example
+│  └─ package.json、vite.config.ts、react-router.config.ts
+├─ api/                         # 边缘转发层 @huan-tools/api
+│  ├─ src/
+│  │  ├─ posthog/
+│  │  ├─ app.ts
+│  │  └─ worker.ts
+│  ├─ tests/
+│  └─ package.json、vite.config.ts
+├─ tests/
+├─ docs/
+├─ .github/workflows/           # test.yml、preview.yml、release.yml、rollback.yml
+└─ package.json、wrangler.jsonc
+```
+
+## 构建与部署
+
+`wrangler.jsonc` 的 `build.command`（`pnpm run build`）在 wrangler 上传前执行，产出：
+
+- `web/build/client/`：预渲染的页面和静态资源，由 Workers Static Assets 直接返回。
+- `api/dist/index.js`：`api/src/worker.ts` 由 Vite 打包成的单文件 Worker。`wrangler.jsonc` 以 `main` 加 `no_bundle` 原样上传。
+
+只有带内容哈希的资源使用长缓存，页面 `Cache-Control` 为 `no-cache`。没有 D1、KV、R2 和 Service Binding，只用 Cloudflare 免费额度。
+
+部署由 GitHub Actions 驱动。工作流内 `TZ=Asia/Shanghai`。
+
+- **检查（`test.yml`）**：目标为 `main` 的 PR（含草稿）以及推送到 `main`，运行检查、测试和构建，不部署。`release.yml` 复用它。
+- **预览（`preview.yml`）**：目标为 `main` 的同仓库非草稿 PR 用 `wrangler preview` 部署为 Workers Preview `pr-<PR 号>`，构建传入 `SITE_URL` 与 `SITE_NOINDEX=1`，访问统计不上报。PR 关闭、合并或转回草稿时删除预览。fork 的 PR 不部署。
+- **发布（`release.yml`）**：推送 `v*` tag 后，确认 tag 指向的提交在 `main` 历史上，复用检查，然后 `wrangler deploy` 直接上线。打 tag 前须维护者同意。
+- **回滚（`rollback.yml`）**：手动触发，输入 `rollback` 才执行 `wrangler rollback`。
+
+Secret 只在调用 wrangler 的步骤读取。流水线不修改 Secret。
