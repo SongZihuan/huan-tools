@@ -90,13 +90,13 @@ export function AddImageButton({
   );
 }
 
-function takeFiles(
+export function takeFiles(
   event: { currentTarget: HTMLInputElement },
   onFiles: (files: readonly File[]) => void,
 ): void {
-  const list = event.currentTarget.files;
-  if (!list || list.length === 0) return;
-  const files = [...list];
+  const files = event.currentTarget.files;
+  if (!files || files.length === 0) return;
+  const list = Array.from(files);
   event.currentTarget.value = '';
-  onFiles(files);
+  onFiles(list);
 }

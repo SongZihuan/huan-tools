@@ -105,7 +105,7 @@ lucide、Noto Sans、JetBrains Mono 标题）。不要自行编写颜色、字�
   Canvas、File 等浏览器接口。
 - 界面文案写在各模块自己的 `text.ts`（`as const`），不直接写在组件里。站点信息（站名、站长、导航、引流链接等）在
   `web/config.json`。
-- 视觉只来自 shadcn 预设的令牌与 Tailwind 类名，不写 `style`。预渲染 HTML 受 CSP `style-src 'self'` 限制。
+- 视觉只来自 shadcn 预设的令牌与 Tailwind 类名，产品代码不写 `style`。CSP 的 `style-src` 为 `'self' 'unsafe-inline'`，供组件库写入内联样式；`script-src` 保持 `'self'`。
 - `components` 和 `features` 必须用二级目录区分模块，严禁平铺。
 - 严禁直接在 `web/app` 顶层目录写新的逻辑文件，必须分类到具体位置。
 - 组件的基础文案在目录的 `text.ts` 文件，严禁混入代码。

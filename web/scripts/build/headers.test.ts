@@ -9,10 +9,17 @@ test('没有内容哈希的页面路径不长缓存', () => {
   expect(contentHashedAsset('/privacy/index.html')).toBe(false);
 });
 
-test('CSP 的 style-src 只有 self', () => {
+test('CSP 的 style-src 允许组件内联样式', () => {
   expect(securityHeaders()['Content-Security-Policy']).toContain(
-    "style-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
   );
+});
+
+test('CSP 的 script-src 不放行 unsafe-inline', () => {
+  const csp = securityHeaders()['Content-Security-Policy'] ?? '';
+  const scriptSrc =
+    csp.split('; ').find((part) => part.startsWith('script-src')) ?? '';
+  expect(scriptSrc.includes("'unsafe-inline'")).toBe(false);
 });
 
 test('传入的脚本哈希出现在 script-src', () => {
