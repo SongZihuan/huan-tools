@@ -15,16 +15,16 @@ import {
 } from '#/components/ui/tabs.tsx';
 import { BatchList } from './batch-list.tsx';
 import { CompareView } from './compare-view.tsx';
-import {
-  type OutputFormat,
-  outputFileName,
-  uniqueNames,
-} from './core/filename.ts';
+import { outputFileName, uniqueNames } from './core/filename.ts';
 import { zipStore } from './core/zip.ts';
 import { downloadBlob, downloadBytes, releaseDownloads } from './download.ts';
 import { DropZone } from './drop-zone.tsx';
 import { EncodeControls } from './encode-controls.tsx';
-import { FaviconPanel } from './favicon-panel.tsx';
+import {
+  type FaviconEntry,
+  FaviconPanel,
+  useFaviconCache,
+} from './favicon-panel.tsx';
 import { ResultStats } from './result-stats.tsx';
 import { type SampleKind, sampleBlob } from './samples.ts';
 import { imageText } from './text.ts';
@@ -36,6 +36,7 @@ import {
 
 export function ImageTool() {
   const batch = useImageBatch();
+  const favicons = useFaviconCache(batch.sources.map((source) => source.id));
   const [dragging, setDragging] = useState(false);
   const selected =
     batch.sources.find((source) => source.id === batch.selectedId) ?? null;
@@ -64,27 +65,17 @@ export function ImageTool() {
               results={batch.results}
               selectedId={selected?.id ?? null}
               onSelect={batch.setSelectedId}
-              onDownload={(id) =>
-                downloadOne(
-                  batch.sources,
-                  batch.results,
-                  id,
-                  batch.settings.format,
-                )
-              }
+              onDownload={(id) => downloadOne(batch.sources, batch.results, id)}
             />
             <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
               <EncodeControls
                 settings={batch.settings}
+                webpSupported={batch.webpSupported}
                 onChange={batch.patchSettings}
               />
               <div className="flex min-w-0 flex-col gap-4">
                 {selected ? (
-                  <ResultStats
-                    source={selected}
-                    result={selectedResult}
-                    format={batch.settings.format}
-                  />
+                  <ResultStats source={selected} result={selectedResult} />
                 ) : null}
                 {selected && selectedResult?.url ? (
                   <CompareView
@@ -100,12 +91,7 @@ export function ImageTool() {
                 disabled={!canDownload(selectedResult)}
                 onClick={() => {
                   if (!selected) return;
-                  downloadOne(
-                    batch.sources,
-                    batch.results,
-                    selected.id,
-                    batch.settings.format,
-                  );
+                  downloadOne(batch.sources, batch.results, selected.id);
                 }}
               >
                 {imageText.downloadCurrent}
@@ -115,11 +101,7 @@ export function ImageTool() {
                 variant="outline"
                 disabled={!readyToPack(batch.sources, batch.results)}
                 onClick={() =>
-                  void downloadArchive(
-                    batch.sources,
-                    batch.results,
-                    batch.settings.format,
-                  )
+                  void downloadArchive(batch.sources, batch.results)
                 }
               >
                 {imageText.downloadAll}
@@ -130,13 +112,25 @@ export function ImageTool() {
             </div>
           </TabsContent>
           <TabsContent value="favicon">
-            <FaviconPanel source={selected} />
+            <FaviconPanel
+              source={selected}
+              entry={cachedFavicon(favicons.entries, selected)}
+              onEntry={favicons.save}
+            />
           </TabsContent>
         </Tabs>
       ) : null}
       <ErrorDialog errors={batch.errors} onClose={batch.dismissErrors} />
     </div>
   );
+}
+
+function cachedFavicon(
+  entries: Record<string, FaviconEntry>,
+  source: SourceImage | null,
+): FaviconEntry | undefined {
+  if (!source) return undefined;
+  return entries[source.id];
 }
 
 function usePasteFiles(
@@ -255,25 +249,25 @@ function downloadOne(
   sources: readonly SourceImage[],
   results: Record<string, EncodeResult>,
   id: string,
-  format: OutputFormat,
 ): void {
   const source = sources.find((item) => item.id === id);
   const result = source ? results[source.id] : undefined;
-  if (!source || !result?.blob || result.status !== 'ready') return;
-  downloadBlob(result.blob, outputFileName(source.fileName, format));
+  if (!source || !result?.blob || result.status !== 'ready' || !result.format) {
+    return;
+  }
+  downloadBlob(result.blob, outputFileName(source.fileName, result.format));
 }
 
 async function downloadArchive(
   sources: readonly SourceImage[],
   results: Record<string, EncodeResult>,
-  format: OutputFormat,
 ): Promise<void> {
   const entries: { name: string; data: Uint8Array }[] = [];
   for (const source of sources) {
     const result = results[source.id];
-    if (result?.status !== 'ready' || !result.blob) continue;
+    if (result?.status !== 'ready' || !result.blob || !result.format) continue;
     entries.push({
-      name: outputFileName(source.fileName, format),
+      name: outputFileName(source.fileName, result.format),
       data: new Uint8Array(await result.blob.arrayBuffer()),
     });
   }

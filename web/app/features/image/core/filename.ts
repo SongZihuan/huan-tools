@@ -53,15 +53,19 @@ export function faviconIcoName(): string {
 }
 
 export function uniqueNames(names: readonly string[]): string[] {
-  const seen = new Map<string, number>();
-  return names.map((name) => disambiguate(name, seen));
+  const used = new Set<string>();
+  return names.map((name) => claimName(name, used));
 }
 
-function disambiguate(name: string, seen: Map<string, number>): string {
-  const count = seen.get(name) ?? 0;
-  seen.set(name, count + 1);
-  if (count === 0) return name;
-  return insertSuffix(name, count + 1);
+function claimName(name: string, used: Set<string>): string {
+  let candidate = name;
+  let index = 2;
+  while (used.has(candidate)) {
+    candidate = insertSuffix(name, index);
+    index += 1;
+  }
+  used.add(candidate);
+  return candidate;
 }
 
 function insertSuffix(name: string, index: number): string {
