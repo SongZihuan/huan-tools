@@ -1,18 +1,28 @@
 import { StrictMode, startTransition } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { HydratedRouter } from 'react-router/dom';
-import { shouldReloadPreloadError } from '#/features/client/index.ts';
-
-const RETRY_KEY = 'huan-tools-preload-retry';
+import {
+  PRELOAD_PROMPT_EVENT,
+  PRELOAD_PROMPT_KEY,
+  PRELOAD_RETRY_KEY,
+  preloadAction,
+} from '#/features/client/index.ts';
 
 window.addEventListener('vite:preloadError', (event) => {
   const preload = event as Event & { payload?: { url?: string } };
-  const url = preload.payload?.url ?? '';
-  const alreadyRetried = sessionStorage.getItem(RETRY_KEY) === '1';
-  if (!shouldReloadPreloadError({ url, alreadyRetried })) return;
+  const action = preloadAction({
+    url: preload.payload?.url ?? '',
+    alreadyRetried: sessionStorage.getItem(PRELOAD_RETRY_KEY) === '1',
+  });
+  if (action === 'ignore') return;
   event.preventDefault();
-  sessionStorage.setItem(RETRY_KEY, '1');
-  window.location.reload();
+  if (action === 'reload') {
+    sessionStorage.setItem(PRELOAD_RETRY_KEY, '1');
+    window.location.reload();
+    return;
+  }
+  sessionStorage.setItem(PRELOAD_PROMPT_KEY, '1');
+  window.dispatchEvent(new Event(PRELOAD_PROMPT_EVENT));
 });
 
 startTransition(() => {

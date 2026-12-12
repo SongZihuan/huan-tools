@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { siteNoindex } from '../../app/lib/site-url.ts';
+import { inlineScriptHashes } from './inline-scripts.ts';
 
 export const IMMUTABLE_CACHE = 'public, max-age=31536000, immutable';
 
@@ -28,10 +29,16 @@ export function listAssetPaths(dir: string): string[] {
   return paths.sort();
 }
 
-export function securityHeaders(): Record<string, string> {
+export function securityHeaders(
+  scriptHashes: readonly string[] = [],
+): Record<string, string> {
   const csp = [
     "default-src 'self'",
-    "script-src 'self' https://static.cloudflareinsights.com https://www.googletagmanager.com",
+    [
+      "script-src 'self'",
+      ...scriptHashes,
+      'https://static.cloudflareinsights.com https://www.googletagmanager.com',
+    ].join(' '),
     "style-src 'self'",
     "img-src 'self' data: blob:",
     "connect-src 'self' https://cloudflareinsights.com https://analytics.google.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
@@ -56,9 +63,10 @@ function headerBlock(path: string, lines: readonly string[]): string[] {
 export function headersFile(options?: {
   assetPaths?: readonly string[];
   noindex?: boolean;
+  scriptHashes?: readonly string[];
 }): string {
   const noindex = options?.noindex ?? siteNoindex;
-  const headers = securityHeaders();
+  const headers = securityHeaders(options?.scriptHashes ?? []);
   const assets = [...(options?.assetPaths ?? [])]
     .filter(contentHashedAsset)
     .sort()
@@ -85,6 +93,9 @@ export function headersFile(options?: {
 export function writeHeaders(dir: string): void {
   writeFileSync(
     join(dir, '_headers'),
-    headersFile({ assetPaths: listAssetPaths(dir) }),
+    headersFile({
+      assetPaths: listAssetPaths(dir),
+      scriptHashes: inlineScriptHashes(dir),
+    }),
   );
 }
