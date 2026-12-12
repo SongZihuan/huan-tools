@@ -120,7 +120,7 @@
 ### 技术组件
 
 - Cloudflare Worker（`api/src/worker.ts`）对 `app.ts` 的入口封装。`app.ts` 组装转发路由。
-- 响应头与 CSP 由构建期生成的 `_headers` 提供。`connect-src` 只放行本站和统计服务，不放行其他域名。
+- 响应头与 CSP 由构建期生成的 `_headers` 提供。`style-src` 为 `'self' 'unsafe-inline'`，`script-src` 保持 `'self'`。`connect-src` 只放行本站和统计服务，不放行其他域名。
 
 ## SEO 与分享
 

@@ -20,5 +20,5 @@
 
 - 公开页要有独立标题、描述和 canonical。404 必须 `noindex`，且不得进入 sitemap。
 - 预览构建必须带 `SITE_NOINDEX=1`。`SITE_URL` 不是合法 origin 时构建应失败。
-- `_headers` 的 `style-src` 保持 `'self'`。`connect-src` 只放行本站和统计服务，不放行其他域名。
+- `_headers` 的 `style-src` 为 `'self' 'unsafe-inline'`。`script-src` 保持 `'self'`。`connect-src` 只放行本站和统计服务，不放行其他域名。
 - 只有带内容哈希的资源使用长缓存。页面保持 `no-cache`。

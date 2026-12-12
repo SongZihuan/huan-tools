@@ -1,4 +1,4 @@
-/* 对比滑块位置。用类名代替内联 style，以符合 style-src 'self'。 */
+/* 对比滑块位置用类名，不在标记里写 style。 */
 .checkerboard {
   background-color: var(--background);
   background-image:
