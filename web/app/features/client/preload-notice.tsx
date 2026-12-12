@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router';
 import { Button } from '#/components/ui/button.tsx';
 import { PRELOAD_PROMPT_EVENT, PRELOAD_PROMPT_KEY } from './preload.ts';
 import { clientText } from './text.ts';
@@ -9,13 +10,26 @@ function promptStored(): boolean {
 }
 
 export function PreloadNotice() {
+  const location = useLocation();
   const [visible, setVisible] = useState(false);
+  const seenPath = useRef<string | null>(null);
   useEffect(() => {
-    const show = () => setVisible(promptStored());
-    show();
+    const show = () => setVisible(true);
     window.addEventListener(PRELOAD_PROMPT_EVENT, show);
     return () => window.removeEventListener(PRELOAD_PROMPT_EVENT, show);
   }, []);
+  useEffect(() => {
+    const path = location.pathname;
+    if (seenPath.current === null) {
+      seenPath.current = path;
+      setVisible(promptStored());
+      return;
+    }
+    if (seenPath.current === path) return;
+    seenPath.current = path;
+    sessionStorage.removeItem(PRELOAD_PROMPT_KEY);
+    setVisible(false);
+  }, [location.pathname]);
   if (!visible) return null;
   return (
     <div

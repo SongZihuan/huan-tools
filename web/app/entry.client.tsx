@@ -8,6 +8,8 @@ import {
   preloadAction,
 } from '#/features/client/index.ts';
 
+sessionStorage.removeItem(PRELOAD_PROMPT_KEY);
+
 window.addEventListener('vite:preloadError', (event) => {
   const preload = event as Event & { payload?: { url?: string } };
   const action = preloadAction({
