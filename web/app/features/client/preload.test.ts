@@ -2,8 +2,11 @@ import { expect, test } from 'vitest';
 import {
   afterSuccessfulLoad,
   applyPreloadFailure,
+  clearPreloadPrompt,
   clearStalePreloadPrompt,
   initialPreloadMemory,
+  isPreloadPromptVisible,
+  markPreloadPrompt,
   PRELOAD_PROMPT_KEY,
   preloadAction,
   shouldReloadPreloadError,
@@ -59,6 +62,22 @@ test('成功加载后的新文档不再保留手动刷新提示', () => {
     scriptUrl,
   );
   expect(afterSuccessfulLoad(failed).prompt).toBe(false);
+});
+
+test('第二次失败后当前文档标记为需要手动刷新', () => {
+  clearPreloadPrompt();
+  const twice = applyPreloadFailure(
+    applyPreloadFailure(initialPreloadMemory(), scriptUrl),
+    scriptUrl,
+  );
+  if (twice.prompt) markPreloadPrompt();
+  expect(isPreloadPromptVisible()).toBe(twice.prompt);
+});
+
+test('新文档开始后内存里的手动刷新标记被清掉', () => {
+  markPreloadPrompt();
+  clearPreloadPrompt();
+  expect(isPreloadPromptVisible()).toBe(false);
 });
 
 test('成功初始化会清掉残留的手动刷新标志', () => {

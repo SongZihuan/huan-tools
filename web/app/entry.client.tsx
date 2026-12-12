@@ -4,12 +4,15 @@ import { HydratedRouter } from 'react-router/dom';
 import {
   afterSuccessfulLoad,
   applyPreloadFailure,
+  clearPreloadPrompt,
   clearStalePreloadPrompt,
   initialPreloadMemory,
+  markPreloadPrompt,
   PRELOAD_PROMPT_EVENT,
   PRELOAD_RETRY_KEY,
 } from '#/features/client/index.ts';
 
+clearPreloadPrompt();
 clearStalePreloadPrompt(sessionStorage);
 
 let memory = afterSuccessfulLoad({
@@ -28,6 +31,7 @@ window.addEventListener('vite:preloadError', (event) => {
     window.location.reload();
     return;
   }
+  markPreloadPrompt();
   window.dispatchEvent(new Event(PRELOAD_PROMPT_EVENT));
 });
 

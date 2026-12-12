@@ -42,6 +42,20 @@ export function clearStalePreloadPrompt(storage: {
   storage.removeItem(PRELOAD_PROMPT_KEY);
 }
 
+let promptVisible = false;
+
+export function markPreloadPrompt(): void {
+  promptVisible = true;
+}
+
+export function clearPreloadPrompt(): void {
+  promptVisible = false;
+}
+
+export function isPreloadPromptVisible(): boolean {
+  return promptVisible;
+}
+
 export type PreloadAction = 'reload' | 'prompt' | 'ignore';
 
 /** 模块预加载失败时，同一会话自动刷新一次，再次失败则提示手动刷新。图片和字体忽略。 */

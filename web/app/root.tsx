@@ -26,6 +26,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </main>
           <SiteFooter />
         </div>
+        <PreloadNotice />
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -34,10 +35,5 @@ export function Layout({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
-  return (
-    <>
-      <Outlet />
-      <PreloadNotice />
-    </>
-  );
+  return <Outlet />;
 }
