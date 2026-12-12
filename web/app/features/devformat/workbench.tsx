@@ -117,7 +117,7 @@ export function Editor({
   const errorId = `${id}-error`;
   return (
     <Field className="h-full">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex h-7 items-center justify-between gap-3">
         <FieldLabel htmlFor={id}>{label}</FieldLabel>
         {copyable ? (
           <CopyButton
