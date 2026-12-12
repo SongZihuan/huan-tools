@@ -5,17 +5,32 @@ export function isFontOrImage(pathname: string): boolean {
   return ASSET_EXTENSION.test(pathname);
 }
 
-/** 模块预加载失败时，同一会话只自动刷新一次。图片和字体失败不刷新。 */
-export function shouldReloadPreloadError(input: {
+export const PRELOAD_RETRY_KEY = 'huan-tools-preload-retry';
+
+export const PRELOAD_PROMPT_KEY = 'huan-tools-preload-prompt';
+
+export const PRELOAD_PROMPT_EVENT = 'huan-tools:preload-prompt';
+
+export type PreloadAction = 'reload' | 'prompt' | 'ignore';
+
+/** 模块预加载失败时，同一会话自动刷新一次，再次失败则提示手动刷新。图片和字体忽略。 */
+export function preloadAction(input: {
   readonly url: string;
   readonly alreadyRetried: boolean;
-}): boolean {
-  if (input.alreadyRetried) return false;
+}): PreloadAction {
   let pathname = input.url;
   try {
     pathname = new URL(input.url, 'https://tools.song-zh.com').pathname;
   } catch {
-    return false;
+    return 'ignore';
   }
-  return !isFontOrImage(pathname);
+  if (isFontOrImage(pathname)) return 'ignore';
+  return input.alreadyRetried ? 'prompt' : 'reload';
+}
+
+export function shouldReloadPreloadError(input: {
+  readonly url: string;
+  readonly alreadyRetried: boolean;
+}): boolean {
+  return preloadAction(input) === 'reload';
 }

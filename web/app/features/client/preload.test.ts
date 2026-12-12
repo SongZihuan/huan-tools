@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { shouldReloadPreloadError } from './preload.ts';
+import { preloadAction, shouldReloadPreloadError } from './preload.ts';
 
 test('脚本预加载失败且本会话还没刷新时允许刷新', () => {
   expect(
@@ -10,13 +10,22 @@ test('脚本预加载失败且本会话还没刷新时允许刷新', () => {
   ).toBe(true);
 });
 
-test('同一会话已经刷新过时不再刷新', () => {
+test('同一会话已经刷新过时不再自动刷新', () => {
   expect(
     shouldReloadPreloadError({
       url: '/assets/entry-aaaa1111.js',
       alreadyRetried: true,
     }),
   ).toBe(false);
+});
+
+test('同一会话已经刷新过后改为提示手动刷新', () => {
+  expect(
+    preloadAction({
+      url: '/assets/entry-aaaa1111.js',
+      alreadyRetried: true,
+    }),
+  ).toBe('prompt');
 });
 
 test('图片地址失败时不刷新', () => {

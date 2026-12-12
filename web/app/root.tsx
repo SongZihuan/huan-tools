@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
 import { SiteFooter, SiteHeader } from '#/components/layout/index.ts';
+import { PreloadNotice } from '#/features/client/index.ts';
 import './app.css';
 
 export const links = () => [
@@ -25,6 +26,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </main>
           <SiteFooter />
         </div>
+        <PreloadNotice />
         <ScrollRestoration />
         <Scripts />
       </body>

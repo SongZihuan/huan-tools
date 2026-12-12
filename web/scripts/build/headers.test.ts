@@ -15,6 +15,11 @@ test('CSP 的 style-src 只有 self', () => {
   );
 });
 
+test('传入的脚本哈希出现在 script-src', () => {
+  const hash = "'sha256-abc'";
+  expect(securityHeaders([hash])['Content-Security-Policy']).toContain(hash);
+});
+
 test('CSP 的 connect-src 不放行 posthog.com', () => {
   expect(securityHeaders()['Content-Security-Policy']).not.toContain(
     'posthog.com',
