@@ -4,6 +4,8 @@
     "description": "在浏览器里本地处理的免费在线工具。文件和输入内容不上传服务器，不需要账号。",
     "url": "https://tools.song-zh.com",
     "locale": "zh_CN",
+    "avatar": "/assets/img/avatar.png",
+    "copyright": "© 2026 代码小桓 开发和运营",
     "pages": {
       "privacy": "隐私政策",
       "terms": "服务条款"

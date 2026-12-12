@@ -5,14 +5,19 @@ export function SiteFooter() {
   return (
     <footer className="border-border bg-background mt-auto border-t">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
-        <nav className="flex flex-wrap gap-4">
-          <Link to="/privacy/" className="text-muted-foreground text-sm">
-            {config.site.pages.privacy}
-          </Link>
-          <Link to="/terms/" className="text-muted-foreground text-sm">
-            {config.site.pages.terms}
-          </Link>
-        </nav>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="text-muted-foreground text-sm">
+            {config.site.copyright}
+          </p>
+          <nav className="flex flex-wrap gap-4">
+            <Link to="/privacy/" className="text-muted-foreground text-sm">
+              {config.site.pages.privacy}
+            </Link>
+            <Link to="/terms/" className="text-muted-foreground text-sm">
+              {config.site.pages.terms}
+            </Link>
+          </nav>
+        </div>
         <nav className="flex flex-wrap gap-4">
           {config.site.links.map((link) => (
             <a

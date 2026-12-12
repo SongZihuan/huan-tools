@@ -1,3 +1,5 @@
+import type { LucideIcon } from 'lucide-react';
+import { Braces, Image } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { DevformatTool, devformatText } from '#/features/devformat/index.ts';
 import { ImageTool, imageText } from '#/features/image/index.ts';
@@ -9,6 +11,7 @@ export type ToolDefinition = {
   readonly title: string;
   readonly description: string;
   readonly keywords: readonly string[];
+  readonly icon: LucideIcon;
   readonly Component: ComponentType;
 };
 
@@ -20,6 +23,7 @@ export const tools: readonly ToolDefinition[] = [
     title: imageText.title,
     description: imageText.description,
     keywords: imageText.keywords,
+    icon: Image,
     Component: ImageTool,
   },
   {
@@ -28,6 +32,7 @@ export const tools: readonly ToolDefinition[] = [
     title: devformatText.title,
     description: devformatText.description,
     keywords: devformatText.keywords,
+    icon: Braces,
     Component: DevformatTool,
   },
 ];
@@ -45,4 +50,17 @@ export function relatedTools(
   current: ToolDefinition,
 ): readonly ToolDefinition[] {
   return tools.filter((tool) => tool.id !== current.id);
+}
+
+/** 按名称、简介或关键词筛选。空白查询返回全部工具。 */
+export function toolsMatching(query: string): readonly ToolDefinition[] {
+  const needle = query.trim().toLocaleLowerCase();
+  if (needle.length === 0) return tools;
+  return tools.filter((tool) => haystack(tool).includes(needle));
+}
+
+function haystack(tool: ToolDefinition): string {
+  return [tool.title, tool.description, ...tool.keywords]
+    .join('\n')
+    .toLocaleLowerCase();
 }

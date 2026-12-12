@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Button } from '#/components/ui/button.tsx';
 import {
   relatedTools,
   type ToolDefinition,
   toolPath,
 } from '#/features/tools/index.ts';
+import config from '#config' with { type: 'json' };
 import { layoutText } from './text.ts';
+import { ToolLinkCard } from './tool-link-card.tsx';
 
 export function ToolPage({
   tool,
@@ -30,17 +32,43 @@ export function ToolPage({
           <h2 className="font-heading text-lg font-semibold">
             {layoutText.relatedTools}
           </h2>
-          <ul className="flex flex-col gap-2">
+          <ul className="grid gap-4 sm:grid-cols-2">
             {others.map((item) => (
               <li key={item.id}>
-                <Link to={toolPath(item)} className="text-primary text-base">
-                  {item.title}
-                </Link>
+                <ToolLinkCard
+                  href={toolPath(item)}
+                  title={item.title}
+                  description={item.description}
+                  icon={item.icon}
+                />
               </li>
             ))}
           </ul>
         </section>
       ) : null}
+      <BrandLinks />
     </article>
+  );
+}
+
+function BrandLinks() {
+  return (
+    <section className="border-border flex flex-col gap-4 rounded-[min(var(--radius-4xl),24px)] border px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+      <h2 className="font-heading text-lg font-semibold">
+        {layoutText.brandTitle}
+      </h2>
+      <div className="flex flex-wrap gap-2">
+        {config.site.links.map((link) => (
+          <Button
+            key={link.href}
+            nativeButton={false}
+            variant="outline"
+            render={<a href={link.href} />}
+          >
+            {link.label}
+          </Button>
+        ))}
+      </div>
+    </section>
   );
 }

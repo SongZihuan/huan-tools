@@ -52,7 +52,9 @@ export function FaviconPanel({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-muted-foreground text-sm">{imageText.faviconSizes}</p>
-      {source ? null : <p className="text-base">{imageText.faviconEmpty}</p>}
+      {source ? null : (
+        <p className="text-muted-foreground text-sm">{imageText.needsImage}</p>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
