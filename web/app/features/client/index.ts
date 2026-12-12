@@ -14,6 +14,7 @@ export {
   isFontOrImage,
   isPreloadPromptVisible,
   markPreloadPrompt,
+  onNavigationCommit,
   PRELOAD_PROMPT_EVENT,
   PRELOAD_PROMPT_KEY,
   PRELOAD_RETRY_KEY,
