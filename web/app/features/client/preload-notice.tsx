@@ -1,34 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router';
+import { useEffect, useState } from 'react';
 import { Button } from '#/components/ui/button.tsx';
 import {
   clearPreloadPrompt,
   isPreloadPromptVisible,
-  onNavigationCommit,
   PRELOAD_PROMPT_EVENT,
 } from './preload.ts';
 import { clientText } from './text.ts';
 
 export function PreloadNotice() {
-  const location = useLocation();
   const [visible, setVisible] = useState(false);
-  const seenPath = useRef<string | null>(null);
   useEffect(() => {
     const show = () => setVisible(isPreloadPromptVisible());
     show();
     window.addEventListener(PRELOAD_PROMPT_EVENT, show);
     return () => window.removeEventListener(PRELOAD_PROMPT_EVENT, show);
   }, []);
-  useEffect(() => {
-    const path = location.pathname;
-    if (seenPath.current === null) {
-      seenPath.current = path;
-      return;
-    }
-    if (seenPath.current === path) return;
-    seenPath.current = path;
-    setVisible(onNavigationCommit());
-  }, [location.pathname]);
   if (!visible) return null;
   return (
     <div
@@ -36,15 +22,21 @@ export function PreloadNotice() {
       role="status"
     >
       <p className="text-base">{clientText.reloadFailed}</p>
-      <Button
-        type="button"
-        onClick={() => {
-          clearPreloadPrompt();
-          window.location.reload();
-        }}
-      >
-        {clientText.reload}
-      </Button>
+      <div className="flex gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            clearPreloadPrompt();
+            setVisible(false);
+          }}
+        >
+          {clientText.dismiss}
+        </Button>
+        <Button type="button" onClick={() => window.location.reload()}>
+          {clientText.reload}
+        </Button>
+      </div>
     </div>
   );
 }

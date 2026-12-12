@@ -42,44 +42,18 @@ export function clearStalePreloadPrompt(storage: {
   storage.removeItem(PRELOAD_PROMPT_KEY);
 }
 
-export type PromptDocument = {
-  readonly visible: boolean;
-  readonly failedNavigationPending: boolean;
-};
-
-export function markPrompt(document: PromptDocument): PromptDocument {
-  return { ...document, visible: true, failedNavigationPending: true };
-}
-
-/** 失败当次提交的路径保留提示。之后没有新失败的导航才清掉。 */
-export function onPathCommit(document: PromptDocument): PromptDocument {
-  if (!document.visible) return document;
-  if (document.failedNavigationPending) {
-    return { visible: true, failedNavigationPending: false };
-  }
-  return { visible: false, failedNavigationPending: false };
-}
-
-let promptDocument: PromptDocument = {
-  visible: false,
-  failedNavigationPending: false,
-};
+let promptVisible = false;
 
 export function markPreloadPrompt(): void {
-  promptDocument = markPrompt(promptDocument);
+  promptVisible = true;
 }
 
 export function clearPreloadPrompt(): void {
-  promptDocument = { visible: false, failedNavigationPending: false };
-}
-
-export function onNavigationCommit(): boolean {
-  promptDocument = onPathCommit(promptDocument);
-  return promptDocument.visible;
+  promptVisible = false;
 }
 
 export function isPreloadPromptVisible(): boolean {
-  return promptDocument.visible;
+  return promptVisible;
 }
 
 export type PreloadAction = 'reload' | 'prompt' | 'ignore';
