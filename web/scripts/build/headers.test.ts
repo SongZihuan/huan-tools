@@ -33,7 +33,5 @@ test('允许收录时页面 Cache-Control 为 no-cache，哈希资源为一年',
     assetPaths: ['/assets/app-a1b2c3d4.js'],
   });
   expect(file).toContain('Cache-Control: no-cache');
-  expect(file).toContain(
-    'Cache-Control: public, max-age=31536000, immutable',
-  );
+  expect(file).toContain('Cache-Control: public, max-age=31536000, immutable');
 });
