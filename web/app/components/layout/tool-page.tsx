@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Button } from '#/components/ui/button.tsx';
 import {
-  relatedTools,
+  nextTool,
   type ToolDefinition,
   toolPath,
 } from '#/features/tools/index.ts';
@@ -33,7 +33,7 @@ export function ToolPage({
 }
 
 function DiscoverBand({ tool }: { tool: ToolDefinition }) {
-  const next = relatedTools(tool)[0];
+  const next = nextTool(tool);
   return (
     <section aria-labelledby="discover-more" className="mt-16 sm:mt-24">
       <div className="bg-primary text-primary-foreground flex flex-col items-center gap-6 rounded-2xl px-6 py-12 text-center sm:px-12 sm:py-16">
@@ -72,7 +72,7 @@ function DiscoverBand({ tool }: { tool: ToolDefinition }) {
 
 function DiscoverLink({ href, label }: { href: string; label: string }) {
   const className =
-    'border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10';
+    'border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground';
   if (href.startsWith('/')) {
     return (
       <Button

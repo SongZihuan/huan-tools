@@ -1,6 +1,12 @@
 import { expect, test } from 'vitest';
 import { toolSlugs } from './paths.ts';
-import { toolPath, tools, toolsMatching } from './registry.ts';
+import {
+  nextAfter,
+  nextTool,
+  toolPath,
+  tools,
+  toolsMatching,
+} from './registry.ts';
 
 test('注册表顺序与公开路径清单一致', () => {
   expect(tools.map((tool) => tool.slug)).toEqual([...toolSlugs]);
@@ -27,4 +33,18 @@ test('简介中的 JSON 只匹配开发者格式工具', () => {
 
 test('没有命中时搜索结果为空', () => {
   expect(toolsMatching('不存在的工具')).toHaveLength(0);
+});
+
+test('只有一项时没有下一个', () => {
+  expect(nextAfter([{ id: 'image' }], 'image')).toBeUndefined();
+});
+
+test('三个工具时中间项的下一个是后一项', () => {
+  const list = [{ id: 'image' }, { id: 'devformat' }, { id: 'json' }];
+  expect(nextAfter(list, 'devformat')?.id).toBe('json');
+});
+
+test('开发者格式工具的下一个回到图片工具', () => {
+  const current = tools.find((tool) => tool.slug === 'devformat');
+  expect(current ? nextTool(current)?.slug : undefined).toBe('image');
 });
