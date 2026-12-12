@@ -10,6 +10,7 @@ export const imageText = {
   dropTitle: '把图片拖到这里',
   dropHint: '或点击选择，也可粘贴剪贴板图片',
   chooseFiles: '选择图片',
+  addFiles: '添加图片',
   samplePrompt: '没有现成图？',
   sampleGeometry: '渐变几何',
   sampleCard: '界面卡片',

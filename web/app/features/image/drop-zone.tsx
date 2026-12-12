@@ -1,4 +1,5 @@
 import { ImagePlus } from 'lucide-react';
+import { useRef } from 'react';
 import { Button } from '#/components/ui/button.tsx';
 import { cn } from '#/lib/utils.ts';
 import type { SampleKind } from './samples.ts';
@@ -27,11 +28,7 @@ export function DropZone({
           accept="image/jpeg,image/png,image/webp"
           multiple
           aria-label={imageText.chooseFiles}
-          onChange={(event) => {
-            const files = event.currentTarget.files;
-            if (files && files.length > 0) onFiles(files);
-            event.currentTarget.value = '';
-          }}
+          onChange={(event) => takeFiles(event, onFiles)}
         />
         <ImagePlus className="text-muted-foreground size-8" />
         <span className="text-base font-medium">{imageText.dropTitle}</span>
@@ -62,4 +59,43 @@ export function DropZone({
       </div>
     </div>
   );
+}
+
+export function AddImageButton({
+  onFiles,
+}: {
+  onFiles: (files: FileList) => void;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <input
+        ref={input}
+        className="sr-only"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+        aria-hidden="true"
+        tabIndex={-1}
+        onChange={(event) => takeFiles(event, onFiles)}
+      />
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => input.current?.click()}
+      >
+        {imageText.addFiles}
+      </Button>
+    </>
+  );
+}
+
+function takeFiles(
+  event: { currentTarget: HTMLInputElement },
+  onFiles: (files: FileList) => void,
+): void {
+  const files = event.currentTarget.files;
+  if (!files || files.length === 0) return;
+  onFiles(files);
+  event.currentTarget.value = '';
 }
