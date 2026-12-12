@@ -96,7 +96,7 @@ function PreviewStage({
   source: SourceImage | null;
   result: EncodeResult | undefined;
   dragging: boolean;
-  onFiles: (files: FileList) => void;
+  onFiles: (files: readonly File[]) => void;
   onSample: (kind: SampleKind) => void;
 }) {
   if (!source) {
