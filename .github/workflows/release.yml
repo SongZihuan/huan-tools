@@ -1,6 +1,7 @@
 # 推送 v* tag 时发布生产：先确认 tag 指向的提交在 origin/main 历史上，
 # 再复用检查，然后 wrangler deploy。不在 main 历史上则失败，不部署。
 # 打 tag 前须维护者同意。本工作流不打 tag，也不修改 Secret。
+# 账号 ID 在工作流里有默认值，Variable CLOUDFLARE_ACCOUNT_ID 可覆盖。
 
 name: 发布生产
 
@@ -18,7 +19,7 @@ concurrency:
 
 env:
   TZ: Asia/Shanghai
-  CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '0456c60bd8af48fee4d99b3a98b88552' }}
 
 defaults:
   run:
@@ -53,12 +54,6 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - name: 确认 Cloudflare 账号
-        run: |
-          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::需要 Variable CLOUDFLARE_ACCOUNT_ID。不要把账号 ID 写进工作流。"
-            exit 1
-          fi
       - name: 检出代码仓库
         uses: actions/checkout@v7
         with:

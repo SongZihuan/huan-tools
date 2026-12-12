@@ -36,12 +36,41 @@ test('预览只在同仓库、非草稿、基线为 main 时部署', () => {
 test('预览关闭或转为草稿时下线，并设置禁止收录', () => {
   const workflow = readWorkflow('preview.yml');
   expect(workflow.env).toMatchObject({ SITE_NOINDEX: '1' });
-  expect(String((workflow.env as { SITE_URL: string }).SITE_URL)).toContain(
-    'vars.PREVIEW_SITE_URL',
-  );
   const cleanup = String(job(workflow, 'cleanup').if);
   expect(cleanup).toContain("action == 'closed'");
   expect(cleanup).toContain("action == 'converted_to_draft'");
+});
+
+test('预览 SITE_URL 优先用 PREVIEW_SITE_URL，否则按 PR 号拼 workers.dev', () => {
+  const siteUrl = String(
+    (readWorkflow('preview.yml').env as { SITE_URL: string }).SITE_URL,
+  );
+  expect(siteUrl).toContain('vars.PREVIEW_SITE_URL');
+  expect(siteUrl).toContain('https://pr-{0}-huan-tools.songzihuan.workers.dev');
+});
+
+test('预览、发布和回滚的账号 ID 带公开默认值', () => {
+  for (const name of ['preview.yml', 'release.yml', 'rollback.yml']) {
+    const accountId = String(
+      (readWorkflow(name).env as { CLOUDFLARE_ACCOUNT_ID: string })
+        .CLOUDFLARE_ACCOUNT_ID,
+    );
+    expect(accountId).toContain('0456c60bd8af48fee4d99b3a98b88552');
+  }
+});
+
+test('预览 Worker 名默认是 huan-tools', () => {
+  const workerName = String(
+    (readWorkflow('preview.yml').env as { WORKER_NAME: string }).WORKER_NAME,
+  );
+  expect(workerName).toContain("'huan-tools'");
+});
+
+test('工作流不再因未配置账号变量而退出', () => {
+  const text = ['preview.yml', 'release.yml', 'rollback.yml']
+    .map((name) => JSON.stringify(readWorkflow(name)))
+    .join('\n');
+  expect(text).not.toContain('不要把账号 ID 写进工作流');
 });
 
 test('预览探活请求 /api/health，密钥只从 Secret 读取', () => {
