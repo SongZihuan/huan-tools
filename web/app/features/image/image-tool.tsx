@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Button } from '#/components/ui/button.tsx';
 import {
   Dialog,
@@ -19,7 +19,7 @@ import { CompareView } from './compare-view.tsx';
 import { outputFileName, uniqueNames } from './core/filename.ts';
 import { zipStore } from './core/zip.ts';
 import { downloadBlob, downloadBytes, releaseDownloads } from './download.ts';
-import { DropZone } from './drop-zone.tsx';
+import { AddImageButton, DropZone } from './drop-zone.tsx';
 import { EncodeControls } from './encode-controls.tsx';
 import {
   type FaviconEntry,
@@ -48,6 +48,11 @@ export function ImageTool() {
 
   return (
     <div className="flex flex-col gap-6">
+      {batch.sources.length > 0 ? (
+        <div className="flex justify-end">
+          <AddImageButton onFiles={(files) => void batch.addFiles(files)} />
+        </div>
+      ) : null}
       <BatchList
         sources={batch.sources}
         results={batch.results}
@@ -99,9 +104,32 @@ function PreviewStage({
       <DropZone dragging={dragging} onFiles={onFiles} onSample={onSample} />
     );
   }
+  if (result?.status === 'error') {
+    return (
+      <SourceFrame source={source}>
+        <p className="text-destructive text-sm">
+          {imageText.errors[result.errorCode ?? 'encode']}
+        </p>
+      </SourceFrame>
+    );
+  }
   if (result?.url) {
     return <CompareView beforeUrl={source.url} afterUrl={result.url} />;
   }
+  return (
+    <SourceFrame source={source}>
+      <p className="text-muted-foreground text-sm">{imageText.processing}</p>
+    </SourceFrame>
+  );
+}
+
+function SourceFrame({
+  source,
+  children,
+}: {
+  source: SourceImage;
+  children: ReactNode;
+}) {
   return (
     <div className="border-border flex h-full min-h-80 flex-col gap-3 rounded-[min(var(--radius-4xl),24px)] border p-4">
       <img
@@ -109,7 +137,7 @@ function PreviewStage({
         alt=""
         className="max-h-[32rem] w-full rounded-2xl object-contain"
       />
-      <p className="text-muted-foreground text-sm">{imageText.processing}</p>
+      {children}
     </div>
   );
 }
