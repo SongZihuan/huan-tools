@@ -5,8 +5,8 @@ import { layoutText } from './text.ts';
 
 export function SiteHeader() {
   return (
-    <header className="border-border border-b">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <header className="border-border bg-background sticky top-0 z-20 border-b">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <Link to="/" className="font-heading text-base font-semibold">
           {config.site.name}
         </Link>

@@ -18,7 +18,7 @@ export function PreloadNotice() {
   if (!visible) return null;
   return (
     <div
-      className="border-border bg-muted fixed inset-x-4 bottom-4 z-10 mx-auto flex max-w-3xl items-center justify-between gap-4 rounded-xl border px-4 py-3"
+      className="border-border bg-muted fixed inset-x-4 bottom-4 z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-xl border px-4 py-3"
       role="status"
     >
       <p className="text-base">{clientText.reloadFailed}</p>

@@ -1,0 +1,621 @@
+/* 对比滑块位置。用类名代替内联 style，以符合 style-src 'self'。 */
+.checkerboard {
+  background-color: var(--background);
+  background-image:
+    linear-gradient(45deg, var(--muted) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--muted) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--muted) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--muted) 75%);
+  background-size: 16px 16px;
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+}
+.compare-clip-0 {
+  clip-path: inset(0 100% 0 0);
+}
+.compare-at-0 {
+  left: 0%;
+}
+.compare-clip-1 {
+  clip-path: inset(0 99% 0 0);
+}
+.compare-at-1 {
+  left: 1%;
+}
+.compare-clip-2 {
+  clip-path: inset(0 98% 0 0);
+}
+.compare-at-2 {
+  left: 2%;
+}
+.compare-clip-3 {
+  clip-path: inset(0 97% 0 0);
+}
+.compare-at-3 {
+  left: 3%;
+}
+.compare-clip-4 {
+  clip-path: inset(0 96% 0 0);
+}
+.compare-at-4 {
+  left: 4%;
+}
+.compare-clip-5 {
+  clip-path: inset(0 95% 0 0);
+}
+.compare-at-5 {
+  left: 5%;
+}
+.compare-clip-6 {
+  clip-path: inset(0 94% 0 0);
+}
+.compare-at-6 {
+  left: 6%;
+}
+.compare-clip-7 {
+  clip-path: inset(0 93% 0 0);
+}
+.compare-at-7 {
+  left: 7%;
+}
+.compare-clip-8 {
+  clip-path: inset(0 92% 0 0);
+}
+.compare-at-8 {
+  left: 8%;
+}
+.compare-clip-9 {
+  clip-path: inset(0 91% 0 0);
+}
+.compare-at-9 {
+  left: 9%;
+}
+.compare-clip-10 {
+  clip-path: inset(0 90% 0 0);
+}
+.compare-at-10 {
+  left: 10%;
+}
+.compare-clip-11 {
+  clip-path: inset(0 89% 0 0);
+}
+.compare-at-11 {
+  left: 11%;
+}
+.compare-clip-12 {
+  clip-path: inset(0 88% 0 0);
+}
+.compare-at-12 {
+  left: 12%;
+}
+.compare-clip-13 {
+  clip-path: inset(0 87% 0 0);
+}
+.compare-at-13 {
+  left: 13%;
+}
+.compare-clip-14 {
+  clip-path: inset(0 86% 0 0);
+}
+.compare-at-14 {
+  left: 14%;
+}
+.compare-clip-15 {
+  clip-path: inset(0 85% 0 0);
+}
+.compare-at-15 {
+  left: 15%;
+}
+.compare-clip-16 {
+  clip-path: inset(0 84% 0 0);
+}
+.compare-at-16 {
+  left: 16%;
+}
+.compare-clip-17 {
+  clip-path: inset(0 83% 0 0);
+}
+.compare-at-17 {
+  left: 17%;
+}
+.compare-clip-18 {
+  clip-path: inset(0 82% 0 0);
+}
+.compare-at-18 {
+  left: 18%;
+}
+.compare-clip-19 {
+  clip-path: inset(0 81% 0 0);
+}
+.compare-at-19 {
+  left: 19%;
+}
+.compare-clip-20 {
+  clip-path: inset(0 80% 0 0);
+}
+.compare-at-20 {
+  left: 20%;
+}
+.compare-clip-21 {
+  clip-path: inset(0 79% 0 0);
+}
+.compare-at-21 {
+  left: 21%;
+}
+.compare-clip-22 {
+  clip-path: inset(0 78% 0 0);
+}
+.compare-at-22 {
+  left: 22%;
+}
+.compare-clip-23 {
+  clip-path: inset(0 77% 0 0);
+}
+.compare-at-23 {
+  left: 23%;
+}
+.compare-clip-24 {
+  clip-path: inset(0 76% 0 0);
+}
+.compare-at-24 {
+  left: 24%;
+}
+.compare-clip-25 {
+  clip-path: inset(0 75% 0 0);
+}
+.compare-at-25 {
+  left: 25%;
+}
+.compare-clip-26 {
+  clip-path: inset(0 74% 0 0);
+}
+.compare-at-26 {
+  left: 26%;
+}
+.compare-clip-27 {
+  clip-path: inset(0 73% 0 0);
+}
+.compare-at-27 {
+  left: 27%;
+}
+.compare-clip-28 {
+  clip-path: inset(0 72% 0 0);
+}
+.compare-at-28 {
+  left: 28%;
+}
+.compare-clip-29 {
+  clip-path: inset(0 71% 0 0);
+}
+.compare-at-29 {
+  left: 29%;
+}
+.compare-clip-30 {
+  clip-path: inset(0 70% 0 0);
+}
+.compare-at-30 {
+  left: 30%;
+}
+.compare-clip-31 {
+  clip-path: inset(0 69% 0 0);
+}
+.compare-at-31 {
+  left: 31%;
+}
+.compare-clip-32 {
+  clip-path: inset(0 68% 0 0);
+}
+.compare-at-32 {
+  left: 32%;
+}
+.compare-clip-33 {
+  clip-path: inset(0 67% 0 0);
+}
+.compare-at-33 {
+  left: 33%;
+}
+.compare-clip-34 {
+  clip-path: inset(0 66% 0 0);
+}
+.compare-at-34 {
+  left: 34%;
+}
+.compare-clip-35 {
+  clip-path: inset(0 65% 0 0);
+}
+.compare-at-35 {
+  left: 35%;
+}
+.compare-clip-36 {
+  clip-path: inset(0 64% 0 0);
+}
+.compare-at-36 {
+  left: 36%;
+}
+.compare-clip-37 {
+  clip-path: inset(0 63% 0 0);
+}
+.compare-at-37 {
+  left: 37%;
+}
+.compare-clip-38 {
+  clip-path: inset(0 62% 0 0);
+}
+.compare-at-38 {
+  left: 38%;
+}
+.compare-clip-39 {
+  clip-path: inset(0 61% 0 0);
+}
+.compare-at-39 {
+  left: 39%;
+}
+.compare-clip-40 {
+  clip-path: inset(0 60% 0 0);
+}
+.compare-at-40 {
+  left: 40%;
+}
+.compare-clip-41 {
+  clip-path: inset(0 59% 0 0);
+}
+.compare-at-41 {
+  left: 41%;
+}
+.compare-clip-42 {
+  clip-path: inset(0 58% 0 0);
+}
+.compare-at-42 {
+  left: 42%;
+}
+.compare-clip-43 {
+  clip-path: inset(0 57% 0 0);
+}
+.compare-at-43 {
+  left: 43%;
+}
+.compare-clip-44 {
+  clip-path: inset(0 56% 0 0);
+}
+.compare-at-44 {
+  left: 44%;
+}
+.compare-clip-45 {
+  clip-path: inset(0 55% 0 0);
+}
+.compare-at-45 {
+  left: 45%;
+}
+.compare-clip-46 {
+  clip-path: inset(0 54% 0 0);
+}
+.compare-at-46 {
+  left: 46%;
+}
+.compare-clip-47 {
+  clip-path: inset(0 53% 0 0);
+}
+.compare-at-47 {
+  left: 47%;
+}
+.compare-clip-48 {
+  clip-path: inset(0 52% 0 0);
+}
+.compare-at-48 {
+  left: 48%;
+}
+.compare-clip-49 {
+  clip-path: inset(0 51% 0 0);
+}
+.compare-at-49 {
+  left: 49%;
+}
+.compare-clip-50 {
+  clip-path: inset(0 50% 0 0);
+}
+.compare-at-50 {
+  left: 50%;
+}
+.compare-clip-51 {
+  clip-path: inset(0 49% 0 0);
+}
+.compare-at-51 {
+  left: 51%;
+}
+.compare-clip-52 {
+  clip-path: inset(0 48% 0 0);
+}
+.compare-at-52 {
+  left: 52%;
+}
+.compare-clip-53 {
+  clip-path: inset(0 47% 0 0);
+}
+.compare-at-53 {
+  left: 53%;
+}
+.compare-clip-54 {
+  clip-path: inset(0 46% 0 0);
+}
+.compare-at-54 {
+  left: 54%;
+}
+.compare-clip-55 {
+  clip-path: inset(0 45% 0 0);
+}
+.compare-at-55 {
+  left: 55%;
+}
+.compare-clip-56 {
+  clip-path: inset(0 44% 0 0);
+}
+.compare-at-56 {
+  left: 56%;
+}
+.compare-clip-57 {
+  clip-path: inset(0 43% 0 0);
+}
+.compare-at-57 {
+  left: 57%;
+}
+.compare-clip-58 {
+  clip-path: inset(0 42% 0 0);
+}
+.compare-at-58 {
+  left: 58%;
+}
+.compare-clip-59 {
+  clip-path: inset(0 41% 0 0);
+}
+.compare-at-59 {
+  left: 59%;
+}
+.compare-clip-60 {
+  clip-path: inset(0 40% 0 0);
+}
+.compare-at-60 {
+  left: 60%;
+}
+.compare-clip-61 {
+  clip-path: inset(0 39% 0 0);
+}
+.compare-at-61 {
+  left: 61%;
+}
+.compare-clip-62 {
+  clip-path: inset(0 38% 0 0);
+}
+.compare-at-62 {
+  left: 62%;
+}
+.compare-clip-63 {
+  clip-path: inset(0 37% 0 0);
+}
+.compare-at-63 {
+  left: 63%;
+}
+.compare-clip-64 {
+  clip-path: inset(0 36% 0 0);
+}
+.compare-at-64 {
+  left: 64%;
+}
+.compare-clip-65 {
+  clip-path: inset(0 35% 0 0);
+}
+.compare-at-65 {
+  left: 65%;
+}
+.compare-clip-66 {
+  clip-path: inset(0 34% 0 0);
+}
+.compare-at-66 {
+  left: 66%;
+}
+.compare-clip-67 {
+  clip-path: inset(0 33% 0 0);
+}
+.compare-at-67 {
+  left: 67%;
+}
+.compare-clip-68 {
+  clip-path: inset(0 32% 0 0);
+}
+.compare-at-68 {
+  left: 68%;
+}
+.compare-clip-69 {
+  clip-path: inset(0 31% 0 0);
+}
+.compare-at-69 {
+  left: 69%;
+}
+.compare-clip-70 {
+  clip-path: inset(0 30% 0 0);
+}
+.compare-at-70 {
+  left: 70%;
+}
+.compare-clip-71 {
+  clip-path: inset(0 29% 0 0);
+}
+.compare-at-71 {
+  left: 71%;
+}
+.compare-clip-72 {
+  clip-path: inset(0 28% 0 0);
+}
+.compare-at-72 {
+  left: 72%;
+}
+.compare-clip-73 {
+  clip-path: inset(0 27% 0 0);
+}
+.compare-at-73 {
+  left: 73%;
+}
+.compare-clip-74 {
+  clip-path: inset(0 26% 0 0);
+}
+.compare-at-74 {
+  left: 74%;
+}
+.compare-clip-75 {
+  clip-path: inset(0 25% 0 0);
+}
+.compare-at-75 {
+  left: 75%;
+}
+.compare-clip-76 {
+  clip-path: inset(0 24% 0 0);
+}
+.compare-at-76 {
+  left: 76%;
+}
+.compare-clip-77 {
+  clip-path: inset(0 23% 0 0);
+}
+.compare-at-77 {
+  left: 77%;
+}
+.compare-clip-78 {
+  clip-path: inset(0 22% 0 0);
+}
+.compare-at-78 {
+  left: 78%;
+}
+.compare-clip-79 {
+  clip-path: inset(0 21% 0 0);
+}
+.compare-at-79 {
+  left: 79%;
+}
+.compare-clip-80 {
+  clip-path: inset(0 20% 0 0);
+}
+.compare-at-80 {
+  left: 80%;
+}
+.compare-clip-81 {
+  clip-path: inset(0 19% 0 0);
+}
+.compare-at-81 {
+  left: 81%;
+}
+.compare-clip-82 {
+  clip-path: inset(0 18% 0 0);
+}
+.compare-at-82 {
+  left: 82%;
+}
+.compare-clip-83 {
+  clip-path: inset(0 17% 0 0);
+}
+.compare-at-83 {
+  left: 83%;
+}
+.compare-clip-84 {
+  clip-path: inset(0 16% 0 0);
+}
+.compare-at-84 {
+  left: 84%;
+}
+.compare-clip-85 {
+  clip-path: inset(0 15% 0 0);
+}
+.compare-at-85 {
+  left: 85%;
+}
+.compare-clip-86 {
+  clip-path: inset(0 14% 0 0);
+}
+.compare-at-86 {
+  left: 86%;
+}
+.compare-clip-87 {
+  clip-path: inset(0 13% 0 0);
+}
+.compare-at-87 {
+  left: 87%;
+}
+.compare-clip-88 {
+  clip-path: inset(0 12% 0 0);
+}
+.compare-at-88 {
+  left: 88%;
+}
+.compare-clip-89 {
+  clip-path: inset(0 11% 0 0);
+}
+.compare-at-89 {
+  left: 89%;
+}
+.compare-clip-90 {
+  clip-path: inset(0 10% 0 0);
+}
+.compare-at-90 {
+  left: 90%;
+}
+.compare-clip-91 {
+  clip-path: inset(0 9% 0 0);
+}
+.compare-at-91 {
+  left: 91%;
+}
+.compare-clip-92 {
+  clip-path: inset(0 8% 0 0);
+}
+.compare-at-92 {
+  left: 92%;
+}
+.compare-clip-93 {
+  clip-path: inset(0 7% 0 0);
+}
+.compare-at-93 {
+  left: 93%;
+}
+.compare-clip-94 {
+  clip-path: inset(0 6% 0 0);
+}
+.compare-at-94 {
+  left: 94%;
+}
+.compare-clip-95 {
+  clip-path: inset(0 5% 0 0);
+}
+.compare-at-95 {
+  left: 95%;
+}
+.compare-clip-96 {
+  clip-path: inset(0 4% 0 0);
+}
+.compare-at-96 {
+  left: 96%;
+}
+.compare-clip-97 {
+  clip-path: inset(0 3% 0 0);
+}
+.compare-at-97 {
+  left: 97%;
+}
+.compare-clip-98 {
+  clip-path: inset(0 2% 0 0);
+}
+.compare-at-98 {
+  left: 98%;
+}
+.compare-clip-99 {
+  clip-path: inset(0 1% 0 0);
+}
+.compare-at-99 {
+  left: 99%;
+}
+.compare-clip-100 {
+  clip-path: inset(0 0% 0 0);
+}
+.compare-at-100 {
+  left: 100%;
+}
