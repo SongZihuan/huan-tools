@@ -35,6 +35,25 @@ export type FaviconAsset = {
   readonly mime: string;
 };
 
+/** 当前浏览器的 Canvas 能否真正导出 WebP。Safari 会把请求回退成 PNG。 */
+export function canvasSupportsWebp(): boolean {
+  if (typeof document === 'undefined') return false;
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    return canvas.toDataURL('image/webp').startsWith('data:image/webp');
+  } catch {
+    return false;
+  }
+}
+
+/** 不支持 WebP 时改用 JPEG，避免默认导出直接失败。 */
+export function encodeFormat(format: OutputFormat): OutputFormat {
+  if (format === 'webp' && !canvasSupportsWebp()) return 'jpeg';
+  return format;
+}
+
 export async function encodeImage(
   source: Blob,
   settings: EncodeSettings,

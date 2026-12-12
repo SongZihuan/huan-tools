@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '#/components/ui/button.tsx';
 import { buildFaviconAssets, type FaviconAsset } from './canvas.ts';
 import { errorCode } from './core/errors.ts';
@@ -8,19 +8,46 @@ import { downloadBytes } from './download.ts';
 import { imageText } from './text.ts';
 import type { SourceImage } from './use-images.ts';
 
-export function FaviconPanel({ source }: { source: SourceImage | null }) {
-  const [files, setFiles] = useState<readonly FaviconAsset[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [boundId, setBoundId] = useState(source?.id);
-  const requestId = useRef(source?.id);
-  requestId.current = source?.id;
-  if (source?.id !== boundId) {
-    setBoundId(source?.id);
-    setFiles([]);
-    setError(null);
-    setBusy(false);
-  }
+export type FaviconEntry = {
+  readonly files: readonly FaviconAsset[];
+  readonly busy: boolean;
+  readonly error: string | null;
+};
+
+/** 生成结果按图片 id 留在父组件，切换标签不会丢掉。列表只存字节，不创建对象 URL。 */
+export function useFaviconCache(sourceIds: readonly string[]): {
+  entries: Record<string, FaviconEntry>;
+  save: (id: string, entry: FaviconEntry) => void;
+} {
+  const [entries, setEntries] = useState<Record<string, FaviconEntry>>({});
+  const key = sourceIds.join('\0');
+  const idsRef = useRef(sourceIds);
+  idsRef.current = sourceIds;
+  useEffect(() => {
+    const live = new Set(key.split('\0').filter((id) => id.length > 0));
+    setEntries((prev) => dropMissing(prev, live));
+  }, [key]);
+  const save = useCallback((id: string, entry: FaviconEntry) => {
+    setEntries((prev) => {
+      if (!idsRef.current.includes(id)) return prev;
+      return { ...prev, [id]: entry };
+    });
+  }, []);
+  return { entries, save };
+}
+
+export function FaviconPanel({
+  source,
+  entry,
+  onEntry,
+}: {
+  source: SourceImage | null;
+  entry: FaviconEntry | undefined;
+  onEntry: (id: string, entry: FaviconEntry) => void;
+}) {
+  const files = entry?.files ?? [];
+  const busy = entry?.busy ?? false;
+  const error = entry?.error ?? null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -32,7 +59,7 @@ export function FaviconPanel({ source }: { source: SourceImage | null }) {
           disabled={!source || busy}
           onClick={() => {
             if (!source) return;
-            void generate(source, requestId, setFiles, setBusy, setError);
+            void generate(source, files, onEntry);
           }}
         >
           {busy ? imageText.faviconWorking : imageText.faviconGenerate}
@@ -71,25 +98,36 @@ export function FaviconPanel({ source }: { source: SourceImage | null }) {
 
 async function generate(
   source: SourceImage,
-  requestId: { current: string | undefined },
-  setFiles: (files: readonly FaviconAsset[]) => void,
-  setBusy: (busy: boolean) => void,
-  setError: (error: string | null) => void,
+  current: readonly FaviconAsset[],
+  onEntry: (id: string, entry: FaviconEntry) => void,
 ): Promise<void> {
   const id = source.id;
-  setBusy(true);
-  setError(null);
+  onEntry(id, { files: current, busy: true, error: null });
   try {
     const assets = await buildFaviconAssets(source.blob);
-    if (requestId.current !== id) return;
-    setFiles(assets);
+    onEntry(id, { files: assets, busy: false, error: null });
   } catch (caught) {
-    if (requestId.current !== id) return;
-    setFiles([]);
-    setError(imageText.errors[errorCode(caught)]);
-  } finally {
-    if (requestId.current === id) setBusy(false);
+    onEntry(id, {
+      files: [],
+      busy: false,
+      error: imageText.errors[errorCode(caught)],
+    });
   }
+}
+
+function dropMissing(
+  prev: Record<string, FaviconEntry>,
+  live: ReadonlySet<string>,
+): Record<string, FaviconEntry> {
+  const ids = Object.keys(prev);
+  if (ids.every((id) => live.has(id))) return prev;
+  const next: Record<string, FaviconEntry> = {};
+  for (const id of ids) {
+    if (!live.has(id)) continue;
+    const entry = prev[id];
+    if (entry) next[id] = entry;
+  }
+  return next;
 }
 
 function downloadArchive(files: readonly FaviconAsset[]): void {

@@ -45,3 +45,19 @@ test('重复的输出文件名追加序号', () => {
     'b.webp',
   ]);
 });
+
+test('序号撞上已有文件名时继续往后取', () => {
+  expect(uniqueNames(['a.png', 'a-2.png', 'a.png'])).toEqual([
+    'a.png',
+    'a-2.png',
+    'a-3.png',
+  ]);
+});
+
+test('后出现的原名不会和前面生成的序号重复', () => {
+  expect(uniqueNames(['a.png', 'a.png', 'a-2.png'])).toEqual([
+    'a.png',
+    'a-2.png',
+    'a-2-2.png',
+  ]);
+});

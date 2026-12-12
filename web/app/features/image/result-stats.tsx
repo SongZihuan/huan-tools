@@ -12,18 +12,11 @@ import type { EncodeResult, SourceImage } from './use-images.ts';
 export function ResultStats({
   source,
   result,
-  format,
 }: {
   source: SourceImage;
   result: EncodeResult | undefined;
-  format: OutputFormat;
 }) {
-  if (!result || (result.status === 'processing' && result.bytes == null)) {
-    return (
-      <p className="text-muted-foreground text-sm">{imageText.processing}</p>
-    );
-  }
-  if (result.status === 'error') {
+  if (result?.status === 'error') {
     return (
       <Alert variant="destructive">
         <AlertTitle>{imageText.failed}</AlertTitle>
@@ -33,8 +26,10 @@ export function ResultStats({
       </Alert>
     );
   }
-  if (result.bytes == null || result.width == null || result.height == null) {
-    return null;
+  if (!hasMeasuredResult(result)) {
+    return (
+      <p className="text-muted-foreground text-sm">{imageText.processing}</p>
+    );
   }
   return (
     <ReadyStats
@@ -42,9 +37,25 @@ export function ResultStats({
       bytes={result.bytes}
       width={result.width}
       height={result.height}
-      format={format}
+      format={result.format}
       processing={result.status === 'processing'}
     />
+  );
+}
+
+function hasMeasuredResult(
+  result: EncodeResult | undefined,
+): result is EncodeResult & {
+  format: OutputFormat;
+  bytes: number;
+  width: number;
+  height: number;
+} {
+  return (
+    result?.format != null &&
+    result.bytes != null &&
+    result.width != null &&
+    result.height != null
   );
 }
 

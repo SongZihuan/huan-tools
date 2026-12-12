@@ -21,6 +21,7 @@ export const imageText = {
   formatLabel: '输出格式',
   qualityLabel: '质量',
   pngQualityHint: 'PNG 为无损格式，不使用质量参数',
+  webpUnsupported: '当前浏览器不能导出 WebP，已改用 JPEG。',
   maxWidth: '最大宽度',
   maxHeight: '最大高度',
   unlimited: '不限制',

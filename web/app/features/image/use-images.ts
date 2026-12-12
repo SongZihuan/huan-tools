@@ -1,8 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { type EncodeSettings, encodeImage } from './canvas.ts';
+import {
+  canvasSupportsWebp,
+  type EncodeSettings,
+  encodeFormat,
+  encodeImage,
+} from './canvas.ts';
 import { DEFAULT_QUALITY, REENCODE_DEBOUNCE_MS } from './core/constants.ts';
 import { errorCode, type ImageErrorCode } from './core/errors.ts';
-import { inspectImageFile } from './load-file.ts';
+import type { OutputFormat } from './core/filename.ts';
+import { inspectImageFile, type LoadOutcome } from './load-file.ts';
 import { revokeAll, revokeUrl, trackUrl } from './object-url.ts';
 import { imageText } from './text.ts';
 
@@ -18,6 +24,7 @@ export type SourceImage = {
 
 export type EncodeResult = {
   readonly status: 'processing' | 'ready' | 'error';
+  readonly format?: OutputFormat;
   readonly url?: string;
   readonly blob?: Blob;
   readonly bytes?: number;
@@ -27,6 +34,7 @@ export type EncodeResult = {
 };
 
 type ReadyPatch = {
+  readonly format: OutputFormat;
   readonly url: string;
   readonly blob: Blob;
   readonly bytes: number;
@@ -48,18 +56,31 @@ export function useImageBatch() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [settings, setSettings] = useState<EncodeSettings>(initialSettings);
   const [errors, setErrors] = useState<readonly string[]>([]);
+  const [webpSupported, setWebpSupported] = useState(true);
   const tokenRef = useRef(0);
+  const generationRef = useRef(0);
   const liveRef = useRef(new Set<string>());
 
   useEffect(() => {
     const live = liveRef.current;
     return () => {
       tokenRef.current += 1;
+      generationRef.current += 1;
       revokeAll(live);
     };
   }, []);
 
   useEffect(() => {
+    const supported = canvasSupportsWebp();
+    setWebpSupported(supported);
+    if (supported) return;
+    setSettings((current) =>
+      current.format === 'webp' ? { ...current, format: 'jpeg' } : current,
+    );
+  }, []);
+
+  useEffect(() => {
+    setResults((prev) => markAllProcessing(prev));
     const token = tokenRef.current + 1;
     tokenRef.current = token;
     const timer = window.setTimeout(() => {
@@ -76,23 +97,21 @@ export function useImageBatch() {
   }, [sources, settings]);
 
   const addFiles = useCallback(async (list: Iterable<File>) => {
-    const loaded: SourceImage[] = [];
-    const failures: string[] = [];
-    for (const file of list) {
-      const outcome = await inspectImageFile(file);
-      if (!outcome.ok) {
-        failures.push(failureLine(file.name, outcome.code));
-        continue;
-      }
-      loaded.push(
-        toSource(file, outcome.width, outcome.height, liveRef.current),
-      );
+    const batch = await readIncoming(
+      list,
+      generationRef.current,
+      () => generationRef.current,
+      liveRef.current,
+    );
+    if (!batch) return;
+    if (batch.sources.length > 0) {
+      appendSources(batch.sources, setSources, setSelectedId);
     }
-    if (loaded.length > 0) appendSources(loaded, setSources, setSelectedId);
-    if (failures.length > 0) setErrors(failures);
+    if (batch.failures.length > 0) setErrors(batch.failures);
   }, []);
 
   const clear = useCallback(() => {
+    generationRef.current += 1;
     tokenRef.current += 1;
     revokeAll(liveRef.current);
     setSources([]);
@@ -112,12 +131,48 @@ export function useImageBatch() {
     selectedId,
     setSelectedId,
     settings,
+    webpSupported,
     patchSettings,
     errors,
     dismissErrors,
     addFiles,
     clear,
   };
+}
+
+async function readIncoming(
+  list: Iterable<File>,
+  generation: number,
+  currentGeneration: () => number,
+  live: Set<string>,
+): Promise<{ sources: SourceImage[]; failures: string[] } | null> {
+  const loaded: SourceImage[] = [];
+  const failures: string[] = [];
+  for (const file of list) {
+    if (currentGeneration() !== generation) break;
+    const outcome = await inspectImageFile(file);
+    if (currentGeneration() !== generation) break;
+    pushOutcome(file, outcome, loaded, failures, live);
+  }
+  if (currentGeneration() === generation) {
+    return { sources: loaded, failures };
+  }
+  for (const source of loaded) revokeUrl(source.url, live);
+  return null;
+}
+
+function pushOutcome(
+  file: File,
+  outcome: LoadOutcome,
+  loaded: SourceImage[],
+  failures: string[],
+  live: Set<string>,
+): void {
+  if (!outcome.ok) {
+    failures.push(failureLine(file.name, outcome.code));
+    return;
+  }
+  loaded.push(toSource(file, outcome.width, outcome.height, live));
 }
 
 function appendSources(
@@ -164,10 +219,11 @@ async function encodeAll(
     value: (prev: Record<string, EncodeResult>) => Record<string, EncodeResult>,
   ) => void,
 ): Promise<void> {
+  const effective = { ...settings, format: encodeFormat(settings.format) };
   for (const source of sources) {
     if (token !== tokenRef.current) return;
     setResults((prev) => markProcessing(prev, source.id));
-    await encodeOne(source, settings, token, tokenRef, live, setResults);
+    await encodeOne(source, effective, token, tokenRef, live, setResults);
   }
 }
 
@@ -189,6 +245,7 @@ async function encodeOne(
       return;
     }
     const ready: ReadyPatch = {
+      format: settings.format,
       url,
       blob: encoded.blob,
       bytes: encoded.blob.size,
@@ -211,6 +268,7 @@ function markProcessing(
     ...prev,
     [id]: {
       status: 'processing',
+      format: current?.format,
       url: current?.url,
       blob: current?.blob,
       bytes: current?.bytes,
@@ -218,6 +276,20 @@ function markProcessing(
       height: current?.height,
     },
   };
+}
+
+function markAllProcessing(
+  prev: Record<string, EncodeResult>,
+): Record<string, EncodeResult> {
+  let changed = false;
+  const next: Record<string, EncodeResult> = { ...prev };
+  for (const id of Object.keys(prev)) {
+    const current = prev[id];
+    if (current?.status !== 'ready') continue;
+    changed = true;
+    next[id] = { ...current, status: 'processing' };
+  }
+  return changed ? next : prev;
 }
 
 function commitReady(

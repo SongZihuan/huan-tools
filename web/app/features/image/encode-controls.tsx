@@ -21,9 +21,11 @@ import { imageText } from './text.ts';
 
 export function EncodeControls({
   settings,
+  webpSupported,
   onChange,
 }: {
   settings: EncodeSettings;
+  webpSupported: boolean;
   onChange: (partial: Partial<EncodeSettings>) => void;
 }) {
   const png = settings.format === 'png';
@@ -31,7 +33,14 @@ export function EncodeControls({
     <FieldGroup>
       <Field>
         <FieldLabel>{imageText.formatLabel}</FieldLabel>
-        <FormatToggle format={settings.format} onChange={onChange} />
+        <FormatToggle
+          format={settings.format}
+          webpSupported={webpSupported}
+          onChange={onChange}
+        />
+        {webpSupported ? null : (
+          <FieldDescription>{imageText.webpUnsupported}</FieldDescription>
+        )}
       </Field>
       <Field data-disabled={png ? true : undefined}>
         <FieldLabel>
@@ -56,11 +65,13 @@ export function EncodeControls({
       <LimitField
         id="max-width"
         label={imageText.maxWidth}
+        limit={settings.maxWidth}
         onLimit={(maxWidth) => onChange({ maxWidth })}
       />
       <LimitField
         id="max-height"
         label={imageText.maxHeight}
+        limit={settings.maxHeight}
         onLimit={(maxHeight) => onChange({ maxHeight })}
       />
       <Field orientation="horizontal">
@@ -77,9 +88,11 @@ export function EncodeControls({
 
 function FormatToggle({
   format,
+  webpSupported,
   onChange,
 }: {
   format: OutputFormat;
+  webpSupported: boolean;
   onChange: (partial: Partial<EncodeSettings>) => void;
 }) {
   return (
@@ -87,12 +100,17 @@ function FormatToggle({
       value={[format]}
       onValueChange={(groupValue) => {
         const next = groupValue[0];
-        if (isFormat(next)) onChange({ format: next });
+        if (!isFormat(next) || (next === 'webp' && !webpSupported)) return;
+        onChange({ format: next });
       }}
       aria-label={imageText.formatLabel}
     >
       {outputFormats.map((item) => (
-        <ToggleGroupItem key={item} value={item}>
+        <ToggleGroupItem
+          key={item}
+          value={item}
+          disabled={item === 'webp' && !webpSupported}
+        >
           {formatDisplayName(item)}
         </ToggleGroupItem>
       ))}
@@ -103,13 +121,20 @@ function FormatToggle({
 function LimitField({
   id,
   label,
+  limit,
   onLimit,
 }: {
   id: string;
   label: string;
+  limit: number | null;
   onLimit: (limit: number | null) => void;
 }) {
-  const [text, setText] = useState('');
+  const [text, setText] = useState(limitText(limit));
+  const [seen, setSeen] = useState(limit);
+  if (limit !== seen) {
+    setSeen(limit);
+    setText(limitText(limit));
+  }
   return (
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
@@ -131,6 +156,10 @@ function LimitField({
       />
     </Field>
   );
+}
+
+function limitText(limit: number | null): string {
+  return limit == null ? '' : String(limit);
 }
 
 function isFormat(value: string | undefined): value is OutputFormat {

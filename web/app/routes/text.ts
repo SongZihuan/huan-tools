@@ -1,5 +1,6 @@
 export const homeText = {
-  headline: '图片压缩、格式转换，打开就能用',
+  headlineLead: '图片压缩、格式转换',
+  headlineTail: '打开就能用',
   subtitle: '全部在浏览器本地完成，不上传服务器，不用登录。',
   primaryAction: '图片压缩与格式转换',
   secondaryAction: '开发者格式工具',
