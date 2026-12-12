@@ -1,3 +1,69 @@
+import { useLayoutEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '#/components/ui/tabs.tsx';
+import { Base64Panel } from './base64-panel.tsx';
+import {
+  type DevformatTab,
+  devformatTabs,
+  isDevformatTab,
+  tabFromLocation,
+} from './core/tab.ts';
+import { JsonPanel } from './json-panel.tsx';
+import { devformatText } from './text.ts';
+import { TimestampPanel } from './timestamp-panel.tsx';
+import { UrlPanel } from './url-panel.tsx';
+
 export function DevformatTool() {
-  return null;
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [tab, setTab] = useState<DevformatTab>('json');
+  useLayoutEffect(() => {
+    setTab(tabFromLocation(location.search, location.hash) ?? 'json');
+  }, [location.hash, location.search]);
+
+  function select(value: unknown) {
+    if (typeof value !== 'string' || !isDevformatTab(value) || value === tab) {
+      return;
+    }
+    setTab(value);
+    const params = new URLSearchParams(location.search);
+    params.set('tab', value);
+    navigate(
+      {
+        pathname: location.pathname,
+        search: `?${params.toString()}`,
+        hash: '',
+      },
+      { replace: true, preventScrollReset: true },
+    );
+  }
+
+  return (
+    <Tabs value={tab} onValueChange={select} className="gap-6">
+      <TabsList className="h-auto max-w-full flex-wrap">
+        {devformatTabs.map((item) => (
+          <TabsTrigger key={item} value={item} className="px-3">
+            {devformatText.tabs[item]}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      <TabsContent value="json" keepMounted>
+        <JsonPanel />
+      </TabsContent>
+      <TabsContent value="timestamp" keepMounted>
+        <TimestampPanel active={tab === 'timestamp'} />
+      </TabsContent>
+      <TabsContent value="base64" keepMounted>
+        <Base64Panel />
+      </TabsContent>
+      <TabsContent value="url" keepMounted>
+        <UrlPanel />
+      </TabsContent>
+    </Tabs>
+  );
 }
