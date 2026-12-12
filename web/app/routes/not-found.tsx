@@ -1,13 +1,7 @@
-import { pageMeta, pageTitle } from '#/lib/site-meta.ts';
-
-const page = {
-  path: '/404/',
-  title: pageTitle('页面不存在'),
-  description: '这个地址没有对应的页面。',
-};
+import { NOT_FOUND_DESCRIPTION, notFoundMeta } from '#/lib/site-meta.ts';
 
 export function meta() {
-  return pageMeta(page, { noindex: true });
+  return notFoundMeta();
 }
 
 export default function NotFound() {
@@ -16,7 +10,7 @@ export default function NotFound() {
       <h1 className="font-heading text-3xl font-semibold tracking-tight">
         页面不存在
       </h1>
-      <p className="text-muted-foreground text-base">{page.description}</p>
+      <p className="text-muted-foreground text-base">{NOT_FOUND_DESCRIPTION}</p>
     </article>
   );
 }

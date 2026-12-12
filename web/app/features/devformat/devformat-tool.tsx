@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import {
   Tabs,
@@ -6,6 +6,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '#/components/ui/tabs.tsx';
+import { track } from '#/features/analytics/index.ts';
 import { Base64Panel } from './base64-panel.tsx';
 import {
   type DevformatTab,
@@ -25,6 +26,9 @@ export function DevformatTool() {
   useLayoutEffect(() => {
     setTab(tabFromLocation(location.search, location.hash) ?? 'json');
   }, [location.hash, location.search]);
+  useEffect(() => {
+    track('tool_opened', { tool: 'devformat' });
+  }, []);
 
   function select(value: unknown) {
     if (typeof value !== 'string' || !isDevformatTab(value) || value === tab) {

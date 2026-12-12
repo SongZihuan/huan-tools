@@ -17,6 +17,7 @@ import {
 } from './core/timestamp.ts';
 import { timestampSample } from './samples.ts';
 import { devformatText } from './text.ts';
+import { useProcessedAction } from './use-processed.ts';
 import {
   ActionBar,
   ChoiceGroup,
@@ -43,6 +44,17 @@ export function TimestampPanel({ active }: { active: boolean }) {
   const toDate = timestampToZoned(raw, unit, zone.id);
   const toStamp = dateOutcome(dateValue, zone.id);
   const primary = primaryResult(toDate, toStamp);
+  const rawReady = raw.trim().length > 0 && toDate.ok && toDate.iso.length > 0;
+  const stampReady =
+    dateValue.trim().length > 0 &&
+    toStamp != null &&
+    toStamp.ok &&
+    toStamp.seconds.length > 0;
+  useProcessedAction(
+    'timestamp',
+    rawReady || stampReady,
+    `${unit}:${zoneChoice}:${raw.length}:${dateValue.length}`,
+  );
   return (
     <div className="flex flex-col gap-8">
       <NowBar clock={clock} />

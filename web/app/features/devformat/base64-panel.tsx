@@ -4,6 +4,7 @@ import { Switch } from '#/components/ui/switch.tsx';
 import { decodeBase64, encodeBase64 } from './core/base64.ts';
 import { base64Sample } from './samples.ts';
 import { devformatText } from './text.ts';
+import { useProcessedAction } from './use-processed.ts';
 import { ActionBar, ChoiceGroup, ControlSlot, Editor } from './workbench.tsx';
 
 type Direction = 'encode' | 'decode';
@@ -23,6 +24,11 @@ export function Base64Panel() {
       : decodeBase64(input, urlSafe);
   const output = outcome.ok ? outcome.text : '';
   const error = outcome.ok ? null : devformatText.base64.errors[outcome.code];
+  useProcessedAction(
+    'base64',
+    input.trim().length > 0 && outcome.ok && output.length > 0,
+    `${direction}:${String(urlSafe)}:${input.length}`,
+  );
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end gap-x-6 gap-y-4">

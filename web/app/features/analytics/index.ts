@@ -1,7 +1,65 @@
-/**
- * 依赖输入：当前主机名、正式域名，以及构建期公开统计标识。
- * 目标输出：是否允许上报，以及可用的公开标识。
- * 任务边界：本阶段只做门禁。不加载统计脚本，不读取文件名、输入文本或处理结果。
- *   标识缺失或主机不是正式域名时跳过。
- */
-export { type AnalyticsGateInput, analyticsPublicId } from './report.ts';
+// analytics：GA4 以外的业务事件上报。
+//
+// 依赖输入：web/config.json 的 site.posthogKey，以及调用方给出的事件名和属性。
+// 目标输出：在正式域名懒加载 PostHog 精简 SDK，并补发加载前暂存的事件。
+// 任务边界：不弹 Cookie 条，不自动采集，不录屏，不上报文件名、输入文本、
+// 搜索词或处理结果。非生产域名和空 token 静默跳过。任何异常都不影响页面。
+
+import { scheduleIdle } from '#/lib/analytics.ts';
+import config from '#config' with { type: 'json' };
+import {
+  type AnalyticsEventMap,
+  type AnalyticsEventName,
+  createProductAnalytics,
+  type ProductAnalytics,
+} from './events.ts';
+import { bindOutboundClicks } from './outbound.ts';
+
+let bound: ProductAnalytics | null = null;
+
+function current(): ProductAnalytics {
+  if (bound) return bound;
+  const token = config.site.posthogKey ?? '';
+  const hostname =
+    typeof window === 'undefined' ? '' : window.location.hostname;
+  bound = createProductAnalytics({
+    token,
+    hostname,
+    load: async () => {
+      const { loadPosthogClient } = await import('./loader.ts');
+      return loadPosthogClient(token, window.location.origin);
+    },
+    schedule(run) {
+      scheduleIdle(window, run);
+    },
+  });
+  return bound;
+}
+
+/** 页面加载后调用一次。重复调用不会再次加载 SDK。返回的函数卸下站外点击监听。 */
+export function startProductAnalytics(): () => void {
+  try {
+    current().start();
+  } catch {
+    // 统计出错不能影响页面。
+  }
+  try {
+    return bindOutboundClicks((target) => {
+      track('outbound_clicked', { target });
+    });
+  } catch {
+    return () => {};
+  }
+}
+
+/** 记录一个业务事件。SDK 未就绪时先排队，就绪后按发生时刻补发。 */
+export function track<K extends AnalyticsEventName>(
+  name: K,
+  props: AnalyticsEventMap[K],
+): void {
+  try {
+    current().track(name, props);
+  } catch {
+    // 统计出错不能影响页面。
+  }
+}

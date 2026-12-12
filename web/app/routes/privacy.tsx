@@ -1,10 +1,8 @@
 import { legalText } from '#/features/legal/index.ts';
-import { legalPage, pageMeta } from '#/lib/site-meta.ts';
-
-const page = legalPage('/privacy/', legalText.privacy.join(''));
+import { pageMeta, publicPage } from '#/lib/site-meta.ts';
 
 export function meta() {
-  return pageMeta(page);
+  return pageMeta(publicPage('/privacy/'));
 }
 
 export default function Privacy() {

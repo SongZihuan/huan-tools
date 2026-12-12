@@ -13,6 +13,7 @@ import {
   TabsList,
   TabsTrigger,
 } from '#/components/ui/tabs.tsx';
+import { track } from '#/features/analytics/index.ts';
 import { BatchList } from './batch-list.tsx';
 import type { EncodeSettings } from './canvas.ts';
 import { CompareView } from './compare-view.tsx';
@@ -45,6 +46,9 @@ export function ImageTool() {
   usePasteFiles(batch.addFiles);
   useFileDrop(batch.addFiles, setDragging);
   useEffect(() => releaseDownloads, []);
+  useEffect(() => {
+    track('tool_opened', { tool: 'image' });
+  }, []);
 
   return (
     <div className="flex flex-col gap-6">
@@ -356,6 +360,7 @@ function downloadOne(
     return;
   }
   downloadBlob(result.blob, outputFileName(source.fileName, result.format));
+  track('tool_downloaded', { tool: 'image', kind: 'single' });
 }
 
 async function downloadArchive(
@@ -380,6 +385,7 @@ async function downloadArchive(
     })),
   );
   downloadBytes(zipped, imageText.archiveName, 'application/zip');
+  track('tool_downloaded', { tool: 'image', kind: 'zip' });
 }
 
 function ErrorDialog({

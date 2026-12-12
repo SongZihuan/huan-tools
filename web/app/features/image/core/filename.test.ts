@@ -3,8 +3,21 @@ import {
   faviconIcoName,
   faviconPngName,
   outputFileName,
+  outputMatchesSource,
   uniqueNames,
 } from './filename.ts';
+
+test('空 MIME 视为压缩而不是转换', () => {
+  expect(outputMatchesSource('', 'webp')).toBe(true);
+});
+
+test('JPEG 输出到 jpeg 视为压缩', () => {
+  expect(outputMatchesSource('image/jpeg', 'jpeg')).toBe(true);
+});
+
+test('PNG 输出到 WebP 视为转换', () => {
+  expect(outputMatchesSource('image/png', 'webp')).toBe(false);
+});
 
 test('PNG 文件名转 WebP 时替换扩展名', () => {
   expect(outputFileName('photo.PNG', 'webp')).toBe('photo.webp');

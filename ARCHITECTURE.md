@@ -72,11 +72,11 @@
 
 #### 访问统计（`analytics`）
 
-访问统计只在正式域名发送。GA4 在页面 load 后空闲加载。PostHog 精简 SDK 懒加载，事件经本站 `/hz` 转发。Cloudflare Web Analytics 由 Cloudflare 自动注入。不弹 Cookie 条，不做广告追踪。
+访问统计只在正式域名 `tools.song-zh.com` 发送。GA4 在页面 load 后空闲加载。PostHog 精简 SDK 懒加载，事件经本站 `/hz` 转发。Cloudflare Web Analytics 由 `song-zh.com` 区域自动注入，代码里不重复加脚本。不弹 Cookie 条，不做广告追踪。
 
-- 上报页面浏览、工具选择、处理完成和下载这类操作类型与次数。
-- 不上报文件名、文件内容、输入文本和处理结果。
-- GA4 与 PostHog 的公开标识来自构建环境变量，缺失时跳过对应统计。
+- 上报页面浏览、工具打开、处理完成、下载和站外链接点击这类操作类型与次数。
+- 不上报文件名、文件内容、输入文本、搜索词和处理结果。
+- GA4 衡量 ID 与 PostHog 项目 token 是公开标识，放在 `web/config.json` 的 `site` 里。缺失或不是正式域名时跳过对应统计。不使用构建环境变量。
 
 #### 客户端运行时（`client`）
 
@@ -115,7 +115,7 @@
 没有独立的配置模块。
 
 - 运行时配置由 `api/src/app.ts` 加载，没有密钥。
-- 站点信息在 `web/config.json`。
+- 站点信息、GA4 衡量 ID 和 PostHog 项目 token 在 `web/config.json`。这些标识是公开的，不放进构建环境变量。
 - 部署声明只在 `wrangler.jsonc`。控制台不另维护一份会漂移的路由或自定义域名。
 
 ### 技术组件
@@ -125,9 +125,10 @@
 
 ## SEO 与分享
 
-- 每个公开页都有独立的标题、描述、规范网址（canonical）和 OG / Twitter 标签。404 页不收录。
+- 每个公开页都有独立的标题、描述、短 OG 描述、规范网址（canonical）和 OG / Twitter 标签。可收录页的 robots 为 `index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1`。分享图是 `web/public/og.png`（1200×630）。404 页 `noindex, nofollow`，且不输出 canonical 和 `og:url`。
+- 图片工具和开发者格式工具页输出 `WebApplication` JSON-LD。
 - 构建期生成 `sitemap.xml`、`robots.txt`、`_headers` 与 `_redirects`。站点地图只含公开页，工具页由工具注册表生成。无尾斜杠的路径 301 到带尾斜杠的地址。
-- 站点地址默认取 `web/config.json` 的正式地址。构建时传入 `SITE_URL` 与 `SITE_NOINDEX=1` 时，规范网址、OG 链接、`sitemap.xml` 与 `robots.txt` 指向该地址并禁止收录。
+- 站点地址默认取 `web/config.json` 的正式地址。构建时传入 `SITE_URL` 与 `SITE_NOINDEX=1` 时，规范网址、OG 链接、`sitemap.xml` 与 `robots.txt` 指向该地址，页面保持 `noindex, nofollow` 与 `X-Robots-Tag`。
 
 ## 仓库目录结构
 
