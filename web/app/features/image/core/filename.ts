@@ -1,0 +1,80 @@
+export const outputFormats = ['webp', 'jpeg', 'png'] as const;
+
+export type OutputFormat = (typeof outputFormats)[number];
+
+const extensions: Record<OutputFormat, string> = {
+  webp: 'webp',
+  jpeg: 'jpg',
+  png: 'png',
+};
+
+const mimeTypes: Record<OutputFormat, string> = {
+  webp: 'image/webp',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+};
+
+const displayNames: Record<OutputFormat, string> = {
+  webp: 'WebP',
+  jpeg: 'JPEG',
+  png: 'PNG',
+};
+
+export function outputMime(format: OutputFormat): string {
+  return mimeTypes[format];
+}
+
+export function formatDisplayName(format: OutputFormat): string {
+  return displayNames[format];
+}
+
+export function displayNameFromMime(mime: string): string {
+  if (mime === 'image/jpeg' || mime === 'image/jpg') return 'JPEG';
+  if (mime === 'image/png') return 'PNG';
+  if (mime === 'image/webp') return 'WebP';
+  return '';
+}
+
+export function outputFileName(
+  sourceName: string,
+  format: OutputFormat,
+): string {
+  return `${stripExtension(sourceName)}.${extensions[format]}`;
+}
+
+export function faviconPngName(size: number): string {
+  if (size === 180) return 'apple-touch-icon.png';
+  if (size === 512) return 'icon-512.png';
+  return `favicon-${size}.png`;
+}
+
+export function faviconIcoName(): string {
+  return 'favicon.ico';
+}
+
+export function uniqueNames(names: readonly string[]): string[] {
+  const seen = new Map<string, number>();
+  return names.map((name) => disambiguate(name, seen));
+}
+
+function disambiguate(name: string, seen: Map<string, number>): string {
+  const count = seen.get(name) ?? 0;
+  seen.set(name, count + 1);
+  if (count === 0) return name;
+  return insertSuffix(name, count + 1);
+}
+
+function insertSuffix(name: string, index: number): string {
+  const dot = name.lastIndexOf('.');
+  if (dot <= 0) return `${name}-${index}`;
+  return `${name.slice(0, dot)}-${index}${name.slice(dot)}`;
+}
+
+function stripExtension(name: string): string {
+  const leaf = name.split(/[/\\]/).pop() ?? 'image';
+  const trimmed = leaf.trim();
+  const safe = trimmed.length > 0 ? trimmed : 'image';
+  const dot = safe.lastIndexOf('.');
+  if (dot <= 0) return safe;
+  return safe.slice(0, dot);
+}

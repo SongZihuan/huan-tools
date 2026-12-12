@@ -3,8 +3,8 @@ import config from '#config' with { type: 'json' };
 
 export function SiteFooter() {
   return (
-    <footer className="border-border mt-auto border-t">
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
+    <footer className="border-border bg-background mt-auto border-t">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-5 py-6 sm:flex-row sm:items-center sm:justify-between">
         <nav className="flex flex-wrap gap-4">
           <Link to="/privacy/" className="text-muted-foreground text-sm">
             {config.site.pages.privacy}
