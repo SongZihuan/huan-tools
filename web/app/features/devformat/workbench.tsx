@@ -1,6 +1,7 @@
 import { Button } from '#/components/ui/button.tsx';
 import { Field, FieldLabel } from '#/components/ui/field.tsx';
 import { ToggleGroup, ToggleGroupItem } from '#/components/ui/toggle-group.tsx';
+import { CopyButton } from './copy-notice.tsx';
 import { devformatText } from './text.ts';
 
 const editorClass =
@@ -8,7 +9,8 @@ const editorClass =
 
 export type WorkbenchAction = {
   label: string;
-  onClick: () => void;
+  onClick?: () => void;
+  copyText?: string;
   disabled?: boolean;
   primary?: boolean;
 };
@@ -20,17 +22,27 @@ export function ActionBar({
 }) {
   return (
     <div className="flex flex-wrap gap-2">
-      {actions.map((action) => (
-        <Button
-          key={action.label}
-          type="button"
-          variant={action.primary ? 'default' : 'outline'}
-          disabled={action.disabled}
-          onClick={action.onClick}
-        >
-          {action.label}
-        </Button>
-      ))}
+      {actions.map((action) =>
+        action.copyText == null ? (
+          <Button
+            key={action.label}
+            type="button"
+            variant={action.primary ? 'default' : 'outline'}
+            disabled={action.disabled}
+            onClick={action.onClick}
+          >
+            {action.label}
+          </Button>
+        ) : (
+          <CopyButton
+            key={action.label}
+            text={action.copyText}
+            idle={action.label}
+            variant={action.primary ? 'default' : 'outline'}
+            disabled={action.disabled}
+          />
+        ),
+      )}
     </div>
   );
 }
@@ -73,7 +85,7 @@ export function Editor({
   readOnly = false,
   invalid = false,
   error,
-  onCopy,
+  copyable = false,
 }: {
   id: string;
   label: string;
@@ -82,24 +94,20 @@ export function Editor({
   readOnly?: boolean;
   invalid?: boolean;
   error?: string | null;
-  onCopy?: (value: string) => void;
+  copyable?: boolean;
 }) {
   const errorId = `${id}-error`;
   return (
     <Field className="h-full">
       <div className="flex items-center justify-between gap-3">
         <FieldLabel htmlFor={id}>{label}</FieldLabel>
-        {onCopy ? (
-          <Button
-            type="button"
-            variant="outline"
+        {copyable ? (
+          <CopyButton
+            text={value}
+            idle={devformatText.copy}
+            name={label}
             size="sm"
-            disabled={value.length === 0}
-            aria-label={devformatText.copyNamed(label)}
-            onClick={() => onCopy(value)}
-          >
-            {devformatText.copy}
-          </Button>
+          />
         ) : null}
       </div>
       {error ? (
@@ -126,32 +134,26 @@ export function Editor({
 export function ResultLine({
   label,
   value,
-  onCopy,
   copyName,
 }: {
   label: string;
   value: string;
-  onCopy: (text: string) => void;
   copyName?: string;
 }) {
   return (
-    <div className="flex items-center gap-3 border-b border-border py-2">
+    <div className="flex min-w-0 items-center gap-3 border-b border-border py-2">
       <span className="text-muted-foreground w-24 shrink-0 text-sm">
         {label}
       </span>
-      <span className="min-w-0 flex-1 font-mono text-base break-all">
+      <span className="min-w-0 flex-1 overflow-x-auto font-mono text-base whitespace-nowrap tabular-nums">
         {value.length > 0 ? value : devformatText.emptyMark}
       </span>
-      <Button
-        type="button"
-        variant="outline"
+      <CopyButton
+        text={value}
+        idle={devformatText.copy}
+        name={copyName ?? label}
         size="sm"
-        disabled={value.length === 0}
-        aria-label={devformatText.copyNamed(copyName ?? label)}
-        onClick={() => onCopy(value)}
-      >
-        {devformatText.copy}
-      </Button>
+      />
     </div>
   );
 }

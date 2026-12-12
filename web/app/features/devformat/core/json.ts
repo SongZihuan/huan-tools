@@ -42,6 +42,23 @@ type Scan = {
   column: number;
 };
 
+type JsonNode =
+  | { readonly kind: 'null' }
+  | { readonly kind: 'boolean'; readonly value: boolean }
+  | { readonly kind: 'string'; readonly value: string }
+  | { readonly kind: 'number'; readonly raw: string }
+  | { readonly kind: 'array'; readonly items: readonly JsonNode[] }
+  | {
+      readonly kind: 'object';
+      readonly entries: readonly (readonly [string, JsonNode])[];
+    };
+
+type Parsed = JsonNode | JsonFailure;
+
+type Property =
+  | { readonly key: string; readonly value: JsonNode }
+  | JsonFailure;
+
 type Step = { readonly kind: 'done' } | { readonly kind: 'more' } | JsonFailure;
 
 export function formatJson(
@@ -49,19 +66,13 @@ export function formatJson(
   options: JsonFormatOptions,
 ): JsonOutcome {
   if (input.trim() === '') return { ok: true, text: '' };
-  try {
-    const value: unknown = JSON.parse(input);
-    const normalized = options.sortKeys ? sortJson(value) : value;
-    const text = JSON.stringify(normalized, null, indentSpace(options.indent));
-    if (typeof text !== 'string') return valueFailure();
-    return { ok: true, text };
-  } catch {
-    return locateJsonError(input) ?? valueFailure();
-  }
-}
-
-function valueFailure(): JsonFailure {
-  return { ok: false, line: 1, column: 1, code: 'value' };
+  const scan: Scan = { text: input, index: 0, line: 1, column: 1 };
+  const parsed = parseValue(scan, 0);
+  if (isFailure(parsed)) return parsed;
+  skipSpace(scan);
+  if (scan.index < scan.text.length) return failure(scan, 'extra');
+  const node = options.sortKeys ? sortNode(parsed) : parsed;
+  return { ok: true, text: printNode(node, indentSpace(options.indent), 0) };
 }
 
 function indentSpace(indent: JsonIndent): number | string | undefined {
@@ -71,27 +82,78 @@ function indentSpace(indent: JsonIndent): number | string | undefined {
   return undefined;
 }
 
-function sortJson(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map((item) => sortJson(item));
-  if (value === null || typeof value !== 'object') return value;
-  const source = value as Record<string, unknown>;
-  const sorted: Record<string, unknown> = {};
-  for (const key of Object.keys(source).sort()) {
-    sorted[key] = sortJson(source[key]);
+function sortNode(node: JsonNode): JsonNode {
+  if (node.kind === 'array') {
+    return { kind: 'array', items: node.items.map((item) => sortNode(item)) };
   }
-  return sorted;
+  if (node.kind !== 'object') return node;
+  const entries = node.entries.map((entry): [string, JsonNode] => [
+    entry[0],
+    sortNode(entry[1]),
+  ]);
+  entries.sort((left, right) => compareKeys(left[0], right[0]));
+  return { kind: 'object', entries };
 }
 
-function locateJsonError(input: string): JsonFailure | null {
-  const scan: Scan = { text: input, index: 0, line: 1, column: 1 };
-  const value = parseValue(scan, 0);
-  if (value) return value;
-  skipSpace(scan);
-  if (scan.index < scan.text.length) return failure(scan, 'extra');
-  return null;
+function compareKeys(left: string, right: string): number {
+  if (left < right) return -1;
+  if (left > right) return 1;
+  return 0;
 }
 
-function parseValue(scan: Scan, depth: number): JsonFailure | null {
+function printNode(
+  node: JsonNode,
+  space: number | string | undefined,
+  depth: number,
+): string {
+  if (node.kind === 'array') return printArray(node.items, space, depth);
+  if (node.kind === 'object') return printObject(node.entries, space, depth);
+  return printScalar(node);
+}
+
+function printScalar(node: JsonNode): string {
+  if (node.kind === 'null') return 'null';
+  if (node.kind === 'boolean') return node.value ? 'true' : 'false';
+  if (node.kind === 'number') return node.raw;
+  if (node.kind === 'string') return JSON.stringify(node.value);
+  return '';
+}
+
+function printArray(
+  items: readonly JsonNode[],
+  space: number | string | undefined,
+  depth: number,
+): string {
+  if (items.length === 0) return '[]';
+  const unit = indentUnit(space);
+  const printed = items.map((item) => printNode(item, space, depth + 1));
+  if (unit == null) return `[${printed.join(',')}]`;
+  const inner = unit.repeat(depth + 1);
+  return `[\n${printed.map((item) => `${inner}${item}`).join(',\n')}\n${unit.repeat(depth)}]`;
+}
+
+function printObject(
+  entries: readonly (readonly [string, JsonNode])[],
+  space: number | string | undefined,
+  depth: number,
+): string {
+  if (entries.length === 0) return '{}';
+  const unit = indentUnit(space);
+  const fields = entries.map(
+    ([key, value]) =>
+      `${JSON.stringify(key)}:${unit == null ? '' : ' '}${printNode(value, space, depth + 1)}`,
+  );
+  if (unit == null) return `{${fields.join(',')}}`;
+  const inner = unit.repeat(depth + 1);
+  return `{\n${fields.map((field) => `${inner}${field}`).join(',\n')}\n${unit.repeat(depth)}}`;
+}
+
+function indentUnit(space: number | string | undefined): string | null {
+  if (space == null) return null;
+  return typeof space === 'number' ? ' '.repeat(space) : space;
+}
+
+function parseValue(scan: Scan, depth: number): Parsed {
   if (depth > MAX_JSON_DEPTH) return failure(scan, 'value');
   skipSpace(scan);
   const char = peek(scan);
@@ -104,56 +166,71 @@ function parseValue(scan: Scan, depth: number): JsonFailure | null {
   return failure(scan, 'value');
 }
 
-function parseObject(scan: Scan, depth: number): JsonFailure | null {
+function parseObject(scan: Scan, depth: number): Parsed {
   advance(scan);
   skipSpace(scan);
   if (peek(scan) === '}') {
     advance(scan);
-    return null;
+    return { kind: 'object', entries: [] };
   }
-  return parseMembers(scan, depth, '}', parseProperty);
+  const entries: [string, JsonNode][] = [];
+  for (;;) {
+    const property = parseProperty(scan, depth);
+    if (isFailure(property)) return property;
+    putEntry(entries, property.key, property.value);
+    const step = separatorAt(scan, '}');
+    if (isFailure(step)) return step;
+    if (step.kind === 'done') return { kind: 'object', entries };
+  }
 }
 
-function parseArray(scan: Scan, depth: number): JsonFailure | null {
+function putEntry(
+  entries: [string, JsonNode][],
+  key: string,
+  value: JsonNode,
+): void {
+  const index = entries.findIndex((entry) => entry[0] === key);
+  if (index < 0) {
+    entries.push([key, value]);
+    return;
+  }
+  entries[index] = [key, value];
+}
+
+function parseArray(scan: Scan, depth: number): Parsed {
   advance(scan);
   skipSpace(scan);
   if (peek(scan) === ']') {
     advance(scan);
-    return null;
+    return { kind: 'array', items: [] };
   }
-  return parseMembers(scan, depth, ']', (current, memberDepth) =>
-    parseValue(current, memberDepth),
-  );
-}
-
-function parseMembers(
-  scan: Scan,
-  depth: number,
-  closing: '}' | ']',
-  parseMember: (scan: Scan, depth: number) => JsonFailure | null,
-): JsonFailure | null {
+  const items: JsonNode[] = [];
   for (;;) {
-    const member = parseMember(scan, depth);
-    if (member) return member;
-    const step = separatorAt(scan, closing);
-    if ('ok' in step) return step;
-    if (step.kind === 'done') return null;
+    const item = parseValue(scan, depth);
+    if (isFailure(item)) return item;
+    items.push(item);
+    const step = separatorAt(scan, ']');
+    if (isFailure(step)) return step;
+    if (step.kind === 'done') return { kind: 'array', items };
   }
 }
 
-function parseProperty(scan: Scan, depth: number): JsonFailure | null {
+function parseProperty(scan: Scan, depth: number): Property {
   skipSpace(scan);
   if (peek(scan) !== '"') {
     return failure(scan, peek(scan) === '' ? 'truncated' : 'quote');
   }
   const key = parseString(scan);
-  if (key) return key;
+  if (isFailure(key)) return key;
+  if (key.kind !== 'string') return failure(scan, 'string');
   skipSpace(scan);
   if (peek(scan) !== ':') {
     return failure(scan, peek(scan) === '' ? 'truncated' : 'colon');
   }
   advance(scan);
-  return parseValue(scan, depth);
+  const value = parseValue(scan, depth);
+  if (isFailure(value)) return value;
+  return { key: key.value, value };
 }
 
 function separatorAt(scan: Scan, closing: '}' | ']'): Step {
@@ -179,52 +256,74 @@ function commaCode(char: string, closing: '}' | ']'): JsonErrorCode {
   return closing === '}' ? 'object-comma' : 'array-comma';
 }
 
-function parseString(scan: Scan): JsonFailure | null {
+function parseString(scan: Scan): Parsed {
   advance(scan);
+  let value = '';
   for (;;) {
-    const problem = nextStringChar(scan);
-    if (problem === 'end') return null;
-    if (problem) return problem;
+    const next = readStringChar(scan);
+    if (next === 'end') return { kind: 'string', value };
+    if (typeof next !== 'string') return next;
+    value += next;
   }
 }
 
-function nextStringChar(scan: Scan): JsonFailure | 'end' | null {
+function readStringChar(scan: Scan): string | JsonFailure | 'end' {
   const char = peek(scan);
   if (char === '') return failure(scan, 'string');
   if (char === '"') {
     advance(scan);
     return 'end';
   }
-  if (char === '\\') return parseEscape(scan);
+  if (char === '\\') return readEscape(scan);
   if (char.charCodeAt(0) < 0x20) return failure(scan, 'control');
   advance(scan);
-  return null;
+  return char;
 }
 
-function parseEscape(scan: Scan): JsonFailure | null {
+function readEscape(scan: Scan): string | JsonFailure {
   advance(scan);
   const char = peek(scan);
   if (char === '') return failure(scan, 'escape');
   if (char === 'u') {
     advance(scan);
-    return parseHex(scan);
+    return readHex(scan);
   }
-  if ('"\\/bfnrt'.includes(char)) {
-    advance(scan);
-    return null;
-  }
-  return failure(scan, 'escape');
+  const decoded = SIMPLE_ESCAPES[char];
+  if (decoded == null) return failure(scan, 'escape');
+  advance(scan);
+  return decoded;
 }
 
-function parseHex(scan: Scan): JsonFailure | null {
+const SIMPLE_ESCAPES: Readonly<Record<string, string>> = {
+  '"': '"',
+  '\\': '\\',
+  '/': '/',
+  b: '\b',
+  f: '\f',
+  n: '\n',
+  r: '\r',
+  t: '\t',
+};
+
+function readHex(scan: Scan): string | JsonFailure {
+  let hex = '';
   for (let count = 0; count < 4; count += 1) {
-    if (!isHex(peek(scan))) return failure(scan, 'unicode');
+    const char = peek(scan);
+    if (!isHex(char)) return failure(scan, 'unicode');
+    hex += char;
     advance(scan);
   }
-  return null;
+  return String.fromCharCode(Number.parseInt(hex, 16));
 }
 
-function parseNumber(scan: Scan): JsonFailure | null {
+function parseNumber(scan: Scan): Parsed {
+  const start = scan.index;
+  const problem = readNumber(scan);
+  if (problem) return problem;
+  return { kind: 'number', raw: scan.text.slice(start, scan.index) };
+}
+
+function readNumber(scan: Scan): JsonFailure | null {
   if (peek(scan) === '-') advance(scan);
   const integer = consumeInt(scan);
   if (integer) return integer;
@@ -266,11 +365,13 @@ function consumeExp(scan: Scan): JsonFailure | null {
   return null;
 }
 
-function parseLiteral(scan: Scan): JsonFailure | null {
+function parseLiteral(scan: Scan): Parsed {
   const start = scan.index;
   while (continuesLiteral(scan, start)) advance(scan);
   const word = scan.text.slice(start, scan.index);
-  if (LITERALS.some((item) => item === word)) return null;
+  if (word === 'true') return { kind: 'boolean', value: true };
+  if (word === 'false') return { kind: 'boolean', value: false };
+  if (word === 'null') return { kind: 'null' };
   if (
     scan.index >= scan.text.length &&
     LITERALS.some((item) => item.startsWith(word))
@@ -284,6 +385,10 @@ function continuesLiteral(scan: Scan, start: number): boolean {
   if (scan.index >= scan.text.length) return false;
   const next = scan.text.slice(start, scan.index + 1);
   return LITERALS.some((item) => item.startsWith(next));
+}
+
+function isFailure(value: Parsed | Property | Step): value is JsonFailure {
+  return 'ok' in value;
 }
 
 function failure(scan: Scan, code: JsonErrorCode): JsonFailure {

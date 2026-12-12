@@ -1,86 +1,68 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '#/components/ui/button.tsx';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '#/components/ui/dialog.tsx';
 import { devformatText } from './text.ts';
 
-export type CopyStatus = 'copied' | 'failed' | 'empty';
-
-export function useCopy(): {
-  status: CopyStatus | null;
-  copy: (text: string) => Promise<void>;
-  close: () => void;
-} {
-  const [status, setStatus] = useState<CopyStatus | null>(null);
-  return {
-    status,
-    copy: async (text) => {
-      setStatus(await writeClipboard(text));
-    },
-    close: () => setStatus(null),
-  };
-}
-
-export function CopyNotice({
-  status,
-  onClose,
-}: {
-  status: CopyStatus | null;
-  onClose: () => void;
-}) {
-  const content = status ? devformatText.copyNotice[status] : null;
-  return (
-    <Dialog
-      open={content != null}
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{content?.title ?? ''}</DialogTitle>
-          <DialogDescription>{content?.detail ?? ''}</DialogDescription>
-        </DialogHeader>
-      </DialogContent>
-    </Dialog>
-  );
-}
+const COPY_FEEDBACK_MS = 2000;
 
 export function CopyButton({
-  label,
   text,
-  onCopy,
+  idle,
+  name,
+  variant = 'outline',
+  size = 'default',
+  disabled = false,
 }: {
-  label: string;
   text: string;
-  onCopy: (text: string) => void;
+  idle: string;
+  name?: string;
+  variant?: 'default' | 'outline';
+  size?: 'default' | 'sm';
+  disabled?: boolean;
 }) {
+  const [notice, setNotice] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (attempt === 0) return undefined;
+    const id = window.setTimeout(() => setNotice(null), COPY_FEEDBACK_MS);
+    return () => window.clearTimeout(id);
+  }, [attempt]);
+  const shown = notice ?? idle;
   return (
     <Button
       type="button"
-      variant="outline"
-      size="sm"
-      disabled={text.length === 0}
-      aria-label={devformatText.copyNamed(label)}
-      onClick={() => onCopy(text)}
+      variant={variant}
+      size={size}
+      disabled={disabled || text.length === 0}
+      aria-live="polite"
+      aria-label={notice ?? (name ? devformatText.copyNamed(name) : idle)}
+      onClick={() => {
+        void rememberCopy(text, setNotice, () =>
+          setAttempt((current) => current + 1),
+        );
+      }}
     >
-      {devformatText.copy}
+      {shown}
     </Button>
   );
 }
 
-async function writeClipboard(text: string): Promise<CopyStatus> {
-  if (text.length === 0) return 'empty';
+async function rememberCopy(
+  text: string,
+  setNotice: (notice: string) => void,
+  bump: () => void,
+): Promise<void> {
+  const copied = await writeClipboard(text);
+  setNotice(copied ? devformatText.copied : devformatText.copyFailed);
+  bump();
+}
+
+async function writeClipboard(text: string): Promise<boolean> {
+  if (text.length === 0) return false;
   try {
-    if (!navigator.clipboard?.writeText) return 'failed';
+    if (!navigator.clipboard?.writeText) return false;
     await navigator.clipboard.writeText(text);
-    return 'copied';
+    return true;
   } catch {
-    return 'failed';
+    return false;
   }
 }

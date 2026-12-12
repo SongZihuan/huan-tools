@@ -2,9 +2,11 @@ export type UrlMode = 'component' | 'uri';
 
 export type UrlDirection = 'encode' | 'decode';
 
+export type UrlErrorCode = 'invalid-percent' | 'invalid-character';
+
 export type UrlResult =
   | { readonly ok: true; readonly text: string }
-  | { readonly ok: false; readonly code: 'invalid-percent' };
+  | { readonly ok: false; readonly code: UrlErrorCode };
 
 export type QueryPair = {
   readonly key: string;
@@ -19,8 +21,7 @@ export function transformUrl(
   try {
     return { ok: true, text: applyUrl(input, mode, direction) };
   } catch (error) {
-    if (error instanceof URIError)
-      return { ok: false, code: 'invalid-percent' };
+    if (error instanceof URIError) return urlFailure(direction);
     throw error;
   }
 }
@@ -32,6 +33,13 @@ export function queryPairs(input: string): readonly QueryPair[] {
     key,
     value,
   }));
+}
+
+function urlFailure(direction: UrlDirection): UrlResult {
+  return {
+    ok: false,
+    code: direction === 'encode' ? 'invalid-character' : 'invalid-percent',
+  };
 }
 
 function applyUrl(
@@ -53,6 +61,13 @@ function queryString(input: string): string | null {
   const mark = withoutHash.indexOf('?');
   if (mark >= 0) return withoutHash.slice(mark + 1);
   if (withoutHash.includes('://') || withoutHash.startsWith('/')) return null;
-  if (!withoutHash.includes('=') || /\s/.test(withoutHash)) return null;
+  if (!bareQuery(withoutHash)) return null;
   return withoutHash;
+}
+
+function bareQuery(value: string): boolean {
+  return value.split('&').every((part) => {
+    const mark = part.indexOf('=');
+    return mark > 0 && !/\s/.test(part.slice(0, mark));
+  });
 }

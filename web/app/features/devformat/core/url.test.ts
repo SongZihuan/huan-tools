@@ -72,3 +72,18 @@ test('查询值里的加号解码为空格', () => {
   const pairs = queryPairs('a=hello+world');
   expect(pairs[0]?.value).toBe('hello world');
 });
+
+test('值里含空格的裸查询仍解析出 q', () => {
+  const pairs = queryPairs('q=代码 小桓&lang=zh-CN&empty=');
+  expect(pairs.find((pair) => pair.key === 'q')?.value).toBe('代码 小桓');
+});
+
+test('裸查询里的空值保留为空字符串', () => {
+  const pairs = queryPairs('q=代码 小桓&lang=zh-CN&empty=');
+  expect(pairs.find((pair) => pair.key === 'empty')?.value).toBe('');
+});
+
+test('孤立代理项编码的错误码是 invalid-character', () => {
+  const result = transformUrl('\uD800', 'component', 'encode');
+  expect(result.ok ? null : result.code).toBe('invalid-character');
+});

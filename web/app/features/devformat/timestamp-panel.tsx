@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '#/components/ui/button.tsx';
 import { Field, FieldLabel } from '#/components/ui/field.tsx';
 import { Input } from '#/components/ui/input.tsx';
-import { CopyNotice, useCopy } from './copy-notice.tsx';
+import { CopyButton } from './copy-notice.tsx';
 import {
   type DateToTimestamp,
   namedTimeZones,
@@ -28,7 +28,6 @@ const selectClass =
   'border-transparent bg-input/50 h-10 w-auto max-w-full rounded-2xl border px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30';
 
 export function TimestampPanel({ active }: { active: boolean }) {
-  const copy = useCopy();
   const clock = useClock(active);
   const [unit, setUnit] = useState<TimestampUnit>('auto');
   const [zoneChoice, setZoneChoice] = useState<ZoneChoice>('local');
@@ -40,7 +39,7 @@ export function TimestampPanel({ active }: { active: boolean }) {
   const primary = primaryResult(toDate, toStamp);
   return (
     <div className="flex flex-col gap-8">
-      <NowBar clock={clock} onCopy={(text) => void copy.copy(text)} />
+      <NowBar clock={clock} />
       <TimestampSettings
         unit={unit}
         zoneChoice={zoneChoice}
@@ -56,7 +55,7 @@ export function TimestampPanel({ active }: { active: boolean }) {
           },
           {
             label: devformatText.copyResult,
-            onClick: () => void copy.copy(primary),
+            copyText: primary,
             disabled: primary.length === 0,
             primary: true,
           },
@@ -70,42 +69,27 @@ export function TimestampPanel({ active }: { active: boolean }) {
           },
         ]}
       />
-      <ToDateSection
-        raw={raw}
-        outcome={toDate}
-        onRaw={setRaw}
-        onCopy={(text) => void copy.copy(text)}
-      />
+      <ToDateSection raw={raw} outcome={toDate} onRaw={setRaw} />
       <ToStampSection
         value={dateValue}
         outcome={toStamp}
         onValue={setDateValue}
-        onCopy={(text) => void copy.copy(text)}
       />
-      <CopyNotice status={copy.status} onClose={copy.close} />
     </div>
   );
 }
 
-function NowBar({
-  clock,
-  onCopy,
-}: {
-  clock: Clock;
-  onCopy: (text: string) => void;
-}) {
+function NowBar({ clock }: { clock: Clock }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <span className="text-sm font-medium">{devformatText.timestamp.now}</span>
       <ClockReadout
         label={devformatText.timestamp.seconds}
         value={clock.seconds}
-        onCopy={onCopy}
       />
       <ClockReadout
         label={devformatText.timestamp.milliseconds}
         value={clock.milliseconds}
-        onCopy={onCopy}
       />
       <Button type="button" variant="outline" size="sm" onClick={clock.toggle}>
         {clock.paused
@@ -116,30 +100,20 @@ function NowBar({
   );
 }
 
-function ClockReadout({
-  label,
-  value,
-  onCopy,
-}: {
-  label: string;
-  value: string;
-  onCopy: (text: string) => void;
-}) {
+function ClockReadout({ label, value }: { label: string; value: string }) {
   const shown = value.length > 0 ? value : devformatText.timestamp.pending;
   return (
     <span className="flex items-center gap-2">
       <span className="text-muted-foreground text-sm">{label}</span>
-      <span className="font-mono text-base tabular-nums">{shown}</span>
-      <Button
-        type="button"
-        variant="outline"
+      <span className="font-mono text-base whitespace-nowrap tabular-nums">
+        {shown}
+      </span>
+      <CopyButton
+        text={value}
+        idle={devformatText.copy}
+        name={`当前${label}`}
         size="sm"
-        disabled={value.length === 0}
-        aria-label={devformatText.copyNamed(`当前${label}`)}
-        onClick={() => onCopy(value)}
-      >
-        {devformatText.copy}
-      </Button>
+      />
     </span>
   );
 }
@@ -197,12 +171,10 @@ function ToDateSection({
   raw,
   outcome,
   onRaw,
-  onCopy,
 }: {
   raw: string;
   outcome: TimestampToDate;
   onRaw: (value: string) => void;
-  onCopy: (text: string) => void;
 }) {
   const iso = outcome.ok ? outcome.iso : '';
   const readable = outcome.ok ? outcome.readable : '';
@@ -235,13 +207,8 @@ function ToDateSection({
         label={devformatText.timestamp.iso}
         copyName={`${devformatText.timestamp.toDate}的 ${devformatText.timestamp.iso}`}
         value={iso}
-        onCopy={onCopy}
       />
-      <ResultLine
-        label={devformatText.timestamp.readable}
-        value={readable}
-        onCopy={onCopy}
-      />
+      <ResultLine label={devformatText.timestamp.readable} value={readable} />
     </section>
   );
 }
@@ -250,12 +217,10 @@ function ToStampSection({
   value,
   outcome,
   onValue,
-  onCopy,
 }: {
   value: string;
   outcome: DateToTimestamp | null;
   onValue: (value: string) => void;
-  onCopy: (text: string) => void;
 }) {
   const seconds = outcome?.ok ? outcome.seconds : '';
   const milliseconds = outcome?.ok ? outcome.milliseconds : '';
@@ -289,21 +254,15 @@ function ToStampSection({
           {error}
         </p>
       ) : null}
-      <ResultLine
-        label={devformatText.timestamp.seconds}
-        value={seconds}
-        onCopy={onCopy}
-      />
+      <ResultLine label={devformatText.timestamp.seconds} value={seconds} />
       <ResultLine
         label={devformatText.timestamp.milliseconds}
         value={milliseconds}
-        onCopy={onCopy}
       />
       <ResultLine
         label={devformatText.timestamp.iso}
         copyName={`${devformatText.timestamp.toTimestamp}的 ${devformatText.timestamp.iso}`}
         value={iso}
-        onCopy={onCopy}
       />
     </section>
   );

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Field, FieldLabel } from '#/components/ui/field.tsx';
 import { Switch } from '#/components/ui/switch.tsx';
-import { CopyNotice, useCopy } from './copy-notice.tsx';
 import { decodeBase64, encodeBase64 } from './core/base64.ts';
 import { base64Sample } from './samples.ts';
 import { devformatText } from './text.ts';
@@ -15,7 +14,6 @@ const directionOptions: readonly { value: Direction; label: string }[] = [
 ];
 
 export function Base64Panel() {
-  const copy = useCopy();
   const [input, setInput] = useState('');
   const [direction, setDirection] = useState<Direction>('encode');
   const [urlSafe, setUrlSafe] = useState(false);
@@ -56,7 +54,7 @@ export function Base64Panel() {
           },
           {
             label: devformatText.copyResult,
-            onClick: () => void copy.copy(output),
+            copyText: output,
             disabled: output.length === 0,
             primary: true,
           },
@@ -86,10 +84,9 @@ export function Base64Panel() {
           label={devformatText.output}
           value={output}
           readOnly
-          onCopy={(text) => void copy.copy(text)}
+          copyable
         />
       </div>
-      <CopyNotice status={copy.status} onClose={copy.close} />
     </div>
   );
 }
