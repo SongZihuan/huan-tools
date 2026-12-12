@@ -8,6 +8,7 @@ import {
   injectGoogleAnalytics,
   isProductionAnalyticsHost,
   redactAnalyticsUrl,
+  replaceSensitiveLocation,
   scheduleGoogleAnalytics,
 } from './analytics.ts';
 
@@ -274,6 +275,31 @@ describe('空闲调度', () => {
     expect(configCall(win)[2]?.page_location).toBe(
       `https://${GA_PRODUCTION_HOST}/devformat/?tab=json`,
     );
+  });
+
+  test('清理地址不写入 location.href', () => {
+    const href = `https://${GA_PRODUCTION_HOST}/devformat/?q=secret#note`;
+    let hrefWrites = 0;
+    const location = { hostname: GA_PRODUCTION_HOST, href };
+    Object.defineProperty(location, 'href', {
+      get: () => href,
+      set: () => {
+        hrefWrites += 1;
+      },
+    });
+    const win: AnalyticsWindow = {
+      location,
+      history: {
+        state: null,
+        replaceState() {},
+      },
+      addEventListener() {},
+      removeEventListener() {},
+      setTimeout: () => 0,
+      clearTimeout() {},
+    };
+    replaceSensitiveLocation(win);
+    expect(hrefWrites).toBe(0);
   });
 
   test('干净地址不改写历史', () => {

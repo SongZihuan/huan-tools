@@ -26,11 +26,29 @@ test('切换标签的查询只保留 tab', () => {
 });
 
 test('哈希 timestamp 改写成 tab 查询', () => {
-  expect(hashTabSearch('#timestamp')).toBe('?tab=timestamp');
+  expect(hashTabSearch('', '#timestamp')).toBe('?tab=timestamp');
+});
+
+test('哈希改写保留 utm 并写入 tab', () => {
+  expect(hashTabSearch('?utm_source=newsletter', '#base64')).toBe(
+    '?utm_source=newsletter&tab=base64',
+  );
+});
+
+test('哈希改写去掉敏感查询 q', () => {
+  expect(hashTabSearch('?q=secret&utm_source=newsletter', '#base64')).toBe(
+    '?utm_source=newsletter&tab=base64',
+  );
+});
+
+test('查询里已有 tab 时不改写哈希', () => {
+  expect(
+    hashTabSearch('?utm_source=newsletter&tab=json', '#base64'),
+  ).toBeNull();
 });
 
 test('无关哈希不改写成 tab 查询', () => {
-  expect(hashTabSearch('#secret')).toBeNull();
+  expect(hashTabSearch('', '#secret')).toBeNull();
 });
 
 test('?tab=JSON 且没有哈希时返回空', () => {

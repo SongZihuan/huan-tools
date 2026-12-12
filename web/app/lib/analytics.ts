@@ -160,7 +160,6 @@ export function replaceSensitiveLocation(win: AnalyticsWindow): boolean {
   const clean = redactAnalyticsUrl(href);
   if (!clean || clean === href) return false;
   history.replaceState(history.state, '', clean);
-  win.location.href = clean;
   return true;
 }
 

@@ -27,13 +27,12 @@ export function DevformatTool() {
   const [tab, setTab] = useState<DevformatTab>('json');
   useLayoutEffect(() => {
     setTab(tabFromLocation(location.search, location.hash) ?? 'json');
-    const fromHash = hashTabSearch(location.hash);
-    const fromSearch = tabFromLocation(location.search, '');
-    if (!fromHash || fromSearch) return;
+    const nextSearch = hashTabSearch(location.search, location.hash);
+    if (!nextSearch) return;
     navigate(
       {
         pathname: location.pathname,
-        search: fromHash,
+        search: nextSearch,
         hash: '',
       },
       { replace: true, preventScrollReset: true },
