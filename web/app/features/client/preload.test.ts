@@ -2,10 +2,11 @@ import { expect, test } from 'vitest';
 import {
   afterSuccessfulLoad,
   applyPreloadFailure,
+  clearPreloadPrompt,
   clearStalePreloadPrompt,
   initialPreloadMemory,
-  markPrompt,
-  onPathCommit,
+  isPreloadPromptVisible,
+  markPreloadPrompt,
   PRELOAD_PROMPT_KEY,
   preloadAction,
   shouldReloadPreloadError,
@@ -63,19 +64,16 @@ test('成功加载后的新文档不再保留手动刷新提示', () => {
   expect(afterSuccessfulLoad(failed).prompt).toBe(false);
 });
 
-test('失败导航提交目标路径后仍显示手动刷新', () => {
-  const marked = markPrompt({
-    visible: false,
-    failedNavigationPending: false,
-  });
-  expect(onPathCommit(marked).visible).toBe(true);
+test('第二次失败标记后在关闭前一直显示手动刷新', () => {
+  clearPreloadPrompt();
+  markPreloadPrompt();
+  expect(isPreloadPromptVisible()).toBe(true);
 });
 
-test('失败之后的下一次无报错导航不再显示手动刷新', () => {
-  const afterFailure = onPathCommit(
-    markPrompt({ visible: false, failedNavigationPending: false }),
-  );
-  expect(onPathCommit(afterFailure).visible).toBe(false);
+test('点击关闭后当前文档不再显示手动刷新', () => {
+  markPreloadPrompt();
+  clearPreloadPrompt();
+  expect(isPreloadPromptVisible()).toBe(false);
 });
 
 test('成功初始化会清掉残留的手动刷新标志', () => {
