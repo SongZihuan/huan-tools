@@ -1,0 +1,26 @@
+{
+  "name": "huan-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "代码小桓的纯本地免费在线工具站",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.25.1",
+  "scripts": {
+    "typecheck": "pnpm --filter @huan-tools/web run typecheck && pnpm --filter @huan-tools/api run typecheck && tsc --noEmit -p tsconfig.tests.json",
+    "check": "biome check . && pnpm run typecheck",
+    "test": "vitest run",
+    "build": "pnpm --filter @huan-tools/web run build && pnpm --filter @huan-tools/api run build",
+    "deploy:dry-run": "wrangler deploy --dry-run --env=\"\""
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.7",
+    "@types/node": "^24.0.0",
+    "typescript": "~6.0.3",
+    "vitest": "^4.0.0",
+    "wrangler": "^4.164.0",
+    "yaml": "^2.9.1"
+  }
+}

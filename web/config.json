@@ -1,0 +1,17 @@
+{
+  "site": {
+    "name": "代码小桓的工具",
+    "description": "在浏览器里本地处理的免费在线工具。文件和输入内容不上传服务器，不需要账号。",
+    "url": "https://tools.song-zh.com",
+    "locale": "zh_CN",
+    "pages": {
+      "privacy": "隐私政策",
+      "terms": "服务条款"
+    },
+    "links": [
+      { "label": "个人网站", "href": "https://song-zh.com" },
+      { "label": "GitHub", "href": "https://github.com/SongZihuan" },
+      { "label": "X", "href": "https://x.com/songzihuan0630" }
+    ]
+  }
+}
