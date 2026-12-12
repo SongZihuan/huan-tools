@@ -24,6 +24,17 @@ export function outputMime(format: OutputFormat): string {
   return mimeTypes[format];
 }
 
+export function outputMatchesSource(
+  mime: string,
+  format: OutputFormat,
+): boolean {
+  if (mime.length === 0) return true;
+  if ((mime === 'image/jpeg' || mime === 'image/jpg') && format === 'jpeg') {
+    return true;
+  }
+  return mime === outputMime(format);
+}
+
 export function formatDisplayName(format: OutputFormat): string {
   return displayNames[format];
 }

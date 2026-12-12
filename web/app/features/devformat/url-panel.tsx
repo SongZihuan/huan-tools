@@ -9,6 +9,7 @@ import {
 } from './core/url.ts';
 import { urlSample } from './samples.ts';
 import { devformatText } from './text.ts';
+import { useProcessedAction } from './use-processed.ts';
 import { ActionBar, ChoiceGroup, Editor } from './workbench.tsx';
 
 const directionOptions: readonly { value: UrlDirection; label: string }[] = [
@@ -29,6 +30,11 @@ export function UrlPanel() {
   const output = outcome.ok ? outcome.text : '';
   const error = outcome.ok ? null : devformatText.url.errors[outcome.code];
   const plain = direction === 'decode' && outcome.ok ? outcome.text : input;
+  useProcessedAction(
+    'url',
+    input.trim().length > 0 && outcome.ok && output.length > 0,
+    `${direction}:${mode}:${input.length}`,
+  );
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end gap-x-6 gap-y-4">

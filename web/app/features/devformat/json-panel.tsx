@@ -4,6 +4,7 @@ import { Switch } from '#/components/ui/switch.tsx';
 import { formatJson, type JsonIndent, type JsonOutcome } from './core/json.ts';
 import { jsonSample } from './samples.ts';
 import { devformatText } from './text.ts';
+import { useProcessedAction } from './use-processed.ts';
 import { ActionBar, ChoiceGroup, ControlSlot, Editor } from './workbench.tsx';
 
 const indentOptions: readonly { value: JsonIndent; label: string }[] = [
@@ -20,6 +21,11 @@ export function JsonPanel() {
   const outcome = formatJson(input, { indent, sortKeys });
   const output = outcome.ok ? outcome.text : '';
   const error = jsonError(outcome);
+  useProcessedAction(
+    'json',
+    input.trim().length > 0 && outcome.ok && output.length > 0,
+    `${indent}:${String(sortKeys)}:${input.length}`,
+  );
   return (
     <div className="flex flex-col gap-6">
       <JsonOptions

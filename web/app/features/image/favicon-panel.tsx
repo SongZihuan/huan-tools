@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '#/components/ui/button.tsx';
+import { track } from '#/features/analytics/index.ts';
 import { buildFaviconAssets, type FaviconAsset } from './canvas.ts';
 import { errorCode } from './core/errors.ts';
 import { uniqueNames } from './core/filename.ts';
@@ -87,7 +88,10 @@ export function FaviconPanel({
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => downloadBytes(file.bytes, file.name, file.mime)}
+              onClick={() => {
+                downloadBytes(file.bytes, file.name, file.mime);
+                track('tool_downloaded', { tool: 'image', kind: 'single' });
+              }}
             >
               {imageText.download}
             </Button>
@@ -108,6 +112,7 @@ async function generate(
   try {
     const assets = await buildFaviconAssets(source.blob);
     onEntry(id, { files: assets, busy: false, error: null });
+    track('tool_processed', { tool: 'image', action: 'favicon' });
   } catch (caught) {
     onEntry(id, {
       files: [],
@@ -141,4 +146,5 @@ function downloadArchive(files: readonly FaviconAsset[]): void {
     })),
   );
   downloadBytes(zipped, imageText.faviconArchive, 'application/zip');
+  track('tool_downloaded', { tool: 'image', kind: 'zip' });
 }

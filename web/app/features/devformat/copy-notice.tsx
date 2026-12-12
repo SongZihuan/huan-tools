@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button } from '#/components/ui/button.tsx';
+import { track } from '#/features/analytics/index.ts';
 import { devformatText } from './text.ts';
 
 const COPY_FEEDBACK_MS = 2000;
@@ -52,6 +53,7 @@ async function rememberCopy(
   bump: () => void,
 ): Promise<void> {
   const copied = await writeClipboard(text);
+  if (copied) track('tool_downloaded', { tool: 'devformat', kind: 'copy' });
   setNotice(copied ? devformatText.copied : devformatText.copyFailed);
   bump();
 }

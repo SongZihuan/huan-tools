@@ -3,7 +3,12 @@ packages:
   - api
 
 allowBuilds:
+  core-js: false
   esbuild: true
   workerd: true
 
 enablePrePostScripts: true
+
+permissions:
+  posthog-js:
+    skills: false

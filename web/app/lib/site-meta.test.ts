@@ -1,5 +1,27 @@
+import type { MetaDescriptor } from 'react-router';
 import { describe, expect, test } from 'vitest';
-import { canonicalUrl, pageMeta, pageTitle } from './site-meta.ts';
+import {
+  canonicalUrl,
+  homePublicPage,
+  INDEX_ROBOTS,
+  notFoundMeta,
+  pageMeta,
+  pageTitle,
+  publicPage,
+  webApplicationJsonLd,
+} from './site-meta.ts';
+
+function field(
+  meta: MetaDescriptor[],
+  name: string,
+): { content?: string; href?: string } | undefined {
+  return meta.find((item) => {
+    if ('name' in item && item.name === name) return true;
+    if ('property' in item && item.property === name) return true;
+    if ('rel' in item && item.rel === name) return true;
+    return false;
+  }) as { content?: string; href?: string } | undefined;
+}
 
 describe('canonicalUrl', () => {
   test('首页规范地址是站点根加尾斜杠', () => {
@@ -17,30 +39,174 @@ describe('pageTitle', () => {
   });
 });
 
+describe('公开页文案', () => {
+  test('首页标题', () => {
+    expect(homePublicPage().title).toBe('免费在线工具箱 - 代码小桓的工具');
+  });
+
+  test('首页描述', () => {
+    expect(homePublicPage().description).toBe(
+      '图片压缩与格式转换、JSON 格式化、时间戳和 Base64 转换，全部在浏览器本地完成，不上传，免登录。',
+    );
+  });
+
+  test('首页短 OG 描述', () => {
+    expect(homePublicPage().ogDescription).toBe(
+      '本地处理的免费在线工具，不上传，免登录。',
+    );
+  });
+
+  test('图片工具标题', () => {
+    expect(publicPage('/image/').title).toBe(
+      '图片压缩与格式转换 - 代码小桓的工具',
+    );
+  });
+
+  test('图片工具描述', () => {
+    expect(publicPage('/image/').description).toBe(
+      '在线压缩 JPG、PNG、WebP 图片，调整尺寸与格式互转，支持生成 favicon，全部在浏览器本地处理。',
+    );
+  });
+
+  test('图片工具短 OG 描述', () => {
+    expect(publicPage('/image/').ogDescription).toBe(
+      '本地压缩图片，JPG、PNG、WebP 互转，一键生成 favicon。',
+    );
+  });
+
+  test('开发者格式工具标题', () => {
+    expect(publicPage('/devformat/').title).toBe(
+      'JSON 格式化与时间戳、Base64 转换 - 代码小桓的工具',
+    );
+  });
+
+  test('开发者格式工具描述', () => {
+    expect(publicPage('/devformat/').description).toBe(
+      '在线格式化和校验 JSON，秒与毫秒时间戳互转，Base64 和 URL 编解码，输入不离开浏览器。',
+    );
+  });
+
+  test('开发者格式工具短 OG 描述', () => {
+    expect(publicPage('/devformat/').ogDescription).toBe(
+      'JSON 格式化、时间戳转换、Base64 与 URL 编解码。',
+    );
+  });
+
+  test('隐私政策标题', () => {
+    expect(publicPage('/privacy/').title).toBe('隐私政策 - 代码小桓的工具');
+  });
+
+  test('隐私政策描述', () => {
+    expect(publicPage('/privacy/').description).toBe(
+      '了解代码小桓的工具如何在本地处理文件，以及访问统计记录哪些信息。',
+    );
+  });
+
+  test('服务条款标题', () => {
+    expect(publicPage('/terms/').title).toBe('服务条款 - 代码小桓的工具');
+  });
+
+  test('服务条款描述', () => {
+    expect(publicPage('/terms/').description).toBe(
+      '代码小桓的工具的使用条款：免费使用、无需账号，处理结果请自行核对。',
+    );
+  });
+});
+
 describe('pageMeta', () => {
   test('显式 noindex 时 robots 为 noindex, nofollow', () => {
-    const robots = pageMeta(
-      {
-        path: '/privacy/',
-        title: '隐私政策 - 代码小桓的工具',
-        description: '说明',
-      },
-      { noindex: true },
-    ).find((item) => 'name' in item && item.name === 'robots');
-    expect(robots).toMatchObject({ content: 'noindex, nofollow' });
+    const robots = field(
+      pageMeta(publicPage('/privacy/'), { noindex: true }),
+      'robots',
+    );
+    expect(robots?.content).toBe('noindex, nofollow');
+  });
+
+  test('允许收录时 robots 带大图预览', () => {
+    const robots = field(
+      pageMeta(homePublicPage(), { noindex: false }),
+      'robots',
+    );
+    expect(robots?.content).toBe(INDEX_ROBOTS);
   });
 
   test('允许收录时 canonical 指向带尾斜杠的绝对地址', () => {
-    const canonical = pageMeta(
-      {
-        path: '/terms/',
-        title: '服务条款 - 代码小桓的工具',
-        description: '说明',
-      },
-      { noindex: false },
-    ).find((item) => 'rel' in item && item.rel === 'canonical');
-    expect(canonical).toMatchObject({
-      href: 'https://tools.song-zh.com/terms/',
-    });
+    const canonical = field(
+      pageMeta(publicPage('/terms/'), { noindex: false }),
+      'canonical',
+    );
+    expect(canonical?.href).toBe('https://tools.song-zh.com/terms/');
+  });
+
+  test('显式 noindex 仍保留 canonical', () => {
+    const canonical = field(
+      pageMeta(publicPage('/privacy/'), { noindex: true }),
+      'canonical',
+    );
+    expect(canonical?.href).toBe('https://tools.song-zh.com/privacy/');
+  });
+
+  test('og:image 指向 og.png', () => {
+    expect(field(pageMeta(homePublicPage()), 'og:image')?.content).toBe(
+      'https://tools.song-zh.com/og.png',
+    );
+  });
+
+  test('og:image:width 为 1200', () => {
+    expect(field(pageMeta(homePublicPage()), 'og:image:width')?.content).toBe(
+      '1200',
+    );
+  });
+
+  test('og:image:height 为 630', () => {
+    expect(field(pageMeta(homePublicPage()), 'og:image:height')?.content).toBe(
+      '630',
+    );
+  });
+
+  test('twitter:card 为 summary_large_image', () => {
+    expect(field(pageMeta(homePublicPage()), 'twitter:card')?.content).toBe(
+      'summary_large_image',
+    );
+  });
+
+  test('og:description 使用短文案', () => {
+    expect(field(pageMeta(homePublicPage()), 'og:description')?.content).toBe(
+      '本地处理的免费在线工具，不上传，免登录。',
+    );
+  });
+});
+
+describe('notFoundMeta', () => {
+  test('404 的 robots 为 noindex, nofollow', () => {
+    expect(field(notFoundMeta(), 'robots')?.content).toBe('noindex, nofollow');
+  });
+
+  test('404 没有 canonical', () => {
+    expect(field(notFoundMeta(), 'canonical')).toBeUndefined();
+  });
+
+  test('404 没有 og:url', () => {
+    expect(field(notFoundMeta(), 'og:url')).toBeUndefined();
+  });
+});
+
+describe('webApplicationJsonLd', () => {
+  test('图片工具 applicationCategory 为 UtilitiesApplication', () => {
+    expect(
+      JSON.parse(webApplicationJsonLd('/image/')).applicationCategory,
+    ).toBe('UtilitiesApplication');
+  });
+
+  test('开发者格式工具 isAccessibleForFree 为 true', () => {
+    expect(
+      JSON.parse(webApplicationJsonLd('/devformat/')).isAccessibleForFree,
+    ).toBe(true);
+  });
+
+  test('开发者格式工具 operatingSystem 为 Any', () => {
+    expect(
+      JSON.parse(webApplicationJsonLd('/devformat/')).operatingSystem,
+    ).toBe('Any');
   });
 });

@@ -1,8 +1,8 @@
 /**
- * 依赖输入：site-url.ts 的站点根地址与是否禁止收录；web/config.json 的站名、描述和法务页标题；
- *   工具注册表提供的工具页。
- * 目标输出：公开页的 title、description、canonical，以及页面 meta 描述符。
+ * 依赖输入：site-url.ts 的站点根地址与是否禁止收录；web/config.json 的站名和首页描述。
+ * 目标输出：公开页的 title、description、短 OG 描述、canonical、分享图，以及页面 meta 描述符。
  * 任务边界：只拼已有文案和绝对地址。不渲染 HTML，不写 sitemap 文件。
+ *   404 不输出 canonical 和 og:url。
  */
 import type { MetaDescriptor } from 'react-router';
 import config from '../../config.json' with { type: 'json' };
@@ -12,10 +12,35 @@ export const SITE_NAME = config.site.name;
 
 export const OG_LOCALE = config.site.locale;
 
+export const OG_IMAGE_PATH = '/og.png';
+
+export const OG_IMAGE_WIDTH = 1200;
+
+export const OG_IMAGE_HEIGHT = 630;
+
+export const OG_IMAGE_ALT = SITE_NAME;
+
+export const INDEX_ROBOTS =
+  'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+export const NOINDEX_ROBOTS = 'noindex, nofollow';
+
+export const NOT_FOUND_DESCRIPTION = '这个地址没有对应的页面。';
+
+export type PublicPath =
+  | '/'
+  | '/image/'
+  | '/devformat/'
+  | '/privacy/'
+  | '/terms/';
+
+export type ToolPagePath = '/image/' | '/devformat/';
+
 export type PublicPage = {
-  readonly path: string;
+  readonly path: PublicPath;
   readonly title: string;
   readonly description: string;
+  readonly ogDescription: string;
 };
 
 export function pageTitle(name: string): string {
@@ -32,23 +57,49 @@ export function sitemapUrl(): string {
   return `${siteUrl}/sitemap.xml`;
 }
 
-const homePage: PublicPage = {
-  path: '/',
-  title: pageTitle('本地在线工具'),
-  description: config.site.description,
+const pages: Record<PublicPath, PublicPage> = {
+  '/': {
+    path: '/',
+    title: pageTitle('免费在线工具箱'),
+    description: config.site.description,
+    ogDescription: '本地处理的免费在线工具，不上传，免登录。',
+  },
+  '/image/': {
+    path: '/image/',
+    title: pageTitle('图片压缩与格式转换'),
+    description:
+      '在线压缩 JPG、PNG、WebP 图片，调整尺寸与格式互转，支持生成 favicon，全部在浏览器本地处理。',
+    ogDescription: '本地压缩图片，JPG、PNG、WebP 互转，一键生成 favicon。',
+  },
+  '/devformat/': {
+    path: '/devformat/',
+    title: pageTitle('JSON 格式化与时间戳、Base64 转换'),
+    description:
+      '在线格式化和校验 JSON，秒与毫秒时间戳互转，Base64 和 URL 编解码，输入不离开浏览器。',
+    ogDescription: 'JSON 格式化、时间戳转换、Base64 与 URL 编解码。',
+  },
+  '/privacy/': {
+    path: '/privacy/',
+    title: pageTitle(config.site.pages.privacy),
+    description:
+      '了解代码小桓的工具如何在本地处理文件，以及访问统计记录哪些信息。',
+    ogDescription: '本地处理文件与访问统计说明。',
+  },
+  '/terms/': {
+    path: '/terms/',
+    title: pageTitle(config.site.pages.terms),
+    description:
+      '代码小桓的工具的使用条款：免费使用、无需账号，处理结果请自行核对。',
+    ogDescription: '免费工具的使用条款。',
+  },
 };
 
-export function legalPage(
-  path: '/privacy/' | '/terms/',
-  description: string,
-): PublicPage {
-  const name =
-    path === '/privacy/' ? config.site.pages.privacy : config.site.pages.terms;
-  return { path, title: pageTitle(name), description };
+export function publicPage(path: PublicPath): PublicPage {
+  return pages[path];
 }
 
 export function homePublicPage(): PublicPage {
-  return homePage;
+  return publicPage('/');
 }
 
 export function pageMeta(
@@ -56,21 +107,65 @@ export function pageMeta(
   options?: { noindex?: boolean },
 ): MetaDescriptor[] {
   const noindex = options?.noindex ?? siteNoindex;
-  const url = canonicalUrl(page.path);
-  const robots = noindex ? 'noindex, nofollow' : 'index, follow';
-  return [
+  const robots = noindex ? NOINDEX_ROBOTS : INDEX_ROBOTS;
+  return shareTags(page, canonicalUrl(page.path), robots);
+}
+
+export function notFoundMeta(): MetaDescriptor[] {
+  return shareTags(
+    {
+      path: '/',
+      title: pageTitle('页面不存在'),
+      description: NOT_FOUND_DESCRIPTION,
+      ogDescription: NOT_FOUND_DESCRIPTION,
+    },
+    null,
+    NOINDEX_ROBOTS,
+  );
+}
+
+export function webApplicationJsonLd(path: ToolPagePath): string {
+  const page = publicPage(path);
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: page.title,
+    description: page.description,
+    url: canonicalUrl(path),
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    isAccessibleForFree: true,
+  });
+}
+
+function shareTags(
+  page: PublicPage,
+  url: string | null,
+  robots: string,
+): MetaDescriptor[] {
+  const image = `${siteUrl}${OG_IMAGE_PATH}`;
+  const tags: MetaDescriptor[] = [
     { title: page.title },
     { name: 'description', content: page.description },
-    { tagName: 'link', rel: 'canonical', href: url },
     { name: 'robots', content: robots },
     { property: 'og:title', content: page.title },
-    { property: 'og:description', content: page.description },
-    { property: 'og:url', content: url },
+    { property: 'og:description', content: page.ogDescription },
     { property: 'og:type', content: 'website' },
     { property: 'og:locale', content: OG_LOCALE },
     { property: 'og:site_name', content: SITE_NAME },
-    { name: 'twitter:card', content: 'summary' },
+    { property: 'og:image', content: image },
+    { property: 'og:image:width', content: String(OG_IMAGE_WIDTH) },
+    { property: 'og:image:height', content: String(OG_IMAGE_HEIGHT) },
+    { property: 'og:image:alt', content: OG_IMAGE_ALT },
+    { name: 'twitter:card', content: 'summary_large_image' },
     { name: 'twitter:title', content: page.title },
-    { name: 'twitter:description', content: page.description },
+    { name: 'twitter:description', content: page.ogDescription },
+    { name: 'twitter:image', content: image },
+  ];
+  if (!url) return tags;
+  return [
+    ...tags,
+    { tagName: 'link', rel: 'canonical', href: url },
+    { property: 'og:url', content: url },
   ];
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { track } from '#/features/analytics/index.ts';
 import {
   canvasSupportsWebp,
   type EncodeSettings,
@@ -7,7 +8,7 @@ import {
 } from './canvas.ts';
 import { DEFAULT_QUALITY, REENCODE_DEBOUNCE_MS } from './core/constants.ts';
 import { errorCode, type ImageErrorCode } from './core/errors.ts';
-import type { OutputFormat } from './core/filename.ts';
+import { type OutputFormat, outputMatchesSource } from './core/filename.ts';
 import { inspectImageFile, type LoadOutcome } from './load-file.ts';
 import { revokeAll, revokeUrl, trackUrl } from './object-url.ts';
 import { imageText } from './text.ts';
@@ -254,6 +255,12 @@ async function encodeOne(
       height: encoded.height,
     };
     setResults((prev) => commitReady(prev, source.id, ready, live));
+    track('tool_processed', {
+      tool: 'image',
+      action: outputMatchesSource(source.blob.type, settings.format)
+        ? 'compress'
+        : 'convert',
+    });
   } catch (caught) {
     if (token !== tokenRef.current) return;
     setResults((prev) => commitError(prev, source.id, errorCode(caught), live));

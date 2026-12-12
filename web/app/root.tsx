@@ -1,11 +1,22 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
 import { SiteFooter, SiteHeader } from '#/components/layout/index.ts';
+import { startProductAnalytics } from '#/features/analytics/index.ts';
 import { PreloadNotice } from '#/features/client/index.ts';
+import { scheduleGoogleAnalytics } from '#/lib/analytics.ts';
+import config from '#config' with { type: 'json' };
 import './app.css';
 
 export const links = () => [
+  { rel: 'icon', href: '/favicon.ico', sizes: '48x48' },
   { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+  {
+    rel: 'icon',
+    href: '/icon-512.png',
+    type: 'image/png',
+    sizes: '512x512',
+  },
+  { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -35,5 +46,13 @@ export function Layout({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
+  useEffect(() => {
+    const stopAnalytics = scheduleGoogleAnalytics(config.site.gaMeasurementId);
+    const stopProduct = startProductAnalytics();
+    return () => {
+      stopAnalytics();
+      stopProduct();
+    };
+  }, []);
   return <Outlet />;
 }
