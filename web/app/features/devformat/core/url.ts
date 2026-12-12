@@ -66,8 +66,6 @@ function queryString(input: string): string | null {
 }
 
 function bareQuery(value: string): boolean {
-  return value.split('&').every((part) => {
-    const mark = part.indexOf('=');
-    return mark > 0 && !/\s/.test(part.slice(0, mark));
-  });
+  if (/[\r\n]/.test(value)) return false;
+  return value.split('&').some((part) => part.includes('='));
 }
