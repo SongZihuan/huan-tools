@@ -14,6 +14,7 @@ import {
   type ProductAnalytics,
 } from './events.ts';
 import { bindOutboundClicks } from './outbound.ts';
+import { deliverOutboundClick } from './outbound-beacon.ts';
 
 let bound: ProductAnalytics | null = null;
 
@@ -31,6 +32,9 @@ function current(): ProductAnalytics {
     },
     schedule(run) {
       scheduleIdle(window, run);
+    },
+    deliverOutbound(target) {
+      deliverOutboundClick(token, target, window.location.origin, navigator);
     },
   });
   return bound;

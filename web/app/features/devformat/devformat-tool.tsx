@@ -11,8 +11,10 @@ import { Base64Panel } from './base64-panel.tsx';
 import {
   type DevformatTab,
   devformatTabs,
+  hashTabSearch,
   isDevformatTab,
   tabFromLocation,
+  tabQuery,
 } from './core/tab.ts';
 import { JsonPanel } from './json-panel.tsx';
 import { devformatText } from './text.ts';
@@ -25,7 +27,18 @@ export function DevformatTool() {
   const [tab, setTab] = useState<DevformatTab>('json');
   useLayoutEffect(() => {
     setTab(tabFromLocation(location.search, location.hash) ?? 'json');
-  }, [location.hash, location.search]);
+    const fromHash = hashTabSearch(location.hash);
+    const fromSearch = tabFromLocation(location.search, '');
+    if (!fromHash || fromSearch) return;
+    navigate(
+      {
+        pathname: location.pathname,
+        search: fromHash,
+        hash: '',
+      },
+      { replace: true, preventScrollReset: true },
+    );
+  }, [location.hash, location.pathname, location.search, navigate]);
   useEffect(() => {
     track('tool_opened', { tool: 'devformat' });
   }, []);
@@ -35,12 +48,10 @@ export function DevformatTool() {
       return;
     }
     setTab(value);
-    const params = new URLSearchParams(location.search);
-    params.set('tab', value);
     navigate(
       {
         pathname: location.pathname,
-        search: `?${params.toString()}`,
+        search: tabQuery(value),
         hash: '',
       },
       { replace: true, preventScrollReset: true },

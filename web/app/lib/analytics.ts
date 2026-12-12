@@ -2,7 +2,8 @@
  * 依赖输入：GA4 衡量 ID（由调用方从站点配置读取）与可选的浏览器 window/document。
  * 目标输出：正式域名判定、gtag.js 地址，以及页面 load 后的空闲注入。
  * 任务边界：只在 tools.song-zh.com 注入一次 gtag.js。不手动发送 page_view，
- * 不写内联脚本。预渲染、空配置和其他域名什么都不做。
+ * 不写内联脚本。注入前用 replaceState 去掉落地地址里的敏感查询和 hash。
+ * 预渲染、空配置和其他域名什么都不做。
  */
 
 export const GA_PRODUCTION_HOST = 'tools.song-zh.com';
@@ -17,7 +18,15 @@ export type GtagScriptElement = {
 };
 
 export type AnalyticsWindow = {
-  location: { readonly hostname: string; readonly href?: string };
+  location: { hostname: string; href?: string };
+  history?: {
+    readonly state: unknown;
+    replaceState: (
+      data: unknown,
+      unused: string,
+      url?: string | URL | null,
+    ) => void;
+  };
   dataLayer?: unknown[];
   gtag?: GtagFunction;
   addEventListener: (
@@ -140,6 +149,22 @@ export function redactAnalyticsUrl(value: string): string | undefined {
 }
 
 /**
+ * 落地地址里的敏感查询和 hash 会进入 GA4 的历史记录 page_view。
+ * 注入前先换成脱敏后的地址，合法的 tab 和普通查询保留。
+ * 地址本身已经干净时不改历史。
+ */
+export function replaceSensitiveLocation(win: AnalyticsWindow): boolean {
+  const href = win.location.href;
+  const history = win.history;
+  if (!href || !history) return false;
+  const clean = redactAnalyticsUrl(href);
+  if (!clean || clean === href) return false;
+  history.replaceState(history.state, '', clean);
+  win.location.href = clean;
+  return true;
+}
+
+/**
  * gtag 在 page_referrer 为空时会退回 document.referrer。
  * 因此只要浏览器有来源，就给出一个非空且不含路径的安全值。
  */
@@ -250,6 +275,7 @@ export function scheduleGoogleAnalytics(
     return () => {};
   }
 
+  replaceSensitiveLocation(env.window);
   let cancelled = false;
   let idleHandle: number | null = null;
   let timeoutHandle: number | null = null;

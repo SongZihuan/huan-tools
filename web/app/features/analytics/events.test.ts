@@ -193,3 +193,51 @@ describe('事件队列', () => {
     expect(captured.length).toBe(ANALYTICS_QUEUE_LIMIT);
   });
 });
+
+describe('外链在 SDK 就绪前立刻送出', () => {
+  test('未加载时调用 deliverOutbound，不进入稍后补发', async () => {
+    const delivered: string[] = [];
+    const captured: string[] = [];
+    const analytics = createProductAnalytics({
+      token: 'phc_test',
+      hostname: HOST,
+      schedule: (run) => run(),
+      deliverOutbound: (target) => delivered.push(target),
+      load: async () => ({
+        capture: (name) => captured.push(name),
+      }),
+    });
+    analytics.track('outbound_clicked', { target: 'github' });
+    analytics.start();
+    await Promise.resolve();
+    expect(captured).toEqual([]);
+  });
+
+  test('未加载时把 target 交给 deliverOutbound', () => {
+    const delivered: string[] = [];
+    const analytics = createProductAnalytics({
+      token: 'phc_test',
+      hostname: HOST,
+      schedule: (run) => run(),
+      deliverOutbound: (target) => delivered.push(target),
+      load: async () => ({ capture: () => {} }),
+    });
+    analytics.track('outbound_clicked', { target: 'github' });
+    expect(delivered[0]).toBe('github');
+  });
+
+  test('localhost 不调用 deliverOutbound', () => {
+    let calls = 0;
+    const analytics = createProductAnalytics({
+      token: 'phc_test',
+      hostname: 'localhost',
+      schedule: (run) => run(),
+      deliverOutbound: () => {
+        calls += 1;
+      },
+      load: async () => ({ capture: () => {} }),
+    });
+    analytics.track('outbound_clicked', { target: 'x' });
+    expect(calls).toBe(0);
+  });
+});

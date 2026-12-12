@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { tabFromLocation } from './tab.ts';
+import { hashTabSearch, tabFromLocation, tabQuery } from './tab.ts';
 
 test('?tab=timestamp 定位到时间戳', () => {
   expect(tabFromLocation('?tab=timestamp', '')).toBe('timestamp');
@@ -19,6 +19,18 @@ test('查询参数优先于哈希', () => {
 
 test('未知标签返回空', () => {
   expect(tabFromLocation('?tab=nope', '')).toBeNull();
+});
+
+test('切换标签的查询只保留 tab', () => {
+  expect(tabQuery('json')).toBe('?tab=json');
+});
+
+test('哈希 timestamp 改写成 tab 查询', () => {
+  expect(hashTabSearch('#timestamp')).toBe('?tab=timestamp');
+});
+
+test('无关哈希不改写成 tab 查询', () => {
+  expect(hashTabSearch('#secret')).toBeNull();
 });
 
 test('?tab=JSON 且没有哈希时返回空', () => {
