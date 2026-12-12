@@ -97,8 +97,9 @@ export function useImageBatch() {
   }, [sources, settings]);
 
   const addFiles = useCallback(async (list: Iterable<File>) => {
+    const files = [...list];
     const batch = await readIncoming(
-      list,
+      files,
       generationRef.current,
       () => generationRef.current,
       liveRef.current,

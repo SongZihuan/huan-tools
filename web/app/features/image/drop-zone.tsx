@@ -11,7 +11,7 @@ export function DropZone({
   onSample,
 }: {
   dragging: boolean;
-  onFiles: (files: FileList) => void;
+  onFiles: (files: readonly File[]) => void;
   onSample: (kind: SampleKind) => void;
 }) {
   return (
@@ -64,7 +64,7 @@ export function DropZone({
 export function AddImageButton({
   onFiles,
 }: {
-  onFiles: (files: FileList) => void;
+  onFiles: (files: readonly File[]) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
   return (
@@ -92,10 +92,11 @@ export function AddImageButton({
 
 function takeFiles(
   event: { currentTarget: HTMLInputElement },
-  onFiles: (files: FileList) => void,
+  onFiles: (files: readonly File[]) => void,
 ): void {
-  const files = event.currentTarget.files;
-  if (!files || files.length === 0) return;
-  onFiles(files);
+  const list = event.currentTarget.files;
+  if (!list || list.length === 0) return;
+  const files = [...list];
   event.currentTarget.value = '';
+  onFiles(files);
 }
