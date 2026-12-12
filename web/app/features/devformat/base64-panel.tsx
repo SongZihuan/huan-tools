@@ -4,7 +4,7 @@ import { Switch } from '#/components/ui/switch.tsx';
 import { decodeBase64, encodeBase64 } from './core/base64.ts';
 import { base64Sample } from './samples.ts';
 import { devformatText } from './text.ts';
-import { ActionBar, ChoiceGroup, Editor } from './workbench.tsx';
+import { ActionBar, ChoiceGroup, ControlSlot, Editor } from './workbench.tsx';
 
 type Direction = 'encode' | 'decode';
 
@@ -35,7 +35,7 @@ export function Base64Panel() {
             onChange={setDirection}
           />
         </Field>
-        <Field orientation="horizontal" className="w-auto">
+        <ControlSlot className="gap-3">
           <Switch
             id="base64-url-safe"
             checked={urlSafe}
@@ -44,7 +44,7 @@ export function Base64Panel() {
           <FieldLabel htmlFor="base64-url-safe">
             {devformatText.base64.urlSafe}
           </FieldLabel>
-        </Field>
+        </ControlSlot>
       </div>
       <ActionBar
         actions={[

@@ -4,7 +4,7 @@ import { Switch } from '#/components/ui/switch.tsx';
 import { formatJson, type JsonIndent, type JsonOutcome } from './core/json.ts';
 import { jsonSample } from './samples.ts';
 import { devformatText } from './text.ts';
-import { ActionBar, ChoiceGroup, Editor } from './workbench.tsx';
+import { ActionBar, ChoiceGroup, ControlSlot, Editor } from './workbench.tsx';
 
 const indentOptions: readonly { value: JsonIndent; label: string }[] = [
   { value: 'space2', label: devformatText.json.indent2 },
@@ -95,7 +95,7 @@ function JsonOptions({
           onChange={onIndent}
         />
       </Field>
-      <Field orientation="horizontal" className="w-auto">
+      <ControlSlot className="gap-3">
         <Switch
           id="json-sort-keys"
           checked={sortKeys}
@@ -104,7 +104,7 @@ function JsonOptions({
         <FieldLabel htmlFor="json-sort-keys">
           {devformatText.json.sortKeys}
         </FieldLabel>
-      </Field>
+      </ControlSlot>
     </div>
   );
 }
