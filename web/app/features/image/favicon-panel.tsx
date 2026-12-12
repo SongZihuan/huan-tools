@@ -50,7 +50,7 @@ export function FaviconPanel({
   const error = entry?.error ?? null;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <p className="text-muted-foreground text-sm">{imageText.faviconSizes}</p>
       {source ? null : (
         <p className="text-muted-foreground text-sm">{imageText.needsImage}</p>

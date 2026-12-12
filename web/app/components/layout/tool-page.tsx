@@ -1,4 +1,6 @@
+import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { Button } from '#/components/ui/button.tsx';
 import {
   relatedTools,
@@ -7,7 +9,6 @@ import {
 } from '#/features/tools/index.ts';
 import config from '#config' with { type: 'json' };
 import { layoutText } from './text.ts';
-import { ToolLinkCard } from './tool-link-card.tsx';
 
 export function ToolPage({
   tool,
@@ -16,59 +17,84 @@ export function ToolPage({
   tool: ToolDefinition;
   children: ReactNode;
 }) {
-  const others = relatedTools(tool);
   return (
-    <article className="flex flex-col gap-8">
-      <header className="flex flex-col gap-3">
+    <article className="flex flex-col">
+      <header className="flex flex-col gap-3 pt-12 sm:pt-16">
         <h1 className="font-heading text-3xl font-semibold tracking-tight">
           {tool.title}
         </h1>
         <p className="text-muted-foreground text-base">{tool.description}</p>
         <p className="text-sm">{layoutText.localProcessing}</p>
       </header>
-      <div>{children}</div>
-      {others.length > 0 ? (
-        <section className="flex flex-col gap-3">
-          <h2 className="font-heading text-lg font-semibold">
-            {layoutText.relatedTools}
-          </h2>
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {others.map((item) => (
-              <li key={item.id}>
-                <ToolLinkCard
-                  href={toolPath(item)}
-                  title={item.title}
-                  description={item.description}
-                  icon={item.icon}
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-      <BrandLinks />
+      <div className="mt-10 sm:mt-12">{children}</div>
+      <DiscoverBand tool={tool} />
     </article>
   );
 }
 
-function BrandLinks() {
+function DiscoverBand({ tool }: { tool: ToolDefinition }) {
+  const next = relatedTools(tool)[0];
   return (
-    <section className="border-border flex flex-col gap-4 rounded-[min(var(--radius-4xl),24px)] border px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
-      <h2 className="font-heading text-lg font-semibold">
-        {layoutText.brandTitle}
-      </h2>
-      <div className="flex flex-wrap gap-2">
-        {config.site.links.map((link) => (
-          <Button
-            key={link.href}
-            nativeButton={false}
-            variant="outline"
-            render={<a href={link.href} />}
+    <section aria-labelledby="discover-more" className="mt-16 sm:mt-24">
+      <div className="bg-primary text-primary-foreground flex flex-col items-center gap-6 rounded-2xl px-6 py-12 text-center sm:px-12 sm:py-16">
+        <div className="flex max-w-2xl flex-col gap-3">
+          <h2
+            id="discover-more"
+            className="font-heading text-3xl font-semibold tracking-tight"
           >
-            {link.label}
-          </Button>
-        ))}
+            {layoutText.discoverTitle}
+          </h2>
+          <p className="text-base text-primary-foreground/80">
+            {layoutText.discoverDescription}
+          </p>
+        </div>
+        <div className="flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
+          {next ? (
+            <Button
+              nativeButton={false}
+              size="lg"
+              className="bg-primary-foreground text-primary hover:bg-primary-foreground/90"
+              render={<Link to={toolPath(next)} />}
+            >
+              {next.title}
+              <ArrowRight data-icon="inline-end" />
+            </Button>
+          ) : null}
+          <DiscoverLink href="/" label={layoutText.allTools} />
+          {config.site.links.map((link) => (
+            <DiscoverLink key={link.href} href={link.href} label={link.label} />
+          ))}
+        </div>
       </div>
     </section>
+  );
+}
+
+function DiscoverLink({ href, label }: { href: string; label: string }) {
+  const className =
+    'border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10';
+  if (href.startsWith('/')) {
+    return (
+      <Button
+        nativeButton={false}
+        variant="outline"
+        size="lg"
+        className={className}
+        render={<Link to={href} />}
+      >
+        {label}
+      </Button>
+    );
+  }
+  return (
+    <Button
+      nativeButton={false}
+      variant="outline"
+      size="lg"
+      className={className}
+      render={<a href={href} />}
+    >
+      {label}
+    </Button>
   );
 }

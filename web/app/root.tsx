@@ -21,7 +21,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <body className="bg-background text-foreground min-h-svh antialiased">
         <div className="flex min-h-svh flex-col">
           <SiteHeader />
-          <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:py-14">
+          <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-16 sm:pb-24">
             {children}
           </main>
           <SiteFooter />
