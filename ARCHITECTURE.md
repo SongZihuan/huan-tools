@@ -125,7 +125,7 @@
 
 ## SEO 与分享
 
-- 每个公开页都有独立的标题、描述、短 OG 描述、规范网址（canonical）和 OG / Twitter 标签。可收录页的 robots 为 `index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1`。分享图是 `web/public/og.png`（1200×630）。404 页 `noindex, nofollow`，且不输出 canonical 和 `og:url`。
+- 每个公开页都有独立的标题、描述、短 OG 描述、规范网址（canonical）和 OG / Twitter 标签。可收录页的 robots 为 `index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1`。分享图是 `web/public/og.png`（1200×630），由 `scripts/generate-og.mjs` 用 `scripts/og/template.html` 和随仓库附带的 Noto Sans SC 渲染。画面左侧是「打开即用的免费工具」，右侧是工具箱总览窗口。404 页 `noindex, nofollow`，且不输出 canonical 和 `og:url`。
 - 图片工具和开发者格式工具页输出 `WebApplication` JSON-LD。
 - 构建期生成 `sitemap.xml`、`robots.txt`、`_headers` 与 `_redirects`。站点地图只含公开页，工具页由工具注册表生成。无尾斜杠的路径 301 到带尾斜杠的地址。
 - 站点地址默认取 `web/config.json` 的正式地址。构建时传入 `SITE_URL` 与 `SITE_NOINDEX=1` 时，规范网址、OG 链接、`sitemap.xml` 与 `robots.txt` 指向该地址，页面保持 `noindex, nofollow` 与 `X-Robots-Tag`。
@@ -136,6 +136,9 @@
 
 ```text
 .
+├─ scripts/
+│  ├─ generate-og.mjs           # 渲染全站 OG 分享图
+│  └─ og/                       # 模板与 Noto Sans SC
 ├─ web/                         # 前端 @huan-tools/web
 │  ├─ app/
 │  │  ├─ root.tsx、routes.ts、entry.server.tsx、vite-env.d.ts
