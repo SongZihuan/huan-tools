@@ -24,3 +24,8 @@ export function shareNotice(
 export function acceptShareNotice(request: number, latest: number): boolean {
   return request === latest;
 }
+
+/** 同一句再播一次时改一个不可见字符，读屏才会再次朗读。 */
+export function repeatedStatus(status: string, attempt: number): string {
+  return attempt % 2 === 0 ? status : `${status}\u200B`;
+}

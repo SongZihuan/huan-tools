@@ -7,6 +7,7 @@ import { linkForHost } from '#/lib/site-link.ts';
 import config from '#config' with { type: 'json' };
 import {
   acceptShareNotice,
+  repeatedStatus,
   type ShareNotice,
   shareNotice,
 } from './share-notice.ts';
@@ -45,7 +46,10 @@ function AuthorHomeLink() {
 function SharePageButton() {
   const { pathname, search, key } = useLocation();
   const route = `${pathname}${search}${key}`;
-  const [notice, showNotice] = useTimedNotice(SHARE_COPY_FEEDBACK_MS, route);
+  const [notice, showNotice, attempt] = useTimedNotice(
+    SHARE_COPY_FEEDBACK_MS,
+    route,
+  );
   const request = useRef(0);
   const routeSeen = useRef(route);
   if (routeSeen.current !== route) {
@@ -88,7 +92,7 @@ function SharePageButton() {
         aria-live="polite"
         aria-atomic="true"
       >
-        {notice?.status ?? ''}
+        {notice ? repeatedStatus(notice.status, attempt) : ''}
       </p>
     </>
   );
@@ -120,7 +124,7 @@ function browserShareApi(canShare: boolean) {
 function useTimedNotice(
   ms: number,
   route: string,
-): [ShareNotice | null, (notice: ShareNotice) => void] {
+): [ShareNotice | null, (notice: ShareNotice) => void, number] {
   const [notice, setNotice] = useState<ShareNotice | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [seen, setSeen] = useState(route);
@@ -139,5 +143,6 @@ function useTimedNotice(
       setNotice(next);
       setAttempt((current) => current + 1);
     },
+    attempt,
   ];
 }

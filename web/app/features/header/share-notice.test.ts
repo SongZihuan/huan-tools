@@ -1,5 +1,9 @@
 import { expect, test } from 'vitest';
-import { acceptShareNotice, shareNotice } from './share-notice.ts';
+import {
+  acceptShareNotice,
+  repeatedStatus,
+  shareNotice,
+} from './share-notice.ts';
 import { headerText } from './text.ts';
 
 test('复制成功时按钮仍显示已复制', () => {
@@ -32,4 +36,18 @@ test('较早的分享请求不再更新提示', () => {
 
 test('最新的分享请求可以更新提示', () => {
   expect(acceptShareNotice(2, 2)).toBe(true);
+});
+
+test('同一句连续两次播报的文本不同', () => {
+  const first = repeatedStatus(headerText.copiedStatus, 1);
+  const second = repeatedStatus(headerText.copiedStatus, 2);
+  expect(first === second).toBe(false);
+});
+
+test('重复播报仍以链接已复制开头', () => {
+  expect(
+    repeatedStatus(headerText.copiedStatus, 2).startsWith(
+      headerText.copiedStatus,
+    ),
+  ).toBe(true);
 });
