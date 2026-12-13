@@ -17,6 +17,19 @@ export function drawSample(
 }
 
 export async function sampleBlob(kind: SampleKind): Promise<Blob> {
+  if (kind === 'card' && typeof document.fonts?.load === 'function') {
+    await Promise.allSettled([
+      document.fonts.load(
+        '600 16px "Noto Sans Variable"',
+        '2.4 MB → 380 KB WebP',
+      ),
+      document.fonts.load('600 16px "Noto Sans SC Variable"', '图片压缩下载'),
+      document.fonts.load(
+        '400 16px "Noto Sans SC Variable"',
+        '浏览器本地完成，不上传',
+      ),
+    ]);
+  }
   const canvas = document.createElement('canvas');
   canvas.width = sampleWidth;
   canvas.height = sampleHeight;
