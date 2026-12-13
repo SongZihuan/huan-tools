@@ -27,7 +27,7 @@
 - 页首放站名、头像和「全部工具」。页脚放版权、法务页，以及站长的个人站点、GitHub 和 X。链接和版权文案放在 `web/config.json`。
 - 新增工具时，只新增一个工具模块并在注册表登记，页面模板、路由、首页列表和站点地图自动带上。首页标题和搜索框居中，按名称、简介和关键词筛选注册表。首页底部是常见问题，并带 FAQPage 结构化数据。
 
-站点名称、导航、引流链接和法务页标题在 `web/config.json`。法务页说明工具在本地处理文件，以及访问统计的范围。
+站点名称、导航、引流链接、法务页标题、运营者、联系邮箱和生效日期在 `web/config.json`。法务页说明工具在本地处理文件，以及访问统计的范围。
 
 ### 上游依赖
 
@@ -77,6 +77,10 @@
 - 上报页面浏览、工具打开、处理完成、下载和站外链接点击这类操作类型与次数。
 - 不上报文件名、文件内容、输入文本、搜索词和处理结果。
 - GA4 衡量 ID 与 PostHog 项目 token 是公开标识，放在 `web/config.json` 的 `site` 里。缺失或不是正式域名时跳过对应统计。不使用构建环境变量。
+
+#### 法务页（`legal`）
+
+隐私政策与服务条款。文案按 `{ updated, sections }` 从站点配置生成，页面用窄栏排版。生效日期在标题下方。不包含账号、付费和草稿发布开关。
 
 #### 客户端运行时（`client`）
 
@@ -140,7 +144,7 @@
 │  ├─ app/
 │  │  ├─ root.tsx、routes.ts、entry.server.tsx、vite-env.d.ts
 │  │  ├─ routes/                # 首页、工具页、隐私政策、服务条款、404
-│  │  ├─ features/              # tools、image、devformat、analytics、client
+│  │  ├─ features/              # tools、image、devformat、analytics、legal、client
 │  │  ├─ components/            # ui、layout
 │  │  ├─ lib/
 │  │  └─ app.css、styles/
