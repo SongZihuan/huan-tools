@@ -18,10 +18,10 @@ test('生效日期来自 legal.effectiveDate', () => {
   expect(article(site).updated).toBe('生效日期：2026-12-13。');
 });
 
-test('服务是什么写明站名、网址、运营者、页面名称和邮箱', () => {
+test('服务是什么用举例说明免费的浏览器工具', () => {
   const service = article(site).sections[0];
-  expect(service?.paragraphs[0]).toContain(
-    '本站由个人开发者示例运营者运营，页面上的名称是示例名称。支持邮箱是 help@example.com。',
+  expect(service?.paragraphs[0]).toBe(
+    '「示例工具」（https://example.com）提供在浏览器里使用的免费在线工具，例如图片处理、格式转换等。本站由个人开发者示例运营者运营，页面上的名称是示例名称。支持邮箱是 help@example.com。',
   );
 });
 
