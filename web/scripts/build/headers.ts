@@ -67,15 +67,24 @@ export function headersFile(options?: {
 }): string {
   const noindex = options?.noindex ?? siteNoindex;
   const headers = securityHeaders(options?.scriptHashes ?? []);
-  const assets = [...(options?.assetPaths ?? [])]
-    .filter(contentHashedAsset)
-    .sort()
-    .flatMap((path) => [
-      '',
-      path,
-      '  ! Cache-Control',
-      `  Cache-Control: ${IMMUTABLE_CACHE}`,
-    ]);
+  const assetPaths = [...(options?.assetPaths ?? [])].sort();
+  const hasHashedAsset = assetPaths.some(
+    (path) => path.startsWith('/assets/') && contentHashedAsset(path),
+  );
+  const unhashedAssets = assetPaths
+    .filter((path) => path.startsWith('/assets/') && !contentHashedAsset(path))
+    .flatMap((path) =>
+      headerBlock(path, ['! Cache-Control', 'Cache-Control: no-cache']),
+    );
+  const assets = hasHashedAsset
+    ? [
+        ...headerBlock('/assets/*', [
+          '! Cache-Control',
+          `Cache-Control: ${IMMUTABLE_CACHE}`,
+        ]),
+        ...unhashedAssets,
+      ]
+    : [];
   return [
     '/*',
     '  Cache-Control: no-cache',

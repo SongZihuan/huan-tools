@@ -53,3 +53,26 @@ test('llms.txt 使用 UTF-8 纯文本响应类型', () => {
     '/llms.txt\n  Content-Type: text/plain; charset=utf-8',
   );
 });
+
+test('超过 100 个带哈希资源时 _headers 使用单条 /assets/* 规则', () => {
+  const assetPaths = Array.from(
+    { length: 120 },
+    (_, i) => `/assets/font-${String(i).padStart(8, '0')}.woff2`,
+  );
+  const file = headersFile({ noindex: false, assetPaths });
+  const ruleHeaders = file
+    .split('\n')
+    .filter((line) => line.startsWith('/') && !line.startsWith('  '));
+  expect(ruleHeaders.length).toBeLessThan(100);
+});
+
+test('/assets/ 下无哈希资源在 /assets/* 之后覆写回 no-cache', () => {
+  const file = headersFile({
+    noindex: false,
+    assetPaths: ['/assets/app-a1b2c3d4.js', '/assets/img/avatar.png'],
+  });
+  const wildcardIndex = file.indexOf('/assets/*');
+  const avatarRule =
+    '/assets/img/avatar.png\n  ! Cache-Control\n  Cache-Control: no-cache';
+  expect(file.indexOf(avatarRule)).toBeGreaterThan(wildcardIndex);
+});
