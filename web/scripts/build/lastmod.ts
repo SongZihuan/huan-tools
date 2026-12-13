@@ -71,6 +71,7 @@ const pageSources: Record<PublicPath, readonly string[]> = {
   '/image/': [
     ...sharedSources,
     'web/app/routes/tool.tsx',
+    'web/app/features/tools/paths.ts',
     'web/app/components/layout/tool-page.tsx',
     'web/app/components/layout/text.ts',
     'web/app/features/image',
@@ -79,6 +80,7 @@ const pageSources: Record<PublicPath, readonly string[]> = {
   '/devformat/': [
     ...sharedSources,
     'web/app/routes/tool.tsx',
+    'web/app/features/tools/paths.ts',
     'web/app/components/layout/tool-page.tsx',
     'web/app/components/layout/text.ts',
     'web/app/features/devformat',

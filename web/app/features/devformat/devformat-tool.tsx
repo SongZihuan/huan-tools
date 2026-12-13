@@ -1,5 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useEffect } from 'react';
 import {
   Tabs,
   TabsContent,
@@ -11,10 +10,7 @@ import { Base64Panel } from './base64-panel.tsx';
 import {
   type DevformatTab,
   devformatTabs,
-  hashTabSearch,
   isDevformatTab,
-  tabFromLocation,
-  tabQuery,
 } from './core/tab.ts';
 import { JsonPanel } from './json-panel.tsx';
 import { devformatText } from './text.ts';
@@ -22,26 +18,12 @@ import { TimestampPanel } from './timestamp-panel.tsx';
 import { UrlPanel } from './url-panel.tsx';
 
 export function DevformatTool({
-  defaultTab = 'json',
+  tab = 'json',
+  onTabChange = () => {},
 }: {
-  defaultTab?: DevformatTab;
-} = {}) {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [tab, setTab] = useState<DevformatTab>(defaultTab);
-  useLayoutEffect(() => {
-    setTab(tabFromLocation(location.search, location.hash) ?? defaultTab);
-    const nextSearch = hashTabSearch(location.search, location.hash);
-    if (!nextSearch) return;
-    navigate(
-      {
-        pathname: location.pathname,
-        search: nextSearch,
-        hash: '',
-      },
-      { replace: true, preventScrollReset: true },
-    );
-  }, [defaultTab, location.hash, location.pathname, location.search, navigate]);
+  tab?: DevformatTab;
+  onTabChange?: (tab: DevformatTab) => void;
+}) {
   useEffect(() => {
     track('tool_opened', { tool: 'devformat' });
   }, []);
@@ -50,15 +32,7 @@ export function DevformatTool({
     if (typeof value !== 'string' || !isDevformatTab(value) || value === tab) {
       return;
     }
-    setTab(value);
-    navigate(
-      {
-        pathname: location.pathname,
-        search: tabQuery(value),
-        hash: '',
-      },
-      { replace: true, preventScrollReset: true },
-    );
+    onTabChange(value);
   }
 
   return (

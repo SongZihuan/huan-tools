@@ -65,18 +65,18 @@ describe('PostHog 配置', () => {
     ).toBe(true);
   });
 
-  test('before_send 去掉当前网址里的搜索词并保留 tab', () => {
+  test('before_send 去掉当前网址里的搜索词并保留普通查询参数', () => {
     const hook = buildPosthogConfig(`https://${HOST}`).before_send;
     const send = Array.isArray(hook) ? hook[0] : hook;
     const sent = send?.({
       uuid: '1',
       event: 'tool_opened',
       properties: {
-        $current_url: `https://${HOST}/devformat/?tab=json&q=secret`,
+        $current_url: `https://${HOST}/devformat/?utm_source=home&q=secret`,
       },
     });
     expect(sent?.properties.$current_url).toBe(
-      `https://${HOST}/devformat/?tab=json`,
+      `https://${HOST}/devformat/?utm_source=home`,
     );
   });
 });

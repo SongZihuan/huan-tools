@@ -5,6 +5,14 @@
  */
 
 export {
+  type DevformatTabPath,
+  devformatPathForTab,
+  devformatTabForPath,
+  devformatTabPaths,
+  type ImagePanelPath,
+  imagePanelForPath,
+  imagePanelPaths,
+  imagePathForPanel,
   type ToolSlug,
   toolLandingPage,
   toolLandingPages,
