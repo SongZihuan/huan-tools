@@ -15,7 +15,7 @@ export function article(site: LegalSite): LegalArticle {
       {
         heading: '本地处理',
         paragraphs: [
-          '图片压缩、格式转换和 favicon 生成，以及 JSON 格式化、时间戳、Base64 和 URL 编解码，都在你的浏览器里完成。',
+          '本站提供的在线工具（例如图片处理、格式转换等）都在你的浏览器本地完成。',
           '文件和你输入的文本不会上传到本站服务器，也不会写入本站的业务日志。处理结果只留在你的浏览器里，由你下载或复制。本站不提供账号。',
         ],
       },

@@ -9,7 +9,7 @@ export function article(site: LegalSite): LegalArticle {
       {
         heading: '服务是什么',
         paragraphs: [
-          `「${site.name}」（${site.url}）提供在浏览器里使用的免费工具，包括图片压缩与格式转换、favicon 生成，以及 JSON 格式化、时间戳、Base64 和 URL 编解码。本站由个人开发者${site.legal.operator}运营，页面上的名称是${site.owner}。支持邮箱是 ${email}。`,
+          `「${site.name}」（${site.url}）提供在浏览器里使用的免费在线工具，例如图片处理、格式转换等。本站由个人开发者${site.legal.operator}运营，页面上的名称是${site.owner}。支持邮箱是 ${email}。`,
           '这些工具在你的浏览器本地完成处理，文件和输入内容不上传到本站服务器。本站不提供账号，也不收费。处理结果请你自行核对后再使用。',
         ],
       },

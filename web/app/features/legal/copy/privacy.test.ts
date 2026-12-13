@@ -18,6 +18,15 @@ test('生效日期来自 legal.effectiveDate', () => {
   expect(article(site).updated).toBe('生效日期：2026-12-13。');
 });
 
+test('本地处理用举例说明工具在浏览器里完成', () => {
+  const local = article(site).sections.find(
+    (section) => section.heading === '本地处理',
+  );
+  expect(local?.paragraphs[0]).toBe(
+    '本站提供的在线工具（例如图片处理、格式转换等）都在你的浏览器本地完成。',
+  );
+});
+
 test('我们是谁写明站名、网址、运营者、页面名称和邮箱', () => {
   const who = article(site).sections[0];
   expect(who?.paragraphs[0]).toBe(
