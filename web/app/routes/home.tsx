@@ -16,13 +16,10 @@ export default function Home() {
   const matched = toolsMatching(query);
   return (
     <div className="flex flex-col pt-14 sm:pt-20 space-y-16 sm:space-y-24">
-      <section className="flex flex-col items-center gap-5 text-center">
+      <section className="flex flex-col items-center gap-8 text-center sm:gap-10">
         <h1 className="font-heading text-4xl font-semibold tracking-tight sm:text-5xl">
           {homeText.title}
         </h1>
-        <p className="text-muted-foreground max-w-xl text-base">
-          {homeText.subtitle}
-        </p>
         <div className="relative w-full max-w-lg">
           <Search
             aria-hidden

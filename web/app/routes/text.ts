@@ -1,6 +1,5 @@
 export const homeText = {
   title: '打开即用的免费工具',
-  subtitle: '全部在浏览器本地完成，不上传文件。',
   searchLabel: '搜索工具',
   searchPlaceholder: '搜索名称、简介或关键词',
   searchEmpty: '没有匹配的工具。',
