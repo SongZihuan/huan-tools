@@ -1,8 +1,12 @@
-import { useLocation } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { ToolPage } from '#/components/layout/index.ts';
 import { DevformatTool } from '#/features/devformat/index.ts';
 import { ImageTool } from '#/features/image/index.ts';
 import {
+  devformatPathForTab,
+  devformatTabForPath,
+  imagePanelForPath,
+  imagePathForPanel,
   type ToolDefinition,
   toolByPathname,
   toolLandingPage,
@@ -26,6 +30,7 @@ export function meta({ location }: { location: { pathname: string } }) {
 
 export default function ToolRoute() {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const resolved = resolveToolRoute(pathname);
   if (!resolved) return null;
   const { content, landing, page, tool } = resolved;
@@ -36,14 +41,10 @@ export default function ToolRoute() {
       description={landing ? page.description : undefined}
     >
       <script type="application/ld+json">{webApplicationJsonLd(page)}</script>
+      {toolBody(tool, pathname, navigate)}
       {landing ? (
-        <div className="flex flex-col gap-16 sm:gap-20">
-          {toolBody(tool, landing)}
-          <LandingInformation slug={landing.slug} content={content} />
-        </div>
-      ) : (
-        toolBody(tool, landing)
-      )}
+        <LandingInformation slug={landing.slug} content={content} />
+      ) : null}
     </ToolPage>
   );
 }
@@ -66,16 +67,28 @@ function resolveToolRoute(pathname: string) {
 
 function toolBody(
   tool: ToolDefinition,
-  landing: ReturnType<typeof toolLandingPage>,
+  pathname: string,
+  navigate: ReturnType<typeof useNavigate>,
 ) {
-  if (!landing) {
-    const Body = tool.Component;
-    return <Body />;
+  if (tool.id === 'devformat') {
+    return (
+      <DevformatTool
+        tab={devformatTabForPath(pathname)}
+        onTabChange={(value) => navigate(devformatPathForTab(value))}
+      />
+    );
   }
-  if (landing.toolId === 'devformat') {
-    return <DevformatTool defaultTab={landing.tab} />;
+  if (tool.id === 'image') {
+    const panel = imagePanelForPath(pathname);
+    return (
+      <ImageTool
+        panel={panel}
+        onPanelChange={(value) => navigate(imagePathForPanel(value))}
+      />
+    );
   }
-  return <ImageTool initialPanel="favicon" />;
+  const Body = tool.Component;
+  return <Body />;
 }
 
 function toolPagePath(

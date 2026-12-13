@@ -192,15 +192,15 @@ describe('gtag.js', () => {
     expect(names.includes('event')).toBe(false);
   });
 
-  test('page_location 去掉 q 并保留 tab 与 utm', () => {
+  test('page_location 去掉 q 并保留 utm', () => {
     const { env, win } = fakeEnv(
       GA_PRODUCTION_HOST,
       'complete',
-      `https://${GA_PRODUCTION_HOST}/devformat/?tab=json&q=secret&utm_source=home`,
+      `https://${GA_PRODUCTION_HOST}/devformat/?q=secret&utm_source=home`,
     );
     injectGoogleAnalytics('G-TEST', env);
     expect(configCall(win)[2]?.page_location).toBe(
-      `https://${GA_PRODUCTION_HOST}/devformat/?tab=json&utm_source=home`,
+      `https://${GA_PRODUCTION_HOST}/devformat/?utm_source=home`,
     );
   });
 
@@ -252,15 +252,15 @@ describe('空闲调度', () => {
     expect(win.idleCancelled()).toBe(true);
   });
 
-  test('注入前去掉敏感查询和 hash，并保留 tab', () => {
+  test('注入前去掉敏感查询和 hash，并保留普通查询参数', () => {
     const { env, replaced } = fakeEnv(
       GA_PRODUCTION_HOST,
       'complete',
-      `https://${GA_PRODUCTION_HOST}/devformat/?tab=json&q=secret#note`,
+      `https://${GA_PRODUCTION_HOST}/devformat/?utm_source=home&q=secret#note`,
     );
     scheduleGoogleAnalytics('G-TEST', env);
     expect(replaced[0]).toBe(
-      `https://${GA_PRODUCTION_HOST}/devformat/?tab=json`,
+      `https://${GA_PRODUCTION_HOST}/devformat/?utm_source=home`,
     );
   });
 
@@ -268,12 +268,12 @@ describe('空闲调度', () => {
     const { env, win } = fakeEnv(
       GA_PRODUCTION_HOST,
       'complete',
-      `https://${GA_PRODUCTION_HOST}/devformat/?tab=json&q=secret#note`,
+      `https://${GA_PRODUCTION_HOST}/devformat/?utm_source=home&q=secret#note`,
     );
     scheduleGoogleAnalytics('G-TEST', env);
     win.runIdle();
     expect(configCall(win)[2]?.page_location).toBe(
-      `https://${GA_PRODUCTION_HOST}/devformat/?tab=json`,
+      `https://${GA_PRODUCTION_HOST}/devformat/?utm_source=home`,
     );
   });
 

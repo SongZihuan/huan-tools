@@ -37,9 +37,11 @@ import {
 } from './use-images.ts';
 
 export function ImageTool({
-  initialPanel = 'encode',
+  panel = 'encode',
+  onPanelChange = () => {},
 }: {
-  initialPanel?: 'encode' | 'favicon';
+  panel?: 'encode' | 'favicon';
+  onPanelChange?: (panel: 'encode' | 'favicon') => void;
 } = {}) {
   const batch = useImageBatch();
   const favicons = useFaviconCache(batch.sources.map((source) => source.id));
@@ -84,7 +86,8 @@ export function ImageTool({
           settings={batch.settings}
           webpSupported={batch.webpSupported}
           faviconEntry={cachedFavicon(favicons.entries, selected)}
-          initialPanel={initialPanel}
+          panel={panel}
+          onPanelChange={onPanelChange}
           onSettings={batch.patchSettings}
           onFavicon={favicons.save}
           onClear={batch.clear}
@@ -159,7 +162,8 @@ function ControlColumn({
   settings,
   webpSupported,
   faviconEntry,
-  initialPanel,
+  panel,
+  onPanelChange,
   onSettings,
   onFavicon,
   onClear,
@@ -171,14 +175,21 @@ function ControlColumn({
   settings: EncodeSettings;
   webpSupported: boolean;
   faviconEntry: FaviconEntry | undefined;
-  initialPanel: 'encode' | 'favicon';
+  panel: 'encode' | 'favicon';
+  onPanelChange: (panel: 'encode' | 'favicon') => void;
   onSettings: (partial: Partial<EncodeSettings>) => void;
   onFavicon: (id: string, entry: FaviconEntry) => void;
   onClear: () => void;
 }) {
   const idle = sources.length === 0;
   return (
-    <Tabs defaultValue={initialPanel} className="gap-5">
+    <Tabs
+      value={panel}
+      onValueChange={(value) => {
+        if (value === 'encode' || value === 'favicon') onPanelChange(value);
+      }}
+      className="gap-5"
+    >
       <TabsList>
         <TabsTrigger value="encode">{imageText.tabEncode}</TabsTrigger>
         <TabsTrigger value="favicon">{imageText.tabFavicon}</TabsTrigger>
