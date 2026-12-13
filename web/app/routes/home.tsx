@@ -1,8 +1,15 @@
 import { Accordion } from '@base-ui/react/accordion';
 import { ChevronDown, Search } from 'lucide-react';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { ToolLinkCard } from '#/components/layout/index.ts';
 import { Input } from '#/components/ui/input.tsx';
+import {
+  isSavedFilter,
+  onlyFavorites,
+  SaveToolButton,
+  useFavoriteIds,
+} from '#/features/header/index.ts';
 import { toolPath, toolsMatching } from '#/features/tools/index.ts';
 import { homePublicPage, pageMeta } from '#/lib/site-meta.ts';
 import { homeText } from './text.ts';
@@ -13,7 +20,14 @@ export function meta() {
 
 export default function Home() {
   const [query, setQuery] = useState('');
+  const [params] = useSearchParams();
+  const favoriteIds = useFavoriteIds();
   const matched = toolsMatching(query);
+  const shown = onlyFavorites(
+    matched,
+    favoriteIds,
+    isSavedFilter(params.toString()),
+  );
   return (
     <div className="flex flex-col pt-14 sm:pt-20 space-y-16 sm:space-y-24">
       <section className="flex flex-col items-center gap-8 text-center sm:gap-10">
@@ -35,22 +49,23 @@ export default function Home() {
           />
         </div>
       </section>
-      {matched.length > 0 ? (
+      {shown.length > 0 ? (
         <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {matched.map((tool) => (
+          {shown.map((tool) => (
             <li key={tool.id}>
               <ToolLinkCard
                 href={toolPath(tool)}
                 title={tool.title}
                 description={tool.description}
                 icon={tool.icon}
+                action={<SaveToolButton id={tool.id} title={tool.title} />}
               />
             </li>
           ))}
         </ul>
       ) : (
         <p className="text-muted-foreground text-center text-base">
-          {homeText.searchEmpty}
+          {matched.length === 0 ? homeText.searchEmpty : homeText.savedEmpty}
         </p>
       )}
       <FaqSection />
