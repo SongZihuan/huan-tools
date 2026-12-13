@@ -39,6 +39,11 @@ export type PublicPath =
   | '/privacy/'
   | '/terms/';
 
+type CorePublicPath = Exclude<
+  PublicPath,
+  '/json/' | '/timestamp/' | '/base64/' | '/url/' | '/favicon/'
+>;
+
 export type ToolPagePath =
   | '/image/'
   | '/devformat/'
@@ -70,7 +75,7 @@ export function sitemapUrl(): string {
   return `${siteUrl}/sitemap.xml`;
 }
 
-const pages: Record<PublicPath, PublicPage> = {
+const pages: Record<CorePublicPath, PublicPage> = {
   '/': {
     path: '/',
     heading: '免费在线工具箱',
@@ -94,46 +99,6 @@ const pages: Record<PublicPath, PublicPage> = {
       '在线格式化和校验 JSON，秒与毫秒时间戳互转，Base64 和 URL 编解码，输入不离开浏览器。',
     ogDescription: 'JSON 格式化、时间戳转换、Base64 与 URL 编解码。',
   },
-  '/json/': {
-    path: '/json/',
-    heading: 'JSON 格式化与校验',
-    title: pageTitle('JSON 格式化与校验'),
-    description:
-      '在线格式化、压缩和校验 JSON，支持选择缩进或按 key 排序。内容仅在浏览器本地处理，不会上传。',
-    ogDescription: '在线格式化、压缩和校验 JSON。',
-  },
-  '/timestamp/': {
-    path: '/timestamp/',
-    heading: '时间戳转换',
-    title: pageTitle('时间戳转换'),
-    description:
-      '在线转换 Unix 时间戳与日期时间，支持秒、毫秒以及本地时区、UTC 和常用时区，输入仅在浏览器本地处理。',
-    ogDescription: 'Unix 秒、毫秒时间戳与日期时间互转。',
-  },
-  '/base64/': {
-    path: '/base64/',
-    heading: 'Base64 编码与解码',
-    title: pageTitle('Base64 编码与解码'),
-    description:
-      '在线进行 UTF-8 文本的 Base64 编码与解码，支持 URL-safe 格式，内容只在浏览器本地处理。',
-    ogDescription: '在线转换 UTF-8 文本与 Base64。',
-  },
-  '/url/': {
-    path: '/url/',
-    heading: 'URL 编码与解码',
-    title: pageTitle('URL 编码与解码'),
-    description:
-      '在线编码或解码 URL 组件与完整链接，并查看查询参数。输入内容仅在浏览器本地处理。',
-    ogDescription: '在线进行 URL 组件与完整链接的编码解码。',
-  },
-  '/favicon/': {
-    path: '/favicon/',
-    heading: 'Favicon 图标生成',
-    title: pageTitle('Favicon 图标生成'),
-    description:
-      '在线从图片生成网站 Favicon，提供多尺寸 PNG 与 ICO 文件打包下载，图片只在浏览器本地处理。',
-    ogDescription: '从图片生成多尺寸 PNG 与 ICO 网站图标。',
-  },
   '/privacy/': {
     path: '/privacy/',
     heading: config.site.pages.privacy,
@@ -150,7 +115,7 @@ const pages: Record<PublicPath, PublicPage> = {
   },
 };
 
-export function publicPage(path: PublicPath): PublicPage {
+export function publicPage(path: CorePublicPath): PublicPage {
   return pages[path];
 }
 
@@ -181,14 +146,13 @@ export function notFoundMeta(): MetaDescriptor[] {
   );
 }
 
-export function webApplicationJsonLd(path: ToolPagePath): string {
-  const page = publicPage(path);
+export function webApplicationJsonLd(page: PublicPage): string {
   return JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: page.title,
     description: page.description,
-    url: canonicalUrl(path),
+    url: canonicalUrl(page.path),
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any',
     inLanguage: 'zh-CN',
