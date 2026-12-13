@@ -81,15 +81,13 @@ const pages: Record<PublicPath, PublicPage> = {
   '/privacy/': {
     path: '/privacy/',
     title: pageTitle(config.site.pages.privacy),
-    description:
-      '了解代码小桓的工具如何在本地处理文件，以及访问统计记录哪些信息。',
+    description: `了解${SITE_NAME}如何在本地处理文件，以及访问统计记录哪些信息。`,
     ogDescription: '本地处理文件与访问统计说明。',
   },
   '/terms/': {
     path: '/terms/',
     title: pageTitle(config.site.pages.terms),
-    description:
-      '代码小桓的工具的使用条款：免费使用、无需账号，处理结果请自行核对。',
+    description: `${SITE_NAME}的使用条款：免费使用、无需账号，处理结果请自行核对。`,
     ogDescription: '免费工具的使用条款。',
   },
 };

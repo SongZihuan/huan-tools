@@ -2,7 +2,7 @@
   "name": "huan-tools",
   "version": "0.1.0",
   "private": true,
-  "description": "代码小桓的纯本地免费在线工具站",
+  "description": "小桓工具箱：纯本地免费在线工具站",
   "type": "module",
   "engines": {
     "node": ">=24"

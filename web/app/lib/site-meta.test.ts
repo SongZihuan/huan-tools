@@ -35,18 +35,18 @@ describe('canonicalUrl', () => {
 
 describe('pageTitle', () => {
   test('页面名与站名用「 - 」连接', () => {
-    expect(pageTitle('隐私政策')).toBe('隐私政策 - 代码小桓的工具');
+    expect(pageTitle('隐私政策')).toBe('隐私政策 - 小桓工具箱');
   });
 });
 
 describe('公开页文案', () => {
   test('首页标题', () => {
-    expect(homePublicPage().title).toBe('免费在线工具箱 - 代码小桓的工具');
+    expect(homePublicPage().title).toBe('免费在线工具箱 - 小桓工具箱');
   });
 
   test('首页描述', () => {
     expect(homePublicPage().description).toBe(
-      '图片压缩与格式转换、JSON 格式化、时间戳和 Base64 转换，全部在浏览器本地完成，不上传，免登录。',
+      '免费，在浏览器本地处理图片、格式转换、JSON、时间戳和 Base64，不上传服务器，免登录。',
     );
   });
 
@@ -57,9 +57,7 @@ describe('公开页文案', () => {
   });
 
   test('图片工具标题', () => {
-    expect(publicPage('/image/').title).toBe(
-      '图片压缩与格式转换 - 代码小桓的工具',
-    );
+    expect(publicPage('/image/').title).toBe('图片压缩与格式转换 - 小桓工具箱');
   });
 
   test('图片工具描述', () => {
@@ -76,7 +74,7 @@ describe('公开页文案', () => {
 
   test('开发者格式工具标题', () => {
     expect(publicPage('/devformat/').title).toBe(
-      'JSON 格式化与时间戳、Base64 转换 - 代码小桓的工具',
+      'JSON 格式化与时间戳、Base64 转换 - 小桓工具箱',
     );
   });
 
@@ -93,22 +91,22 @@ describe('公开页文案', () => {
   });
 
   test('隐私政策标题', () => {
-    expect(publicPage('/privacy/').title).toBe('隐私政策 - 代码小桓的工具');
+    expect(publicPage('/privacy/').title).toBe('隐私政策 - 小桓工具箱');
   });
 
   test('隐私政策描述', () => {
     expect(publicPage('/privacy/').description).toBe(
-      '了解代码小桓的工具如何在本地处理文件，以及访问统计记录哪些信息。',
+      '了解小桓工具箱如何在本地处理文件，以及访问统计记录哪些信息。',
     );
   });
 
   test('服务条款标题', () => {
-    expect(publicPage('/terms/').title).toBe('服务条款 - 代码小桓的工具');
+    expect(publicPage('/terms/').title).toBe('服务条款 - 小桓工具箱');
   });
 
   test('服务条款描述', () => {
     expect(publicPage('/terms/').description).toBe(
-      '代码小桓的工具的使用条款：免费使用、无需账号，处理结果请自行核对。',
+      '小桓工具箱的使用条款：免费使用、无需账号，处理结果请自行核对。',
     );
   });
 });
