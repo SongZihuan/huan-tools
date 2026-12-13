@@ -1,24 +1,10 @@
-import { ArrowUpRight, Check, Share, Star } from 'lucide-react';
+import { ArrowUpRight, Check, Share } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router';
 import { Button } from '#/components/ui/button.tsx';
-import { toolIdentityByPathname } from '#/features/tools/index.ts';
 import { SHARE_COPY_FEEDBACK_MS, sharePage } from '#/lib/share-page.ts';
 import { linkForHost } from '#/lib/site-link.ts';
 import config from '#config' with { type: 'json' };
-import {
-  type SaveHeaderIntent,
-  saveHeaderIntent,
-  saveHeaderState,
-  whenFavoritesVisible,
-} from './save-intent.ts';
 import { headerText } from './text.ts';
-import {
-  toggleFavorite,
-  useFavoriteIds,
-  useFavoritesVisible,
-  useSavedFilterActive,
-} from './use-favorites.ts';
 
 const AUTHOR_HOST = 'song-zh.com';
 
@@ -27,7 +13,6 @@ export function HeaderActions() {
     <>
       <AuthorHomeLink />
       <SharePageButton />
-      <SaveHeaderButton />
     </>
   );
 }
@@ -74,91 +59,6 @@ function SharePageButton() {
         {label}
       </span>
     </Button>
-  );
-}
-
-function SaveHeaderButton() {
-  const navigate = useNavigate();
-  const { pathname, search } = useLocation();
-  const visible = useFavoritesVisible();
-  const ids = useFavoriteIds();
-  const tool = toolIdentityByPathname(pathname);
-  const [hint, showHint] = useTimedNotice(SHARE_COPY_FEEDBACK_MS);
-  const intent = saveHeaderIntent({
-    onTool: tool !== undefined,
-    onHome: pathname === '/',
-    filtering: useSavedFilterActive(search),
-    favoriteCount: ids.length,
-  });
-  const state = saveHeaderState({
-    intent,
-    toolTitle: tool?.title ?? null,
-    toolSaved: tool ? ids.includes(tool.id) : false,
-  });
-  return (
-    <>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        aria-pressed={state.pressed}
-        aria-label={state.name}
-        className={state.pressed ? undefined : 'text-muted-foreground'}
-        onClick={() => {
-          whenFavoritesVisible(visible, () => {
-            runSaveAction({
-              intent,
-              toolId: tool?.id,
-              navigate,
-              showHint,
-            });
-          });
-        }}
-      >
-        <Star
-          aria-hidden
-          className={state.pressed ? 'fill-current' : undefined}
-        />
-        <span aria-hidden className="max-sm:sr-only">
-          {state.visible}
-        </span>
-      </Button>
-      {hint ? <SaveHint message={hint} /> : null}
-    </>
-  );
-}
-
-function SaveHint({ message }: { message: string }) {
-  return (
-    <p
-      role="status"
-      className="border-border bg-popover text-popover-foreground pointer-events-none absolute top-full right-0 z-30 mt-2 w-64 rounded-2xl border px-3 py-2 text-left text-sm shadow-sm"
-    >
-      {message}
-    </p>
-  );
-}
-
-function runSaveAction(input: {
-  intent: SaveHeaderIntent;
-  toolId: string | undefined;
-  navigate: (
-    to: { pathname: string; search: string },
-    options: { preventScrollReset: boolean },
-  ) => void;
-  showHint: (notice: string) => void;
-}): void {
-  if (input.intent === 'toggle-tool' && input.toolId) {
-    toggleFavorite(input.toolId, true);
-    return;
-  }
-  if (input.intent === 'hint') {
-    input.showHint(headerText.saveHint);
-    return;
-  }
-  input.navigate(
-    { pathname: '/', search: input.intent === 'filter-off' ? '' : '?saved=1' },
-    { preventScrollReset: input.intent !== 'open-saved' },
   );
 }
 
