@@ -31,7 +31,7 @@
 
 ### 上游依赖
 
-- shadcn 预设 `b3FPiSzTwe`（style rhea、baseColor neutral、theme blue、iconLibrary lucide、font noto-sans、fontHeading jetbrains-mono）：界面的设计令牌和基础组件。
+- shadcn 预设 `b3FPiSzTwe`（style rhea、baseColor neutral、theme blue、iconLibrary lucide、font noto-sans、fontHeading jetbrains-mono）：界面的设计令牌和基础组件；中文字形由 `@fontsource-variable/noto-sans-sc` 按 `unicode-range` 分片补齐。
 - 访问统计服务：Cloudflare Web Analytics、GA4、PostHog。没有业务 API，也没有人机校验。
 
 ### 前端模块设计

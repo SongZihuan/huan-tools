@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "./styles/compare.css";
 @import "@fontsource-variable/noto-sans";
+@import "@fontsource-variable/noto-sans-sc";
 @import "@fontsource-variable/jetbrains-mono";
 
 @custom-variant dark (&:is(.dark *));
@@ -54,8 +55,12 @@
 }
 
 @theme inline {
-  --font-sans: "Noto Sans Variable", sans-serif;
-  --font-heading: "JetBrains Mono Variable", "Noto Sans Variable", sans-serif;
+  --font-sans: "Noto Sans Variable", "Noto Sans SC Variable", sans-serif;
+  --font-heading:
+    "JetBrains Mono Variable", "Noto Sans Variable", "Noto Sans SC Variable",
+    sans-serif;
+  --font-mono:
+    "JetBrains Mono Variable", "Noto Sans SC Variable", ui-monospace, monospace;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
