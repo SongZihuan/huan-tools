@@ -1,10 +1,14 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { toolSlugs } from '../../app/features/tools/paths.ts';
+import { toolPublicPaths } from '../../app/features/tools/paths.ts';
 
 /** 无尾斜杠路径。规范地址带尾斜杠。 */
 export function trailingSlashPaths(): readonly string[] {
-  return [...toolSlugs.map((slug) => `/${slug}`), '/privacy', '/terms'];
+  return [
+    ...toolPublicPaths().map((path) => path.slice(0, -1)),
+    '/privacy',
+    '/terms',
+  ];
 }
 
 /**

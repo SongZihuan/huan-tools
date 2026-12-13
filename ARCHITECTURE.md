@@ -56,6 +56,7 @@
 #### 工具页模板（`components/layout`）
 
 所有工具页共用同一套布局：标题与简介、工具主体插槽、「文件在本地处理」的提示，以及底部一块收尾。收尾的主按钮去下一个工具，次按钮去全部工具和站外链接。工具模块只提供主体和文案。
+JSON、时间戳、Base64、URL 与 Favicon 另有独立落地页，复用对应工具模块并默认打开相关功能；每页提供独立标题、说明、规范网址、WebApplication 结构化数据、用法和常见问题。
 
 #### 图片工具（`image`）
 
@@ -137,8 +138,8 @@
 ## SEO 与分享
 
 - 每个公开页都有独立的标题、描述、短 OG 描述、规范网址（canonical）和 OG / Twitter 标签。可收录页的 robots 为 `index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1`。分享图是 `web/public/og.png`（1200×630），由 `scripts/generate-og.mjs` 用 `scripts/og/template.html` 和随仓库附带的 Noto Sans SC 渲染。画面左侧是「打开即用的免费工具」，右侧是工具箱总览窗口。404 页 `noindex, nofollow`，且不输出 canonical 和 `og:url`。
-- 图片工具和开发者格式工具页输出含免费 Offer 与 `zh-CN` 语言的 `WebApplication` JSON-LD。
-- 构建期生成 `sitemap.xml`、`robots.txt`、`_headers` 与 `_redirects`。站点地图只含公开页，工具页由工具注册表生成；每个 URL 的 `<lastmod>` 取相关页面源码的最新 Git 提交时间。无尾斜杠的路径 301 到带尾斜杠的地址。
+- 图片工具、开发者格式工具页和五个单工具落地页输出含免费 Offer 与 `zh-CN` 语言的 `WebApplication` JSON-LD。
+- 构建期生成 `sitemap.xml`、`robots.txt`、`_headers` 与 `_redirects`。站点地图只含公开页，工具页与单工具落地页由公开路径清单生成；每个 URL 的 `<lastmod>` 取相关页面源码的最新 Git 提交时间。无尾斜杠的路径 301 到带尾斜杠的地址。
 - 站点地址默认取 `web/config.json` 的正式地址。构建时传入 `SITE_URL` 与 `SITE_NOINDEX=1` 时，规范网址、OG 链接、`sitemap.xml` 与 `robots.txt` 指向该地址，页面保持 `noindex, nofollow` 与 `X-Robots-Tag`。
 
 ## 仓库目录结构

@@ -3,6 +3,30 @@ import type { PublicPath } from '../../app/lib/site-meta.ts';
 
 const sharedSources = ['web/app/lib/site-meta.ts', 'web/config.json'];
 
+const devformatLandingSources = [
+  ...sharedSources,
+  'web/app/routes.ts',
+  'web/app/routes/tool.tsx',
+  'web/app/routes/text.ts',
+  'web/app/components/layout/tool-page.tsx',
+  'web/app/components/layout/text.ts',
+  'web/app/features/tools/paths.ts',
+  'web/app/features/devformat',
+  ':(exclude,glob)web/app/features/devformat/**/*.test.ts',
+];
+
+const faviconLandingSources = [
+  ...sharedSources,
+  'web/app/routes.ts',
+  'web/app/routes/tool.tsx',
+  'web/app/routes/text.ts',
+  'web/app/components/layout/tool-page.tsx',
+  'web/app/components/layout/text.ts',
+  'web/app/features/tools/paths.ts',
+  'web/app/features/image',
+  ':(exclude,glob)web/app/features/image/**/*.test.ts',
+];
+
 const pageSources: Record<PublicPath, readonly string[]> = {
   '/': [
     ...sharedSources,
@@ -28,6 +52,11 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     'web/app/features/devformat',
     ':(exclude,glob)web/app/features/devformat/**/*.test.ts',
   ],
+  '/json/': devformatLandingSources,
+  '/timestamp/': devformatLandingSources,
+  '/base64/': devformatLandingSources,
+  '/url/': devformatLandingSources,
+  '/favicon/': faviconLandingSources,
   '/privacy/': [
     ...sharedSources,
     'web/app/routes/privacy.tsx',
