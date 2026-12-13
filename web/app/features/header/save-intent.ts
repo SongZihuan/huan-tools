@@ -13,6 +13,23 @@ export function isSavedFilter(search: string): boolean {
   return new URLSearchParams(search).get(SAVED_FILTER) === '1';
 }
 
+/** 水合完成前忽略查询，避免预渲染的首页和带 saved=1 的地址不一致。 */
+export function visibleSavedFilter(search: string, hydrated: boolean): boolean {
+  return hydrated && isSavedFilter(search);
+}
+
+export type SavedListGap = 'search' | 'none' | 'miss';
+
+/** 已收藏筛选下列表为空时，区分搜索无结果、还没有收藏、以及收藏对不上搜索。 */
+export function savedListGap(input: {
+  readonly matchedCount: number;
+  readonly favoriteCount: number;
+}): SavedListGap {
+  if (input.matchedCount === 0) return 'search';
+  if (input.favoriteCount === 0) return 'none';
+  return 'miss';
+}
+
 export function saveHeaderIntent(input: {
   readonly onTool: boolean;
   readonly onHome: boolean;

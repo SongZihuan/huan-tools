@@ -4,6 +4,7 @@ export const homeText = {
   searchPlaceholder: '搜索名称、简介或关键词',
   searchEmpty: '没有匹配的工具。',
   savedEmpty: '还没有收藏的工具。',
+  savedMiss: '已收藏的工具里没有找到匹配项。',
   faqHeading: '常见问题',
   faqs: [
     {

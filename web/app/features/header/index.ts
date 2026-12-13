@@ -5,6 +5,6 @@
  */
 export { onlyFavorites } from './favorites.ts';
 export { HeaderActions } from './header-actions.tsx';
-export { isSavedFilter } from './save-intent.ts';
+export { isSavedFilter, savedListGap } from './save-intent.ts';
 export { SaveToolButton } from './save-tool-button.tsx';
-export { useFavoriteIds } from './use-favorites.ts';
+export { useFavoriteIds, useSavedFilterActive } from './use-favorites.ts';
