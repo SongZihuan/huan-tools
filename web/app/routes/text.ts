@@ -3,6 +3,7 @@ export const homeText = {
   searchLabel: '搜索工具',
   searchPlaceholder: '搜索名称、简介或关键词',
   searchEmpty: '没有匹配的工具。',
+  savedEmpty: '还没有收藏的工具。',
   faqHeading: '常见问题',
   faqs: [
     {

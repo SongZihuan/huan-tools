@@ -3,6 +3,7 @@ import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
 import { SiteFooter, SiteHeader } from '#/components/layout/index.ts';
 import { startProductAnalytics } from '#/features/analytics/index.ts';
 import { PreloadNotice } from '#/features/client/index.ts';
+import { HeaderActions } from '#/features/header/index.ts';
 import { scheduleGoogleAnalytics } from '#/lib/analytics.ts';
 import config from '#config' with { type: 'json' };
 import './app.css';
@@ -30,7 +31,7 @@ export function Layout({ children }: { children: ReactNode }) {
       </head>
       <body className="bg-background text-foreground min-h-svh antialiased">
         <div className="flex min-h-svh flex-col">
-          <SiteHeader />
+          <SiteHeader actions={<HeaderActions />} />
           <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-16 sm:pb-24">
             {children}
           </main>
