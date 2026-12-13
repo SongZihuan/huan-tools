@@ -9,6 +9,7 @@ import {
   pageTitle,
   publicPage,
   webApplicationJsonLd,
+  webSiteJsonLd,
 } from './site-meta.ts';
 
 function field(
@@ -206,5 +207,34 @@ describe('webApplicationJsonLd', () => {
     expect(
       JSON.parse(webApplicationJsonLd('/devformat/')).operatingSystem,
     ).toBe('Any');
+  });
+
+  test('图片工具免费价格为 0 CNY', () => {
+    expect(JSON.parse(webApplicationJsonLd('/image/')).offers).toEqual({
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'CNY',
+    });
+  });
+
+  test('开发者格式工具语言为简体中文', () => {
+    expect(JSON.parse(webApplicationJsonLd('/devformat/')).inLanguage).toBe(
+      'zh-CN',
+    );
+  });
+});
+
+describe('webSiteJsonLd', () => {
+  test('首页网站结构化数据包含发布者', () => {
+    expect(JSON.parse(webSiteJsonLd())).toMatchObject({
+      '@type': 'WebSite',
+      name: '小桓工具箱',
+      url: 'https://tools.song-zh.com/',
+      publisher: {
+        '@type': 'Organization',
+        name: '代码小桓',
+        url: 'https://song-zh.com',
+      },
+    });
   });
 });

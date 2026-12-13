@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ToolLinkCard } from '#/components/layout/index.ts';
 import { Input } from '#/components/ui/input.tsx';
 import { toolPath, toolsMatching } from '#/features/tools/index.ts';
-import { homePublicPage, pageMeta } from '#/lib/site-meta.ts';
+import { homePublicPage, pageMeta, webSiteJsonLd } from '#/lib/site-meta.ts';
 import { homeText } from './text.ts';
 
 export function meta() {
@@ -92,6 +92,7 @@ function FaqSection() {
           </Accordion.Item>
         ))}
       </Accordion.Root>
+      <script type="application/ld+json">{webSiteJsonLd()}</script>
       <script type="application/ld+json">{faqJsonLd()}</script>
     </section>
   );

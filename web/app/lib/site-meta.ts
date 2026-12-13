@@ -132,7 +132,30 @@ export function webApplicationJsonLd(path: ToolPagePath): string {
     url: canonicalUrl(path),
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any',
+    inLanguage: 'zh-CN',
     isAccessibleForFree: true,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'CNY',
+    },
+  });
+}
+
+export function webSiteJsonLd(): string {
+  const publisherUrl = config.site.links.find(
+    (link) => link.label === config.site.owner,
+  )?.href;
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE_NAME,
+    url: canonicalUrl('/'),
+    publisher: {
+      '@type': 'Organization',
+      name: config.site.owner,
+      ...(publisherUrl ? { url: publisherUrl } : {}),
+    },
   });
 }
 
