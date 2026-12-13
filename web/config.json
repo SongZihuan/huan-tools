@@ -2,6 +2,11 @@
   "site": {
     "name": "代码小桓的工具",
     "description": "图片压缩与格式转换、JSON 格式化、时间戳和 Base64 转换，全部在浏览器本地完成，不上传，免登录。",
+    "supportEmail": "songzh0630@gmail.com",
+    "legal": {
+      "operator": "宋子桓",
+      "effectiveDate": "2026-12-13"
+    },
     "gaMeasurementId": "G-1VPBTC0ED4",
     "posthogKey": "phc_mCzoy7upLZ2gRp8VeTmYQyp37NRedF5Qb8gUAjhQDi65",
     "url": "https://tools.song-zh.com",
