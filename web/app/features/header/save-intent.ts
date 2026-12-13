@@ -18,6 +18,15 @@ export function visibleSavedFilter(search: string, hydrated: boolean): boolean {
   return hydrated && isSavedFilter(search);
 }
 
+/** 收藏列表还没画出来时，点击不能改存储，也不能按空列表提示。 */
+export function whenFavoritesVisible(
+  visible: boolean,
+  action: () => void,
+): void {
+  if (!visible) return;
+  action();
+}
+
 export type SavedListGap = 'search' | 'none' | 'miss';
 
 /** 已收藏筛选下列表为空时，区分搜索无结果、还没有收藏、以及收藏对不上搜索。 */

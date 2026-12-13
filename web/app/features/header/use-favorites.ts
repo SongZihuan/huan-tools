@@ -1,7 +1,7 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useLayoutEffect, useSyncExternalStore } from 'react';
 import { favoriteStore } from './favorite-store.ts';
 import { NO_FAVORITES } from './favorites.ts';
-import { visibleSavedFilter } from './save-intent.ts';
+import { visibleSavedFilter, whenFavoritesVisible } from './save-intent.ts';
 
 let hydrated = false;
 const hydrationListeners = new Set<() => void>();
@@ -24,7 +24,7 @@ export function useHydrated(): boolean {
     () => hydrated,
     () => false,
   );
-  useEffect(() => {
+  useLayoutEffect(() => {
     markHydrated();
   }, []);
   return ready;
@@ -32,6 +32,10 @@ export function useHydrated(): boolean {
 
 export function useSavedFilterActive(search: string): boolean {
   return visibleSavedFilter(search, useHydrated());
+}
+
+export function useFavoritesVisible(): boolean {
+  return useHydrated();
 }
 
 export function useFavoriteIds(): readonly string[] {
@@ -44,6 +48,8 @@ export function useFavoriteIds(): readonly string[] {
   return ready ? ids : NO_FAVORITES;
 }
 
-export function toggleFavorite(id: string): void {
-  favoriteStore.toggle(id);
+export function toggleFavorite(id: string, visible: boolean): void {
+  whenFavoritesVisible(visible, () => {
+    favoriteStore.toggle(id);
+  });
 }

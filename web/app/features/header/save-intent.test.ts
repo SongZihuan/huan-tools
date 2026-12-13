@@ -5,6 +5,7 @@ import {
   saveHeaderIntent,
   saveHeaderState,
   visibleSavedFilter,
+  whenFavoritesVisible,
 } from './save-intent.ts';
 import { headerText } from './text.ts';
 
@@ -22,6 +23,22 @@ test('水合完成前不启用已收藏筛选', () => {
 
 test('水合完成后 saved=1 启用已收藏筛选', () => {
   expect(visibleSavedFilter('?saved=1', true)).toBe(true);
+});
+
+test('收藏还没画出来时点击不写存储', () => {
+  let writes = 0;
+  whenFavoritesVisible(false, () => {
+    writes += 1;
+  });
+  expect(writes).toBe(0);
+});
+
+test('收藏画出来之后点击会写存储', () => {
+  let writes = 0;
+  whenFavoritesVisible(true, () => {
+    writes += 1;
+  });
+  expect(writes).toBe(1);
 });
 
 test('搜索没有命中时按搜索为空', () => {

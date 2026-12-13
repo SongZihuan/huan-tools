@@ -10,11 +10,13 @@ import {
   type SaveHeaderIntent,
   saveHeaderIntent,
   saveHeaderState,
+  whenFavoritesVisible,
 } from './save-intent.ts';
 import { headerText } from './text.ts';
 import {
   toggleFavorite,
   useFavoriteIds,
+  useFavoritesVisible,
   useSavedFilterActive,
 } from './use-favorites.ts';
 
@@ -78,6 +80,7 @@ function SharePageButton() {
 function SaveHeaderButton() {
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
+  const visible = useFavoritesVisible();
   const ids = useFavoriteIds();
   const tool = toolIdentityByPathname(pathname);
   const [hint, showHint] = useTimedNotice(SHARE_COPY_FEEDBACK_MS);
@@ -102,11 +105,13 @@ function SaveHeaderButton() {
         aria-label={state.name}
         className={state.pressed ? undefined : 'text-muted-foreground'}
         onClick={() => {
-          runSaveAction({
-            intent,
-            toolId: tool?.id,
-            navigate,
-            showHint,
+          whenFavoritesVisible(visible, () => {
+            runSaveAction({
+              intent,
+              toolId: tool?.id,
+              navigate,
+              showHint,
+            });
           });
         }}
       >
@@ -144,7 +149,7 @@ function runSaveAction(input: {
   showHint: (notice: string) => void;
 }): void {
   if (input.intent === 'toggle-tool' && input.toolId) {
-    toggleFavorite(input.toolId);
+    toggleFavorite(input.toolId, true);
     return;
   }
   if (input.intent === 'hint') {
