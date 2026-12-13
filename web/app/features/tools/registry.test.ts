@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { toolSlugs } from './paths.ts';
+import { toolLandingPages, toolSlugs } from './paths.ts';
 import {
   nextAfter,
   nextTool,
@@ -14,6 +14,16 @@ test('注册表顺序与公开路径清单一致', () => {
 
 test('注册表路径带尾斜杠', () => {
   expect(tools.map(toolPath)).toEqual(['/image/', '/devformat/']);
+});
+
+test('单工具落地页路径带尾斜杠并映射到对应工具', () => {
+  expect(toolLandingPages.map((page) => page.path)).toEqual([
+    '/json/',
+    '/timestamp/',
+    '/base64/',
+    '/url/',
+    '/favicon/',
+  ]);
 });
 
 test('空白搜索返回全部工具', () => {

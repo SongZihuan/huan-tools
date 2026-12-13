@@ -12,18 +12,22 @@ import { layoutText } from './text.ts';
 
 export function ToolPage({
   tool,
+  heading = tool.title,
+  description = tool.description,
   children,
 }: {
   tool: ToolDefinition;
+  heading?: string;
+  description?: string;
   children: ReactNode;
 }) {
   return (
     <article className="flex flex-col">
       <header className="flex flex-col gap-3 pt-12 sm:pt-16">
         <h1 className="font-heading text-3xl font-semibold tracking-tight">
-          {tool.title}
+          {heading}
         </h1>
-        <p className="text-muted-foreground text-base">{tool.description}</p>
+        <p className="text-muted-foreground text-base">{description}</p>
         <p className="text-sm">{layoutText.localProcessing}</p>
       </header>
       <div className="mt-10 sm:mt-12">{children}</div>

@@ -6,6 +6,8 @@
 
 export {
   type ToolSlug,
+  toolLandingPage,
+  toolLandingPages,
   toolPublicPath,
   toolPublicPaths,
   toolSlugs,

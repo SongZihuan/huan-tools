@@ -31,13 +31,26 @@ export type PublicPath =
   | '/'
   | '/image/'
   | '/devformat/'
+  | '/json/'
+  | '/timestamp/'
+  | '/base64/'
+  | '/url/'
+  | '/favicon/'
   | '/privacy/'
   | '/terms/';
 
-export type ToolPagePath = '/image/' | '/devformat/';
+export type ToolPagePath =
+  | '/image/'
+  | '/devformat/'
+  | '/json/'
+  | '/timestamp/'
+  | '/base64/'
+  | '/url/'
+  | '/favicon/';
 
 export type PublicPage = {
   readonly path: PublicPath;
+  readonly heading: string;
   readonly title: string;
   readonly description: string;
   readonly ogDescription: string;
@@ -60,12 +73,14 @@ export function sitemapUrl(): string {
 const pages: Record<PublicPath, PublicPage> = {
   '/': {
     path: '/',
+    heading: '免费在线工具箱',
     title: pageTitle('免费在线工具箱'),
     description: config.site.description,
     ogDescription: '本地处理的免费在线工具，不上传，免登录。',
   },
   '/image/': {
     path: '/image/',
+    heading: '图片压缩与格式转换',
     title: pageTitle('图片压缩与格式转换'),
     description:
       '在线压缩 JPG、PNG、WebP 图片，调整尺寸与格式互转，支持生成 favicon，全部在浏览器本地处理。',
@@ -73,19 +88,62 @@ const pages: Record<PublicPath, PublicPage> = {
   },
   '/devformat/': {
     path: '/devformat/',
+    heading: '开发者格式工具',
     title: pageTitle('JSON 格式化与时间戳、Base64 转换'),
     description:
       '在线格式化和校验 JSON，秒与毫秒时间戳互转，Base64 和 URL 编解码，输入不离开浏览器。',
     ogDescription: 'JSON 格式化、时间戳转换、Base64 与 URL 编解码。',
   },
+  '/json/': {
+    path: '/json/',
+    heading: 'JSON 格式化与校验',
+    title: pageTitle('JSON 格式化与校验'),
+    description:
+      '在线格式化、压缩和校验 JSON，支持选择缩进或按 key 排序。内容仅在浏览器本地处理，不会上传。',
+    ogDescription: '在线格式化、压缩和校验 JSON。',
+  },
+  '/timestamp/': {
+    path: '/timestamp/',
+    heading: '时间戳转换',
+    title: pageTitle('时间戳转换'),
+    description:
+      '在线转换 Unix 时间戳与日期时间，支持秒、毫秒以及本地时区、UTC 和常用时区，输入仅在浏览器本地处理。',
+    ogDescription: 'Unix 秒、毫秒时间戳与日期时间互转。',
+  },
+  '/base64/': {
+    path: '/base64/',
+    heading: 'Base64 编码与解码',
+    title: pageTitle('Base64 编码与解码'),
+    description:
+      '在线进行 UTF-8 文本的 Base64 编码与解码，支持 URL-safe 格式，内容只在浏览器本地处理。',
+    ogDescription: '在线转换 UTF-8 文本与 Base64。',
+  },
+  '/url/': {
+    path: '/url/',
+    heading: 'URL 编码与解码',
+    title: pageTitle('URL 编码与解码'),
+    description:
+      '在线编码或解码 URL 组件与完整链接，并查看查询参数。输入内容仅在浏览器本地处理。',
+    ogDescription: '在线进行 URL 组件与完整链接的编码解码。',
+  },
+  '/favicon/': {
+    path: '/favicon/',
+    heading: 'Favicon 图标生成',
+    title: pageTitle('Favicon 图标生成'),
+    description:
+      '在线从图片生成网站 Favicon，提供多尺寸 PNG 与 ICO 文件打包下载，图片只在浏览器本地处理。',
+    ogDescription: '从图片生成多尺寸 PNG 与 ICO 网站图标。',
+  },
   '/privacy/': {
     path: '/privacy/',
+    heading: config.site.pages.privacy,
     title: pageTitle(config.site.pages.privacy),
     description: `了解${SITE_NAME}如何在本地处理文件，以及访问统计记录哪些信息。`,
     ogDescription: '本地处理文件与访问统计说明。',
   },
   '/terms/': {
     path: '/terms/',
+    heading: config.site.pages.terms,
     title: pageTitle(config.site.pages.terms),
     description: `${SITE_NAME}的使用条款：免费使用、无需账号，处理结果请自行核对。`,
     ogDescription: '免费工具的使用条款。',
@@ -113,6 +171,7 @@ export function notFoundMeta(): MetaDescriptor[] {
   return shareTags(
     {
       path: '/',
+      heading: '页面不存在',
       title: pageTitle('页面不存在'),
       description: NOT_FOUND_DESCRIPTION,
       ogDescription: NOT_FOUND_DESCRIPTION,

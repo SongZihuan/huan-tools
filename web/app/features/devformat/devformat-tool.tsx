@@ -21,12 +21,16 @@ import { devformatText } from './text.ts';
 import { TimestampPanel } from './timestamp-panel.tsx';
 import { UrlPanel } from './url-panel.tsx';
 
-export function DevformatTool() {
+export function DevformatTool({
+  defaultTab = 'json',
+}: {
+  defaultTab?: DevformatTab;
+} = {}) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<DevformatTab>('json');
+  const [tab, setTab] = useState<DevformatTab>(defaultTab);
   useLayoutEffect(() => {
-    setTab(tabFromLocation(location.search, location.hash) ?? 'json');
+    setTab(tabFromLocation(location.search, location.hash) ?? defaultTab);
     const nextSearch = hashTabSearch(location.search, location.hash);
     if (!nextSearch) return;
     navigate(
@@ -37,7 +41,7 @@ export function DevformatTool() {
       },
       { replace: true, preventScrollReset: true },
     );
-  }, [location.hash, location.pathname, location.search, navigate]);
+  }, [defaultTab, location.hash, location.pathname, location.search, navigate]);
   useEffect(() => {
     track('tool_opened', { tool: 'devformat' });
   }, []);

@@ -91,6 +91,38 @@ describe('公开页文案', () => {
     );
   });
 
+  test.each([
+    ['/json/', 'JSON 格式化与校验'],
+    ['/timestamp/', '时间戳转换'],
+    ['/base64/', 'Base64 编码与解码'],
+    ['/url/', 'URL 编码与解码'],
+    ['/favicon/', 'Favicon 图标生成'],
+  ] as const)('%s 的页面标题使用独立工具名称', (path, heading) => {
+    expect(publicPage(path).heading).toBe(heading);
+  });
+
+  test.each([
+    ['/json/', 'JSON 格式化与校验'],
+    ['/timestamp/', '时间戳转换'],
+    ['/base64/', 'Base64 编码与解码'],
+    ['/url/', 'URL 编码与解码'],
+    ['/favicon/', 'Favicon 图标生成'],
+  ] as const)('%s 的 title 使用独立工具名称', (path, heading) => {
+    expect(publicPage(path).title).toBe(`${heading} - 小桓工具箱`);
+  });
+
+  test('五个工具落地页的 description 各不相同', () => {
+    const paths = [
+      '/json/',
+      '/timestamp/',
+      '/base64/',
+      '/url/',
+      '/favicon/',
+    ] as const;
+    const descriptions = paths.map((path) => publicPage(path).description);
+    expect(new Set(descriptions).size).toBe(5);
+  });
+
   test('隐私政策标题', () => {
     expect(publicPage('/privacy/').title).toBe('隐私政策 - 小桓工具箱');
   });
@@ -135,6 +167,16 @@ describe('pageMeta', () => {
       'canonical',
     );
     expect(canonical?.href).toBe('https://tools.song-zh.com/terms/');
+  });
+
+  test.each([
+    ['/json/', 'https://tools.song-zh.com/json/'],
+    ['/timestamp/', 'https://tools.song-zh.com/timestamp/'],
+    ['/base64/', 'https://tools.song-zh.com/base64/'],
+    ['/url/', 'https://tools.song-zh.com/url/'],
+    ['/favicon/', 'https://tools.song-zh.com/favicon/'],
+  ] as const)('%s 的 canonical 自指向带尾斜杠地址', (path, url) => {
+    expect(field(pageMeta(publicPage(path)), 'canonical')?.href).toBe(url);
   });
 
   test('显式 noindex 仍保留 canonical', () => {
@@ -191,6 +233,32 @@ describe('notFoundMeta', () => {
 });
 
 describe('webApplicationJsonLd', () => {
+  test.each([
+    ['/json/', 'https://tools.song-zh.com/json/'],
+    ['/timestamp/', 'https://tools.song-zh.com/timestamp/'],
+    ['/base64/', 'https://tools.song-zh.com/base64/'],
+    ['/url/', 'https://tools.song-zh.com/url/'],
+    ['/favicon/', 'https://tools.song-zh.com/favicon/'],
+  ] as const)('%s 的 WebApplication 指向自身页面', (path, url) => {
+    const jsonLd = JSON.parse(webApplicationJsonLd(path));
+    expect(jsonLd.url).toBe(url);
+  });
+
+  test.each([
+    '/json/',
+    '/timestamp/',
+    '/base64/',
+    '/url/',
+    '/favicon/',
+  ] as const)('%s 的 WebApplication 为免费中文工具', (path) => {
+    const jsonLd = JSON.parse(webApplicationJsonLd(path));
+    expect(jsonLd).toMatchObject({
+      '@type': 'WebApplication',
+      inLanguage: 'zh-CN',
+      isAccessibleForFree: true,
+    });
+  });
+
   test('图片工具 applicationCategory 为 UtilitiesApplication', () => {
     expect(
       JSON.parse(webApplicationJsonLd('/image/')).applicationCategory,
