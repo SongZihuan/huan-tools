@@ -27,7 +27,7 @@
 - 页首放站名、头像和「全部工具」。页脚放版权、法务页，以及站长的个人站点、GitHub 和 X。链接和版权文案放在 `web/config.json`。
 - 新增工具时，只新增一个工具模块并在注册表登记，页面模板、路由、首页列表和站点地图自动带上。首页标题和搜索框居中，按名称、简介和关键词筛选注册表。首页底部是常见问题，并带 FAQPage 结构化数据。
 
-站点名称、导航、引流链接和法务页标题在 `web/config.json`。法务页说明工具在本地处理文件，以及访问统计的范围。
+站点名称、联系邮箱、运营者、生效日期、导航、引流链接和法务页标题在 `web/config.json`。法务页按编号分节说明本地处理、托管方和访问统计的范围。
 
 ### 上游依赖
 
@@ -78,6 +78,10 @@
 - 不上报文件名、文件内容、输入文本、搜索词和处理结果。
 - GA4 衡量 ID 与 PostHog 项目 token 是公开标识，放在 `web/config.json` 的 `site` 里。缺失或不是正式域名时跳过对应统计。不使用构建环境变量。
 
+#### 法务页（`legal`）
+
+隐私政策与服务条款。分节文案在 `text.ts`，生效日期、运营者和联系邮箱从 `web/config.json` 读取。页面说明文件在浏览器本地处理、托管方为 Cloudflare, Inc.（美国），以及 Cloudflare Web Analytics、Google Analytics 4 和经 `/hz` 转发的 PostHog 各自记录的范围。不含账号、付费或订单条款。
+
 #### 客户端运行时（`client`）
 
 - 监听 Vite 的模块预加载失败：同一会话自动刷新一次，再次失败则显示手动刷新。
@@ -125,7 +129,7 @@
 
 ## SEO 与分享
 
-- 每个公开页都有独立的标题、描述、短 OG 描述、规范网址（canonical）和 OG / Twitter 标签。可收录页的 robots 为 `index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1`。分享图是 `web/public/og.png`（1200×630）。404 页 `noindex, nofollow`，且不输出 canonical 和 `og:url`。
+- 每个公开页都有独立的标题、描述、短 OG 描述、规范网址（canonical）和 OG / Twitter 标签。可收录页的 robots 为 `index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1`。分享图是 `web/public/og.png`（1200×630），由 `scripts/generate-og.mjs` 绘制。404 页 `noindex, nofollow`，且不输出 canonical 和 `og:url`。
 - 图片工具和开发者格式工具页输出 `WebApplication` JSON-LD。
 - 构建期生成 `sitemap.xml`、`robots.txt`、`_headers` 与 `_redirects`。站点地图只含公开页，工具页由工具注册表生成。无尾斜杠的路径 301 到带尾斜杠的地址。
 - 站点地址默认取 `web/config.json` 的正式地址。构建时传入 `SITE_URL` 与 `SITE_NOINDEX=1` 时，规范网址、OG 链接、`sitemap.xml` 与 `robots.txt` 指向该地址，页面保持 `noindex, nofollow` 与 `X-Robots-Tag`。
@@ -140,7 +144,7 @@
 │  ├─ app/
 │  │  ├─ root.tsx、routes.ts、entry.server.tsx、vite-env.d.ts
 │  │  ├─ routes/                # 首页、工具页、隐私政策、服务条款、404
-│  │  ├─ features/              # tools、image、devformat、analytics、client
+│  │  ├─ features/              # tools、image、devformat、legal、analytics、client
 │  │  ├─ components/            # ui、layout
 │  │  ├─ lib/
 │  │  └─ app.css、styles/
