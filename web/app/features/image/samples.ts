@@ -73,10 +73,10 @@ function drawCard(
     '#ffffff',
   );
   context.fillStyle = '#18181b';
-  context.font = `600 ${Math.round(width * 0.046)}px "Noto Sans Variable", sans-serif`;
+  context.font = `600 ${Math.round(width * 0.046)}px "Noto Sans Variable", "Noto Sans SC Variable", sans-serif`;
   context.fillText('图片压缩', pad * 1.7, pad * 2.3);
   context.fillStyle = '#71717a';
-  context.font = `400 ${Math.round(width * 0.028)}px "Noto Sans Variable", sans-serif`;
+  context.font = `400 ${Math.round(width * 0.028)}px "Noto Sans Variable", "Noto Sans SC Variable", sans-serif`;
   context.fillText('浏览器本地完成，不上传', pad * 1.7, pad * 3.1);
   fillRoundRect(
     context,
@@ -88,7 +88,7 @@ function drawCard(
     '#1d4ed8',
   );
   context.fillStyle = '#ffffff';
-  context.font = `600 ${Math.round(width * 0.032)}px "Noto Sans Variable", sans-serif`;
+  context.font = `600 ${Math.round(width * 0.032)}px "Noto Sans Variable", "Noto Sans SC Variable", sans-serif`;
   context.fillText('2.4 MB → 380 KB', pad * 2.1, height * 0.54);
   fillRoundRect(
     context,
