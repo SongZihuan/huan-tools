@@ -8,9 +8,15 @@
     "locale": "zh_CN",
     "avatar": "/assets/img/avatar.png",
     "copyright": "© 2026 代码小桓 开发和运营",
+    "owner": "代码小桓",
+    "supportEmail": "songzh0630@gmail.com",
     "pages": {
       "privacy": "隐私政策",
       "terms": "服务条款"
+    },
+    "legal": {
+      "operator": "宋子桓",
+      "effectiveDate": "2026-12-13"
     },
     "links": [
       { "label": "代码小桓", "href": "https://song-zh.com" },
