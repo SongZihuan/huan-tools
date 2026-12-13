@@ -82,6 +82,7 @@ export function headersFile(options?: {
     ...Object.entries(headers).map(([key, value]) => `  ${key}: ${value}`),
     ...(noindex ? ['  X-Robots-Tag: noindex, nofollow'] : []),
     ...headerBlock('/robots.txt', ['Content-Type: text/plain; charset=utf-8']),
+    ...headerBlock('/llms.txt', ['Content-Type: text/plain; charset=utf-8']),
     ...headerBlock('/sitemap.xml', [
       'Content-Type: application/xml; charset=utf-8',
     ]),
