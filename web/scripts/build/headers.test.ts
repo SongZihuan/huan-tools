@@ -47,3 +47,9 @@ test('允许收录时页面 Cache-Control 为 no-cache，哈希资源为一年',
   expect(file).toContain('Cache-Control: no-cache');
   expect(file).toContain('Cache-Control: public, max-age=31536000, immutable');
 });
+
+test('llms.txt 使用 UTF-8 纯文本响应类型', () => {
+  expect(headersFile({ noindex: false, assetPaths: [] })).toContain(
+    '/llms.txt\n  Content-Type: text/plain; charset=utf-8',
+  );
+});
