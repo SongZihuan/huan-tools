@@ -1,8 +1,10 @@
 import { expect, test } from 'vitest';
 import {
   isSavedFilter,
+  savedListGap,
   saveHeaderIntent,
   saveHeaderState,
+  visibleSavedFilter,
 } from './save-intent.ts';
 import { headerText } from './text.ts';
 
@@ -12,6 +14,26 @@ test('查询 saved=1 时表示只看已收藏', () => {
 
 test('不带问号的 saved=1 也表示只看已收藏', () => {
   expect(isSavedFilter('saved=1')).toBe(true);
+});
+
+test('水合完成前不启用已收藏筛选', () => {
+  expect(visibleSavedFilter('?saved=1', false)).toBe(false);
+});
+
+test('水合完成后 saved=1 启用已收藏筛选', () => {
+  expect(visibleSavedFilter('?saved=1', true)).toBe(true);
+});
+
+test('搜索没有命中时按搜索为空', () => {
+  expect(savedListGap({ matchedCount: 0, favoriteCount: 2 })).toBe('search');
+});
+
+test('有搜索命中但还没有收藏时按没有收藏', () => {
+  expect(savedListGap({ matchedCount: 1, favoriteCount: 0 })).toBe('none');
+});
+
+test('已有收藏但搜索对不上时按没有匹配', () => {
+  expect(savedListGap({ matchedCount: 1, favoriteCount: 1 })).toBe('miss');
 });
 
 test('没有 saved 参数时不筛选收藏', () => {

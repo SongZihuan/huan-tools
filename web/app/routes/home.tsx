@@ -5,10 +5,11 @@ import { useSearchParams } from 'react-router';
 import { ToolLinkCard } from '#/components/layout/index.ts';
 import { Input } from '#/components/ui/input.tsx';
 import {
-  isSavedFilter,
   onlyFavorites,
   SaveToolButton,
+  savedListGap,
   useFavoriteIds,
+  useSavedFilterActive,
 } from '#/features/header/index.ts';
 import { toolPath, toolsMatching } from '#/features/tools/index.ts';
 import { homePublicPage, pageMeta } from '#/lib/site-meta.ts';
@@ -22,12 +23,9 @@ export default function Home() {
   const [query, setQuery] = useState('');
   const [params] = useSearchParams();
   const favoriteIds = useFavoriteIds();
+  const savedOnly = useSavedFilterActive(params.toString());
   const matched = toolsMatching(query);
-  const shown = onlyFavorites(
-    matched,
-    favoriteIds,
-    isSavedFilter(params.toString()),
-  );
+  const shown = onlyFavorites(matched, favoriteIds, savedOnly);
   return (
     <div className="flex flex-col pt-14 sm:pt-20 space-y-16 sm:space-y-24">
       <section className="flex flex-col items-center gap-8 text-center sm:gap-10">
@@ -65,12 +63,19 @@ export default function Home() {
         </ul>
       ) : (
         <p className="text-muted-foreground text-center text-base">
-          {matched.length === 0 ? homeText.searchEmpty : homeText.savedEmpty}
+          {emptyListCopy(matched.length, favoriteIds.length)}
         </p>
       )}
       <FaqSection />
     </div>
   );
+}
+
+function emptyListCopy(matchedCount: number, favoriteCount: number): string {
+  const gap = savedListGap({ matchedCount, favoriteCount });
+  if (gap === 'search') return homeText.searchEmpty;
+  if (gap === 'none') return homeText.savedEmpty;
+  return homeText.savedMiss;
 }
 
 function FaqSection() {

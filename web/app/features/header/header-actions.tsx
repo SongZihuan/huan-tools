@@ -7,13 +7,16 @@ import { SHARE_COPY_FEEDBACK_MS, sharePage } from '#/lib/share-page.ts';
 import { linkForHost } from '#/lib/site-link.ts';
 import config from '#config' with { type: 'json' };
 import {
-  isSavedFilter,
   type SaveHeaderIntent,
   saveHeaderIntent,
   saveHeaderState,
 } from './save-intent.ts';
 import { headerText } from './text.ts';
-import { toggleFavorite, useFavoriteIds } from './use-favorites.ts';
+import {
+  toggleFavorite,
+  useFavoriteIds,
+  useSavedFilterActive,
+} from './use-favorites.ts';
 
 const AUTHOR_HOST = 'song-zh.com';
 
@@ -81,7 +84,7 @@ function SaveHeaderButton() {
   const intent = saveHeaderIntent({
     onTool: tool !== undefined,
     onHome: pathname === '/',
-    filtering: isSavedFilter(search),
+    filtering: useSavedFilterActive(search),
     favoriteCount: ids.length,
   });
   const state = saveHeaderState({
