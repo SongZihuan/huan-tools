@@ -95,17 +95,20 @@ function openSocket(url) {
   const ws = new WebSocket(url);
   let nextId = 0;
   const pending = new Map();
+  const events = new Map();
   const ready = new Promise((resolvePromise, reject) => {
     ws.addEventListener('open', () => resolvePromise());
     ws.addEventListener('error', () => reject(new Error('无法连接 Chrome')));
   });
   ws.addEventListener('message', (event) => {
     const message = JSON.parse(event.data);
-    const slot = pending.get(message.id);
-    if (!slot) return;
-    pending.delete(message.id);
-    if (message.error) slot.reject(new Error(message.error.message));
-    else slot.resolve(message.result);
+    if (message.id) {
+      settleCall(pending, message);
+      return;
+    }
+    const waiters = events.get(message.method) ?? [];
+    events.delete(message.method);
+    for (const resolvePromise of waiters) resolvePromise(message.params ?? {});
   });
   return {
     ready,
@@ -116,10 +119,25 @@ function openSocket(url) {
         ws.send(JSON.stringify({ id, method, params }));
       });
     },
+    once(method) {
+      return new Promise((resolvePromise) => {
+        const waiters = events.get(method) ?? [];
+        waiters.push(resolvePromise);
+        events.set(method, waiters);
+      });
+    },
     close() {
       ws.close();
     },
   };
+}
+
+function settleCall(pending, message) {
+  const slot = pending.get(message.id);
+  if (!slot) return;
+  pending.delete(message.id);
+  if (message.error) slot.reject(new Error(message.error.message));
+  else slot.resolve(message.result);
 }
 
 async function capture(port) {
@@ -129,13 +147,9 @@ async function capture(port) {
   const browser = openSocket(version.webSocketDebuggerUrl);
   await browser.ready;
   const created = await browser.send('Target.createTarget', {
-    url: `file://${template}`,
+    url: 'about:blank',
   });
-  const pages = await (
-    await fetch(`http://127.0.0.1:${port}/json/list`)
-  ).json();
-  const page = pages.find((item) => item.id === created.targetId);
-  if (!page) throw new Error('没有找到渲染页。');
+  const page = await pageTarget(port, created.targetId);
   const session = openSocket(page.webSocketDebuggerUrl);
   await session.ready;
   await session.send('Page.enable');
@@ -145,7 +159,13 @@ async function capture(port) {
     deviceScaleFactor: 1,
     mobile: false,
   });
-  await waitForFonts(session);
+  const loaded = session.once('Page.loadEventFired');
+  const navigated = await session.send('Page.navigate', {
+    url: `file://${template}`,
+  });
+  if (navigated.errorText) throw new Error(navigated.errorText);
+  await withTimeout(loaded, 10000, '模板页面没有完成加载。');
+  await waitUntilPainted(session);
   const shot = await session.send('Page.captureScreenshot', {
     format: 'png',
     fromSurface: true,
@@ -157,21 +177,49 @@ async function capture(port) {
   return Buffer.from(shot.data, 'base64');
 }
 
-async function waitForFonts(session) {
+async function pageTarget(port, targetId) {
   const started = Date.now();
-  let lastError = '页面尚未就绪。';
+  while (Date.now() - started < 5000) {
+    const pages = await (
+      await fetch(`http://127.0.0.1:${port}/json/list`)
+    ).json();
+    const page = pages.find((item) => item.id === targetId);
+    if (page?.webSocketDebuggerUrl) return page;
+    await delay(50);
+  }
+  throw new Error('没有找到渲染页。');
+}
+
+function withTimeout(promise, ms, message) {
+  return new Promise((resolvePromise, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolvePromise(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
+async function waitUntilPainted(session) {
+  const started = Date.now();
+  let lastError = '页面尚未绘制。';
   while (Date.now() - started < 10000) {
     const loaded = await session.send('Runtime.evaluate', {
-      expression: fontReadyExpression(),
+      expression: paintReadyExpression(),
       awaitPromise: true,
       returnByValue: true,
     });
     if (!loaded.exceptionDetails && loaded.result?.value === true) return;
     lastError = exceptionText(loaded.exceptionDetails) || lastError;
-    if (lastError.includes('font')) break;
     await delay(50);
   }
-  throw new Error(`Noto Sans SC 没有加载成功。${lastError}`);
+  throw new Error(`分享图没有绘制完成。${lastError}`);
 }
 
 function exceptionText(details) {
@@ -179,14 +227,27 @@ function exceptionText(details) {
   return details.exception?.description || details.text || '';
 }
 
-function fontReadyExpression() {
-  return `document.fonts.ready.then(() => {
-    const faces = [...document.fonts].map((face) => face.status + " " + face.weight + " " + face.family);
-    const title = document.fonts.check('700 76px "Noto Sans SC"', "打开");
-    const body = document.fonts.check('400 24px "Noto Sans SC"', "工具");
-    if (!title || !body) throw new Error(faces.join(" | ") || "font");
+function paintReadyExpression() {
+  return `(async () => {
+    if (!location.href.startsWith("file:")) throw new Error("nav");
+    const text = document.body?.innerText ?? "";
+    if (!text.includes("打开即用的") || !text.includes("小桓工具箱")) {
+      throw new Error("content");
+    }
+    await document.fonts.ready;
+    const faces = [...document.fonts].filter((face) => face.family.includes("Noto Sans SC"));
+    const pending = faces.filter((face) => face.status !== "loaded");
+    if (faces.length < 6 || pending.length > 0) {
+      const detail = faces.map((face) => face.status + " " + face.weight).join(" | ");
+      throw new Error(detail || "font");
+    }
+    const images = [...document.images];
+    if (images.length < 2) throw new Error("images");
+    await Promise.all(images.map((img) => img.decode()));
+    if (images.some((img) => img.naturalWidth === 0)) throw new Error("images");
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     return true;
-  })`;
+  })()`;
 }
 
 function assertSize(png) {
