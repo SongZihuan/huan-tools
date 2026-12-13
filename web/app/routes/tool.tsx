@@ -74,7 +74,9 @@ function toolBody(
     return (
       <DevformatTool
         tab={devformatTabForPath(pathname)}
-        onTabChange={(value) => navigate(devformatPathForTab(value))}
+        onTabChange={(value) =>
+          navigate(devformatPathForTab(value), { preventScrollReset: true })
+        }
       />
     );
   }
@@ -83,7 +85,9 @@ function toolBody(
     return (
       <ImageTool
         panel={panel}
-        onPanelChange={(value) => navigate(imagePathForPanel(value))}
+        onPanelChange={(value) =>
+          navigate(imagePathForPanel(value), { preventScrollReset: true })
+        }
       />
     );
   }
