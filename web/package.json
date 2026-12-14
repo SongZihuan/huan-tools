@@ -15,7 +15,7 @@
     "test:app": "vitest run --config ../vitest.config.ts --project web:app",
     "test:scripts": "vitest run --config ../vitest.config.ts --project web:scripts",
     "test": "run-s -ln test:*",
-    "pretypecheck": "pnpm run typegen",
+    "pretypecheck": "pnpm --filter @huan-tools/api run typegen && pnpm run typegen",
     "typecheck:app": "tsc --noEmit -p tsconfig.json",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
     "typecheck": "run-s -ln typecheck:*"
