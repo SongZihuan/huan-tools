@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
-const png = readFileSync('web/public/og.png');
+const png = readFileSync(new URL('../../public/og.png', import.meta.url));
 
 test('og.png 宽度为 1200', () => {
   expect(png.readUInt32BE(16)).toBe(1200);
