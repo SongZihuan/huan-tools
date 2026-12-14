@@ -1,0 +1,49 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // 后端：通过 pnpm run dev:api 启动（加载 .env.development）
+      "name": "Backend (Node)",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["run", "dev:api"],
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/**/node_modules/**"]
+    },
+    {
+      // 前端开发服务器：通过 pnpm run dev:web 启动，随调试会话一起启停/重启；就绪后自动拉起 Chrome
+      "name": "Frontend (Vite)",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["run", "dev:web"],
+      "console": "internalConsole",
+      "outputCapture": "std",
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/**/node_modules/**"],
+      "serverReadyAction": {
+        "pattern": "Local:.*(https?://\\S+)",
+        "action": "startDebugging",
+        "name": "Frontend (Chrome)"
+      }
+    },
+    {
+      // 前端浏览器：由 Frontend (Vite) 就绪后自动启动，也可单独启动附加到已运行的开发服务器
+      "name": "Frontend (Chrome)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://127.0.0.1:5173",
+      "webRoot": "${workspaceFolder}",
+      "userDataDir": "${workspaceFolder}/.vscode/.chrome-profile"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Full Stack (Backend + Frontend)",
+      "configurations": ["Backend (Node)", "Frontend (Vite)"],
+      "stopAll": true
+    }
+  ]
+}
