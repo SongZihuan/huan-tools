@@ -10,7 +10,7 @@
   "packageManager": "pnpm@12.25.1",
   "scripts": {
     "og": "pnpm --filter @huan-tools/web run og",
-    "typegen:wrangler": "wrangler types --include-main-module=false api/worker-configuration.d.ts",
+    "typegen:wrangler": "wrangler types --include-main-module=false .wrangler/worker-configuration.d.ts",
     "typegen:api": "pnpm --filter @huan-tools/api run typegen",
     "typegen:web": "pnpm --filter @huan-tools/web run typegen",
     "typegen": "run-s -ln typegen:*",

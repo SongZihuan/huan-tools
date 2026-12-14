@@ -14,7 +14,6 @@ _下列目录都是约定位置。空目录不会入库（除非放
 - `web` 前端服务，全部工具都在这里。
 - `shared` 无状态的前后端共享层（目前包含 API 契约版本常量）。
 - `tests` 项目集成测试和验收测试。
-- `scripts` 项目脚本文件（只服务于构建、打包和被测试）。
 
 ### 文档结构
 
@@ -175,8 +174,10 @@ web/app/features/image/
   - `tests` 后端集成测试。
   - `scripts` 脚本文件（只服务于构建、打包）。
   - `.env.example`：本地开发环境变量示例。
-  - `worker-configuration.d.ts`：由 `pnpm run typegen:wrangler` 生成的 Wrangler
-    类型声明。
+  - `worker-configuration.d.ts`：手写的最小 Cloudflare Worker
+    绑定类型声明（只声明本仓库实际用到的绑定/环境）。`pnpm run typegen:wrangler`
+    输出到已忽略的
+    `.wrangler/worker-configuration.d.ts`，不覆盖此手写文件、不入库。
 
 ### 核心约束
 
