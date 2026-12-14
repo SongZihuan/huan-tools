@@ -1,9 +1,9 @@
 /**
- * 用本机 Chrome 把 scripts/og/template.html 渲染成 1200×630 的分享图。
+ * 用本机 Chrome 把 web/scripts/og/template.html 渲染成 1200×630 的分享图。
  *
- * 运行：node scripts/generate-og.mjs
+ * 运行：pnpm --filter @huan-tools/web run og（或根目录 pnpm run og）
  * 需要 Google Chrome 或 Chromium。可用环境变量 CHROME_PATH 指定可执行文件。
- * 中文使用 scripts/og/fonts 里的 Noto Sans SC，不依赖系统字体。
+ * 中文使用 web/scripts/og/fonts 里的 Noto Sans SC，不依赖系统字体。
  */
 import { spawn } from 'node:child_process';
 import {
@@ -18,14 +18,15 @@ import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const template = resolve(root, 'scripts/og/template.html');
-const output = resolve(root, 'web/public/og.png');
+const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const template = resolve(webRoot, 'scripts/og/template.html');
+const output = resolve(webRoot, 'public/og.png');
 const width = 1200;
 const height = 630;
 
 const chromeCandidates = [
   process.env.CHROME_PATH,
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/usr/bin/google-chrome',
   '/usr/bin/google-chrome-stable',
   '/usr/local/bin/google-chrome',
@@ -287,8 +288,17 @@ async function main() {
     if (detail.trim()) process.stderr.write(`${detail}\n`);
     throw error;
   } finally {
+    const exited = new Promise((resolvePromise) => {
+      chrome.proc.once('exit', () => resolvePromise());
+    });
     chrome.proc.kill('SIGKILL');
-    rmSync(userDataDir, { recursive: true, force: true });
+    await withTimeout(exited, 3000, 'Chrome 退出超时').catch(() => {});
+    rmSync(userDataDir, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 100,
+    });
   }
 }
 
