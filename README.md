@@ -8,7 +8,11 @@
 
 ```shell
 pnpm install
+pnpm run dev
 pnpm run check
 pnpm test
-pnpm build
+pnpm run build
+pnpm run deploy:dry-run
+pnpm run test-all
+pnpm run og
 ```
