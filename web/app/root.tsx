@@ -2,7 +2,7 @@ import { type ReactNode, useEffect } from 'react';
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
 import { SiteFooter, SiteHeader } from '#/components/layout/index.ts';
 import { startProductAnalytics } from '#/features/analytics/index.ts';
-import { PreloadNotice } from '#/features/client/index.ts';
+import { ApiOutdatedNotice, PreloadNotice } from '#/features/client/index.ts';
 import { HeaderActions } from '#/features/header/index.ts';
 import { scheduleGoogleAnalytics } from '#/lib/analytics.ts';
 import config from '#config' with { type: 'json' };
@@ -37,6 +37,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </main>
           <SiteFooter />
         </div>
+        <ApiOutdatedNotice />
         <PreloadNotice />
         <ScrollRestoration />
         <Scripts />

@@ -5,10 +5,19 @@
  */
 import { Hono } from 'hono';
 import { type PosthogFetch, registerPosthogProxy } from './posthog/index.ts';
+import { apiVersion } from './version/index.ts';
+
+const NO_STORE = { 'cache-control': 'no-store' } as const;
 
 export function createApp(fetchUpstream?: PosthogFetch) {
   const app = new Hono();
-  app.get('/api/health', (c) => c.json({ status: 'ok' }));
+  app.use('/api/*', apiVersion);
   registerPosthogProxy(app, fetchUpstream);
-  return app;
+
+  const routes = app.get('/api/health', (c) =>
+    c.json({ status: 'ok' as const }, 200, NO_STORE),
+  );
+  return routes;
 }
+
+export type AppType = ReturnType<typeof createApp>;
