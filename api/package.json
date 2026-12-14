@@ -3,15 +3,30 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./rpc": {
+      "types": "./dist/types/app.d.ts"
+    }
+  },
   "scripts": {
-    "build": "vite build",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "dev": "node --env-file-if-exists=.env.development src/node.ts",
+    "typegen": "tsc -p tsconfig.types.json",
+    "build": "vite build && pnpm run typegen",
+    "test": "vitest run --config ../vitest.config.ts --project api",
+    "typecheck:worker": "tsc --noEmit -p tsconfig.json",
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
+    "typecheck:types": "pnpm run typegen",
+    "typecheck": "run-s -ln typecheck:*"
   },
   "dependencies": {
+    "@huan-tools/shared": "workspace:*",
     "hono": "^4.6.0"
   },
   "devDependencies": {
+    "@types/node": "^24.0.0",
+    "npm-run-all2": "^9.1.0",
     "typescript": "~6.0.3",
-    "vite": "^8.3.8"
+    "vite": "^8.3.8",
+    "vitest": "^4.0.0"
   }
 }

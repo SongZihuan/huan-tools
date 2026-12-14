@@ -18,6 +18,12 @@ export default defineConfig(({ mode }) => {
       host: env.HOST || '127.0.0.1',
       port: Number(env.PORT || 5173),
       strictPort: true,
+      proxy: {
+        '/api': {
+          target: env.BACKEND_URL || 'http://127.0.0.1:8788',
+          changeOrigin: false,
+        },
+      },
     },
   };
 });

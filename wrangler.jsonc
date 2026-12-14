@@ -8,7 +8,7 @@
   "preview_urls": true,
   "build": {
     "command": "pnpm run build",
-    "watch_dir": ["./api/src", "./web"]
+    "watch_dir": ["./api/src", "./web", "./shared"]
   },
   "assets": {
     "directory": "./web/build/client",

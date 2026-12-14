@@ -1,6 +1,7 @@
 packages:
   - web
   - api
+  - shared
 
 allowBuilds:
   core-js: false
