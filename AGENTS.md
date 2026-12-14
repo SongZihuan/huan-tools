@@ -9,8 +9,10 @@ _下列目录都是约定位置。空目录不会入库（除非放
 `.gitkeep`），所以仓库里现在可能看不到，需要时再添加。_
 
 - `.github`、`.vscode` 为共享的开发文件，本地的私有配置应被 .gitignore 忽略。
-- `api` 边缘转发层（Cloudflare Worker），只做同域转发，没有业务数据。
+- `api` 边缘转发层（Cloudflare Worker），负责 `/hz/*` 统计转发、`/api/health`
+  探活与 API 版本检查，没有业务数据。
 - `web` 前端服务，全部工具都在这里。
+- `shared` 无状态的前后端共享层（目前包含 API 契约版本常量）。
 - `tests` 项目集成测试和验收测试。
 - `scripts` 项目脚本文件（只服务于构建、打包和被测试）。
 
@@ -31,13 +33,15 @@ _下列目录都是约定位置。空目录不会入库（除非放
 
 - 所有工具纯浏览器本地运行。用户的文件和输入内容不上传服务器，不写入日志，不进入统计事件。
 - 没有账号、付费和后端数据库。
-- 工具模块（`features/<工具>/`）不发任何网络请求，不保存用户的文件和输入内容。统计请求只在 `analytics` 模块里发出。
+- 工具模块（`features/<工具>/`）不发任何网络请求，不保存用户的文件和输入内容。统计请求只在
+  `analytics` 模块里发出。
 - 新增工具走「新增一个工具模块并登记」的路径，不改已有工具和工具页模板。
 
 ## UI/UX
 
 视觉设计令牌来自 shadcn 预设 `b3FPiSzTwe`（style rhea、neutral、blue、
-lucide、Noto Sans、JetBrains Mono 标题）。不要自行编写颜色、字体等设计令牌。以真实预览页作为设计稿。
+lucide、Noto Sans、JetBrains Mono
+标题）。不要自行编写颜色、字体等设计令牌。以真实预览页作为设计稿。
 
 ### 设计原则
 
@@ -46,15 +50,16 @@ lucide、Noto Sans、JetBrains Mono 标题）。不要自行编写颜色、字�
 - 界面文案符合当前界面面向的人群，容易理解但不要过于口语化，长短适合其功能场景，不要冗余和随意造词。
 - 界面元素尽量光学对齐；有嵌套的地方，圆角同心。
 - 减少需要用户判断才能继续的交互；必须选择时，放在用户本来就要做选择的位置。按信息优先级组织页面。
-- 少用装饰性 Eyebrow（眉题）和 Overline（标题上方的小标签）。只有它提供主标题没有的分类、上下文或关键信息时才保留。层次靠字号、字重、间距和留白建立。
+- 少用装饰性 Eyebrow（眉题）和
+  Overline（标题上方的小标签）。只有它提供主标题没有的分类、上下文或关键信息时才保留。层次靠字号、字重、间距和留白建立。
 - 同一页主按钮不宜多，不混用两种按钮风格。状态提示用弹窗。
 - 输入框字号不小于 16px。iOS 下载优先用 Web Share API。
 
 ## 前端
 
 - 前端使用 Vite 打包，React Router 8 技术栈。
-- 构建时预渲染首页、各工具页、隐私政策、服务条款和 404（SSG），打包为静态资源，没有
-  SSR 运行时。工具的交互在浏览器里完成。
+- 构建时预渲染首页、各工具页、隐私政策、服务条款和
+  404（SSG），打包为静态资源，没有 SSR 运行时。工具的交互在浏览器里完成。
 - 目录结构严格划分（均在 `web/` 下）：
   - `app` 源码文件
     - `components` 无状态等纯 UI 组件，不涉及业务逻辑。
@@ -93,7 +98,8 @@ lucide、Noto Sans、JetBrains Mono 标题）。不要自行编写颜色、字�
 | `components/`      | `components/`、`lib/`                            | `features/`                |
 | `lib/`             | `lib/`                                           | `components/`、`features/` |
 
-- 业务之间的依赖是单向的：`image`、`devformat` ← `tools` ← `routes`。工具模块之间互不引用，由 `tools` 注册表统一收集。
+- 业务之间的依赖是单向的：`image`、`devformat` ← `tools` ←
+  `routes`。工具模块之间互不引用，由 `tools` 注册表统一收集。
 - 引用路径：同目录内用 `./`，跨目录用 `#/` 别名（`web/package.json` 的
   `imports`，`#/*` 指向 `web/app/`）。
 
@@ -101,11 +107,19 @@ lucide、Noto Sans、JetBrains Mono 标题）。不要自行编写颜色、字�
 
 - 纯静态站：React Router 8 在构建时预渲染页面，部署到 Workers Static
   Assets。前端静态资源不提供 `/api` 路径。
-- 工具逻辑分两层：`core/` 是不碰 DOM、不发请求的纯逻辑（解析、格式化、尺寸计算、编码），其余文件才可使用
+- 前端不引用后端运行时代码，只允许通过 `@huan-tools/api/rpc` 导入纯类型。`fetch`
+  只允许写在
+  `web/app/lib/api.ts`，工具模块（`features/image/`、`features/devformat/`）禁止调用
+  `fetch`。
+- 工具逻辑分两层：`core/` 是不碰
+  DOM、不发请求的纯逻辑（解析、格式化、尺寸计算、编码），其余文件才可使用
   Canvas、File 等浏览器接口。
-- 界面文案写在各模块自己的 `text.ts`（`as const`），不直接写在组件里。站点信息（站名、站长、导航、引流链接等）在
+- 界面文案写在各模块自己的
+  `text.ts`（`as const`），不直接写在组件里。站点信息（站名、站长、导航、引流链接等）在
   `web/config.json`。
-- 视觉只来自 shadcn 预设的令牌与 Tailwind 类名，产品代码不写 `style`。CSP 的 `style-src` 为 `'self' 'unsafe-inline'`，供组件库写入内联样式；`script-src` 保持 `'self'`。
+- 视觉只来自 shadcn 预设的令牌与 Tailwind 类名，产品代码不写 `style`。CSP 的
+  `style-src` 为 `'self' 'unsafe-inline'`，供组件库写入内联样式；`script-src`
+  保持 `'self'`。
 - `components` 和 `features` 必须用二级目录区分模块，严禁平铺。
 - 严禁直接在 `web/app` 顶层目录写新的逻辑文件，必须分类到具体位置。
 - 组件的基础文案在目录的 `text.ts` 文件，严禁混入代码。
@@ -145,21 +159,31 @@ web/app/features/image/
 
 ## 后端
 
-`api/` 只是 Cloudflare Worker 的边缘转发层，没有业务数据，也不提供 `/api` 接口。
+`api/` 是 Cloudflare Worker 边缘转发层，负责 `/hz/*` 统计转发、`/api/health`
+探活与 `/api/*` 契约版本检查，没有业务数据和数据库。
 
-- 使用 Vite 打包为单文件 Worker，减少冷启动延迟。
+- 使用 Vite 打包为单文件 Worker，减少冷启动延迟；`tsc -p tsconfig.types.json`
+  产出 `api/dist/types/app.d.ts`，通过 `@huan-tools/api/rpc`
+  提供给前端做类型推断。
 - 目录结构严格划分（均在 `api/` 下）：
   - `src` 源码
-    - 各功能的模块，以二级目录形式组成。
-    - `app.ts`：服务组装入口。
-    - `worker.ts` 无状态的 Cloudflare Workers 对 `app.ts` 的入口封装。
+    - 各功能的模块，以二级目录形式组成（`posthog/`、`version/`）。
+    - `app.ts`：服务组装入口，链式注册路由并导出 `AppType`。
+    - `node.ts`：无状态的本地 Node HTTP 服务对 `app.ts` 的入口封装（用于
+      `pnpm run dev:api` 本地调试）。
+    - `worker.ts`：无状态的 Cloudflare Workers 对 `app.ts` 的入口封装。
   - `tests` 后端集成测试。
   - `scripts` 脚本文件（只服务于构建、打包）。
+  - `.env.example`：本地开发环境变量示例。
+  - `worker-configuration.d.ts`：由 `pnpm run typegen:wrangler` 生成的 Wrangler
+    类型声明。
 
 ### 核心约束
 
-- 无状态，不保存任何数据，不读取请求正文。
-- 只转发 `/hz/*` 到统计服务，不放行其他外部域名。
+- 无状态，不保存任何数据，不读取业务请求正文。
+- `/api/*` 经过 `version` 中间件校验 `X-Api-Version`（未携带或与
+  `shared/api-version.ts` 一致时放行，不一致返回 409 `api_outdated`）。
+- 只转发 `/hz/*` 到统计服务，不放行其他外部域名，且不被 API 版本中间件拦截。
 - 密钥不进仓库、issue、PR 和日志。
 
 ## 模块化开发原则
@@ -207,7 +231,8 @@ web/app/features/image/
 
 ## 测试原则
 
-测试用 Vitest。`biome` 和 `typescript` 的类型检查不属于测试，而属于代码质量的静态检查。
+测试用 Vitest。`biome` 和 `typescript`
+的类型检查不属于测试，而属于代码质量的静态检查。
 
 ### 写测试
 
@@ -216,8 +241,10 @@ web/app/features/image/
   `deepEqual`。
 - 文案和模块 `text.ts` 的同一常量比较。
 - 次数、尺寸上限、默认质量从导出的常量或配置读取。计算终值这类规格可以锁具体数字，因为改它们就应该让测试失败。
-- 每个用例自备时钟。不用 `Date.now()`，不在多个 `test` 之间改同一个时钟或客户端。
-- 工作流和配置文件只断言语义：分支、权限、密钥来源、是否部署。不锁缩进和整文件逐行相等。用依赖 `yaml` 解析，不手写 YAML 解析器。
+- 每个用例自备时钟。不用 `Date.now()`，不在多个 `test`
+  之间改同一个时钟或客户端。
+- 工作流和配置文件只断言语义：分支、权限、密钥来源、是否部署。不锁缩进和整文件逐行相等。用依赖
+  `yaml` 解析，不手写 YAML 解析器。
 - 不为覆盖率补测试。
 - 工具模块的 `core/` 必须有就近单元测试。有测试保证工具模块不引用网络接口。
 
@@ -243,15 +270,18 @@ web/app/features/image/
 - `main` 禁止强推和删除，必须处理 PR 评论，不开自动合并。
 - PR 使用 rebase merge。仓库开启合并后自动删除分支。
 - 功能分支 rebase 之后使用 `git push --force-with-lease`。
-- 提交身份：`user.name` 为 `Song, Zihuan`，`user.email` 为 `songzihuan@song-zh.com`。
+- 提交身份：`user.name` 为 `Song, Zihuan`，`user.email` 为
+  `songzihuan@song-zh.com`。
 - 本地 checkpoint 提交使用 `backlog: checkpoint #n`。推送前 rebase 压掉。
-- AI 审查固定使用 Bugbot，所有 PR（含文档）每次推送自动审查。本文件和 [ARCHITECTURE.md](ARCHITECTURE.md) 高于 Bugbot 规则。
+- AI 审查固定使用 Bugbot，所有 PR（含文档）每次推送自动审查。本文件和
+  [ARCHITECTURE.md](ARCHITECTURE.md) 高于 Bugbot 规则。
 
 ## 项目部署
 
 项目部署在 Cloudflare，只用免费额度。构建和部署使用 GitHub Actions。
 
-- 目标为 `main` 的 PR（含草稿）以及推送到 `main` 时运行检查、测试和构建，不部署。
+- 目标为 `main` 的 PR（含草稿）以及推送到 `main`
+  时运行检查、测试和构建，不部署。
 - 只有 Open 的非草稿 PR 部署预览。关闭、合并或转回草稿时下线。
 - 推送 `v*` tag 时部署生产。打生产 tag 前默认先问维护者。
 - 部署声明（含 `custom_domain`）只写在 `wrangler.jsonc`。
@@ -260,24 +290,24 @@ web/app/features/image/
 
 ## 提交前验收
 
-代码在提交前通过质量检查、测试和构建。
+代码在提交前通过质量检查、测试、构建与部署 dry-run（可用 `pnpm run test-all`
+串行执行）。
 
 ```shell
-# 质量检查
+# 类型生成（变更 wrangler.jsonc、API 路由或 React Router 路由后执行）
+pnpm run typegen
+
+# 质量检查（Biome + 分层 tsc）
 # 如果出于可读性使用了 biome-ignore，必须报告用户，并在 PR 说明
 pnpm run check
 
-# 测试
+# 测试（Vitest：先构建 web，再依次运行 test:web / test:api / test:tests）
 # 失败若是因为测试锁了无关细节，必须报告用户，并在 PR 说明，不擅自改测试
 pnpm test
 
-# 构建
-pnpm build
-```
+# 构建（web + api 单文件 Worker 与 RPC 声明）
+pnpm run build
 
-涉及部署流程变更时，用 dry-run 检查顶层配置，并在 PR 汇报。不要去掉 `--dry-run`。
-
-```shell
-# 只覆盖 release 使用的顶层配置，不覆盖 preview 的 previews 配置
-pnpm exec wrangler deploy --dry-run --env=""
+# 部署配置 dry-run（只覆盖 release 使用的顶层配置，不覆盖 preview 的 previews 配置）
+pnpm run deploy:dry-run
 ```
