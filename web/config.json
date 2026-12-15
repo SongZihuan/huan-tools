@@ -20,12 +20,14 @@
     },
     "links": [
       { "label": "代码小桓", "href": "https://song-zh.com" },
+      { "label": "GitHub", "href": "https://github.com/SongZihuan" },
+      { "label": "X", "href": "https://x.com/songzihuan0630" }
+    ],
+    "footerOnlyLinks": [
       {
         "label": "App 官网生成器",
         "href": "https://applaunch.song-zh.com/?utm_source=huan-tools&utm_medium=referral"
-      },
-      { "label": "GitHub", "href": "https://github.com/SongZihuan" },
-      { "label": "X", "href": "https://x.com/songzihuan0630" }
+      }
     ]
   }
 }

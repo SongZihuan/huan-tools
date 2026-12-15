@@ -12,13 +12,10 @@ test('站长主页链接文案是代码小桓', () => {
   expect(linkForHost(config.site.links, 'song-zh.com')?.label).toBe('代码小桓');
 });
 
-test('App 官网生成器链接指向带来源标记的首页', () => {
-  const link = config.site.links.find(
-    ({ label }) => label === 'App 官网生成器',
-  );
-  expect(link?.href).toBe(
-    'https://applaunch.song-zh.com/?utm_source=huan-tools&utm_medium=referral',
-  );
+test('App 官网生成器不在工具页推荐链接中', () => {
+  expect(
+    config.site.links.some(({ label }) => label === 'App 官网生成器'),
+  ).toBe(false);
 });
 
 test('www 主机名与 song-zh.com 视为同一条', () => {
