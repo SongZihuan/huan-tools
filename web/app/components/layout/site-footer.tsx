@@ -1,6 +1,10 @@
 import { Link } from 'react-router';
 import config from '#config' with { type: 'json' };
 
+const footerLinks = config.site.links.flatMap((link, index) =>
+  index === 0 ? [link, ...config.site.footerOnlyLinks] : [link],
+);
+
 export function SiteFooter() {
   return (
     <footer className="border-border bg-background mt-auto border-t">
@@ -19,7 +23,7 @@ export function SiteFooter() {
           </nav>
         </div>
         <nav className="flex flex-wrap gap-4">
-          {config.site.links.map((link) => (
+          {footerLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
