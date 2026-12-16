@@ -213,17 +213,47 @@ describe('外链在 SDK 就绪前立刻送出', () => {
     expect(captured).toEqual([]);
   });
 
-  test('未加载时把 target 交给 deliverOutbound', () => {
-    const delivered: string[] = [];
+  test('未加载时把已校验的 target 与 placement 交给 deliverOutbound', () => {
+    const delivered: { target: string; placement?: string }[] = [];
     const analytics = createProductAnalytics({
       token: 'phc_test',
       hostname: HOST,
       schedule: (run) => run(),
-      deliverOutbound: (target) => delivered.push(target),
+      deliverOutbound: (target, placement) => {
+        delivered.push({ target, placement });
+      },
       load: async () => ({ capture: () => {} }),
     });
-    analytics.track('outbound_clicked', { target: 'github' });
-    expect(delivered[0]).toBe('github');
+    analytics.track('outbound_clicked', {
+      target: 'applaunch',
+      placement: 'header',
+    });
+    expect(delivered[0]).toEqual({
+      target: 'applaunch',
+      placement: 'header',
+    });
+  });
+
+  test('SDK 事件包含 target 与 placement', async () => {
+    let properties: Record<string, unknown> | undefined;
+    const analytics = createProductAnalytics({
+      token: 'phc_test',
+      hostname: HOST,
+      schedule: (run) => run(),
+      load: async () => ({
+        capture: (_name, capturedProperties) => {
+          properties = capturedProperties;
+        },
+      }),
+    });
+    analytics.track('outbound_clicked', {
+      target: 'applaunch',
+      placement: 'discover',
+    });
+    analytics.start();
+    await Promise.resolve();
+    expect(properties?.target).toBe('applaunch');
+    expect(properties?.placement).toBe('discover');
   });
 
   test('localhost 不调用 deliverOutbound', () => {

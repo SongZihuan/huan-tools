@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import { Button } from '#/components/ui/button.tsx';
 import { SHARE_COPY_FEEDBACK_MS, sharePage } from '#/lib/share-page.ts';
-import { linkForHost } from '#/lib/site-link.ts';
+import { linkForHost, withReferralTracking } from '#/lib/site-link.ts';
 import config from '#config' with { type: 'json' };
 import {
   acceptShareNotice,
@@ -32,7 +32,14 @@ function AuthorHomeLink() {
       variant="ghost"
       size="sm"
       aria-label={link.label}
-      render={<a href={link.href} target="_blank" rel="noopener noreferrer" />}
+      render={
+        <a
+          href={withReferralTracking(link.href, 'header')}
+          data-outbound-placement="header"
+          target="_blank"
+          rel="noopener"
+        />
+      }
     >
       <ArrowUpRight aria-hidden />
       <span aria-hidden className="max-sm:sr-only">
