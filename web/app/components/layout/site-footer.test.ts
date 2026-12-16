@@ -10,8 +10,17 @@ function renderInRouter(element: ReactNode): string {
   return renderToStaticMarkup(createElement(MemoryRouter, null, element));
 }
 
-function appLaunchAnchor(markup: string): string | undefined {
-  return markup.match(/<a\b[^>]*>App 官网生成器<\/a>/)?.[0];
+function appLaunchAnchor(
+  markup: string,
+  placement?: string,
+): string | undefined {
+  return markup
+    .match(/<a\b[^>]*>App 官网生成器<\/a>/g)
+    ?.find((anchor) =>
+      placement
+        ? anchor.includes(`data-outbound-placement="${placement}"`)
+        : true,
+    );
 }
 
 test('页脚 App 官网生成器链接指向带来源标记的首页', () => {
@@ -53,14 +62,28 @@ test('页脚 App 官网生成器链接标记 footer placement', () => {
   expect(appLaunchAnchor(markup)).toContain('data-outbound-placement="footer"');
 });
 
-test('工具页发现更多区域不显示 App 官网生成器', () => {
+test('工具页发现区域 App 官网生成器带来源参数', () => {
   const imageTool = tools.find((tool) => tool.id === 'image');
   if (!imageTool) throw new Error('The image tool is required for this test.');
 
   const toolPageProps = { tool: imageTool, children: createElement('div') };
   const markup = renderInRouter(createElement(ToolPage, toolPageProps));
+  const appLaunchLink = appLaunchAnchor(markup, 'discover');
 
-  expect(markup).not.toContain('App 官网生成器');
+  expect(appLaunchLink).toContain(
+    'href="https://applaunch.song-zh.com/?utm_source=huan-tools&amp;utm_medium=referral"',
+  );
+});
+
+test('工具页发现区域 App 官网生成器链接标记 discover placement', () => {
+  const imageTool = tools.find((tool) => tool.id === 'image');
+  if (!imageTool) throw new Error('The image tool is required for this test.');
+
+  const toolPageProps = { tool: imageTool, children: createElement('div') };
+  const markup = renderInRouter(createElement(ToolPage, toolPageProps));
+  const appLaunchLink = appLaunchAnchor(markup, 'discover');
+
+  expect(appLaunchLink).toContain('data-outbound-placement="discover"');
 });
 
 test('工具页发现区域主站链接带 discover 来源和 placement', () => {
@@ -69,7 +92,9 @@ test('工具页发现区域主站链接带 discover 来源和 placement', () => 
 
   const toolPageProps = { tool: imageTool, children: createElement('div') };
   const markup = renderInRouter(createElement(ToolPage, toolPageProps));
-  const ownerLink = markup.match(/<a\b[^>]*>代码小桓<\/a>/)?.[0];
+  const ownerLink = markup
+    .match(/<a\b[^>]*>主站<\/a>/g)
+    ?.find((anchor) => anchor.includes('data-outbound-placement="discover"'));
 
   expect(ownerLink).toContain(
     'href="https://song-zh.com/?utm_source=huan-tools&amp;utm_medium=referral&amp;utm_content=discover"',

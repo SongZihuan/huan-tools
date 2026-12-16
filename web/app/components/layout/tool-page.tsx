@@ -7,8 +7,9 @@ import {
   type ToolDefinition,
   toolPath,
 } from '#/features/tools/index.ts';
-import { withReferralTracking } from '#/lib/site-link.ts';
+import { linkForHost, withReferralTracking } from '#/lib/site-link.ts';
 import config from '#config' with { type: 'json' };
+import { AuthorCard } from './author-card.tsx';
 import { layoutText } from './text.ts';
 
 export function ToolPage({
@@ -32,6 +33,9 @@ export function ToolPage({
         <p className="text-sm">{layoutText.localProcessing}</p>
       </header>
       <div className="mt-10 sm:mt-12">{children}</div>
+      <div className="mt-16 sm:mt-24">
+        <AuthorCard />
+      </div>
       <DiscoverBand tool={tool} />
     </article>
   );
@@ -39,6 +43,8 @@ export function ToolPage({
 
 function DiscoverBand({ tool }: { tool: ToolDefinition }) {
   const next = nextTool(tool);
+  const mainSiteLink = linkForHost(config.site.links, 'song-zh.com');
+  const discoverLinks = [...config.site.links, ...config.site.footerOnlyLinks];
   return (
     <section aria-labelledby="discover-more" className="mt-16 sm:mt-24">
       <div className="bg-primary text-primary-foreground flex flex-col items-center gap-6 rounded-2xl px-6 py-12 text-center sm:px-12 sm:py-16">
@@ -66,11 +72,15 @@ function DiscoverBand({ tool }: { tool: ToolDefinition }) {
             </Button>
           ) : null}
           <DiscoverLink href="/" label={layoutText.allTools} />
-          {config.site.links.map((link) => (
+          {discoverLinks.map((link) => (
             <DiscoverLink
               key={link.href}
               href={withReferralTracking(link.href, 'discover')}
-              label={link.label}
+              label={
+                link.href === mainSiteLink?.href
+                  ? layoutText.mainSite
+                  : link.label
+              }
               placement="discover"
             />
           ))}

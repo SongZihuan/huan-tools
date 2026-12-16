@@ -1,4 +1,4 @@
-type ReferralPlacement = 'discover' | 'footer' | 'header';
+type ReferralPlacement = 'author_card' | 'discover' | 'footer' | 'header';
 
 /**
  * 依赖输入：带标签和地址的链接列表，以及要匹配的主机名。

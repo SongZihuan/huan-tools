@@ -1,7 +1,7 @@
 import { Accordion } from '@base-ui/react/accordion';
 import { ChevronDown, Search } from 'lucide-react';
 import { useState } from 'react';
-import { ToolLinkCard } from '#/components/layout/index.ts';
+import { AuthorCard, ToolLinkCard } from '#/components/layout/index.ts';
 import { Input } from '#/components/ui/input.tsx';
 import { toolPath, toolsMatching } from '#/features/tools/index.ts';
 import { homePublicPage, pageMeta, webSiteJsonLd } from '#/lib/site-meta.ts';
@@ -54,6 +54,7 @@ export default function Home() {
         </p>
       )}
       <FaqSection />
+      <AuthorCard />
     </div>
   );
 }
