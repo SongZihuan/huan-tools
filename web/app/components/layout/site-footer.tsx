@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { withReferralTracking } from '#/lib/site-link.ts';
 import config from '#config' with { type: 'json' };
 
 const footerLinks = config.site.links.flatMap((link, index) =>
@@ -26,7 +27,8 @@ export function SiteFooter() {
           {footerLinks.map((link) => (
             <a
               key={link.href}
-              href={link.href}
+              href={withReferralTracking(link.href, 'footer')}
+              data-outbound-placement="footer"
               className="text-muted-foreground text-sm"
             >
               {link.label}

@@ -1,3 +1,5 @@
+type ReferralPlacement = 'discover' | 'footer' | 'header';
+
 /**
  * 依赖输入：带标签和地址的链接列表，以及要匹配的主机名。
  * 目标输出：主机名一致的那一条链接。
@@ -10,6 +12,18 @@ export function linkForHost(
 ): { label: string; href: string } | undefined {
   const wanted = bareHost(host);
   return links.find((link) => hostOf(link.href) === wanted);
+}
+
+export function withReferralTracking(
+  href: string,
+  placement: ReferralPlacement,
+): string {
+  if (hostOf(href) !== 'song-zh.com') return href;
+  const url = new URL(href);
+  url.searchParams.set('utm_source', 'huan-tools');
+  url.searchParams.set('utm_medium', 'referral');
+  url.searchParams.set('utm_content', placement);
+  return url.toString();
 }
 
 function hostOf(href: string): string | null {

@@ -1,11 +1,12 @@
 /**
  * 依赖输入：文档上的链接点击。
- * 目标输出：站外引流目标 song_zh、github 或 x。
- * 任务边界：只看主机名。不读取、不回传链接路径、查询或锚点。
+ * 目标输出：站外目标及可选的已知链接位置。
+ * 任务边界：只读取主机名和位置标记。不读取、不回传链接路径、查询或锚点。
  */
-import type { OutboundTarget } from './events.ts';
+import type { OutboundPlacement, OutboundTarget } from './events.ts';
 
 const OUTBOUND_HOSTS: Record<string, OutboundTarget> = {
+  'applaunch.song-zh.com': 'applaunch',
   'github.com': 'github',
   'song-zh.com': 'song_zh',
   'twitter.com': 'x',
@@ -36,22 +37,40 @@ export function outboundTarget(href: string): OutboundTarget | null {
   return OUTBOUND_HOSTS[host] ?? null;
 }
 
-function anchorHref(target: EventTarget | null): string | null {
-  const node = target as ClickNode | null;
-  const anchor = node?.closest?.('a');
-  return anchor?.getAttribute?.('href') ?? null;
+function outboundPlacement(
+  value: string | null,
+): OutboundPlacement | undefined {
+  if (
+    value === 'author_card' ||
+    value === 'discover' ||
+    value === 'footer' ||
+    value === 'header'
+  ) {
+    return value;
+  }
+  return undefined;
 }
 
 /** 监听文档点击。返回的函数用于卸载。 */
 export function bindOutboundClicks(
-  onClick: (target: OutboundTarget) => void,
+  onClick: (target: OutboundTarget, placement?: OutboundPlacement) => void,
   root: ClickRoot = document,
 ): () => void {
   const handle = (event: Event) => {
-    const href = anchorHref(event.target);
+    const node = event.target as ClickNode | null;
+    const anchor = node?.closest?.('a');
+    const href = anchor?.getAttribute?.('href');
     if (!href) return;
     const target = outboundTarget(href);
-    if (target) onClick(target);
+    if (!target) return;
+    const placement = outboundPlacement(
+      anchor.getAttribute?.('data-outbound-placement') ??
+        node
+          ?.closest?.('[data-outbound-placement]')
+          ?.getAttribute?.('data-outbound-placement') ??
+        null,
+    );
+    onClick(target, placement);
   };
   root.addEventListener('click', handle);
   return () => root.removeEventListener('click', handle);

@@ -12,6 +12,20 @@ test('外链载荷只带 target', () => {
   expect(JSON.parse(body).properties.target).toBe('song_zh');
 });
 
+test('外链载荷包含已知 placement 且不包含链接地址', () => {
+  const body = outboundCaptureBody(
+    'phc_test',
+    'applaunch',
+    AT,
+    'distinct-1',
+    'footer',
+  );
+  const properties = JSON.parse(body).properties;
+  expect(properties.target).toBe('applaunch');
+  expect(properties.placement).toBe('footer');
+  expect(body.includes('applaunch.song-zh.com')).toBe(false);
+});
+
 test('外链载荷不含页面地址', () => {
   const body = outboundCaptureBody('phc_test', 'github', AT, 'distinct-1');
   expect(body.includes('http')).toBe(false);
@@ -31,6 +45,7 @@ test('sendBeacon 发往同域 /hz/capture/', () => {
     },
     AT,
     'distinct-1',
+    'discover',
   );
   expect(sent).toBe(`https://tools.song-zh.com${OUTBOUND_CAPTURE_PATH}`);
 });

@@ -47,14 +47,25 @@ export type ProcessedAction =
 
 export type DownloadKind = 'single' | 'zip' | 'copy';
 
-export type OutboundTarget = 'song_zh' | 'github' | 'x';
+export type OutboundTarget = 'applaunch' | 'song_zh' | 'github' | 'x';
+
+export type OutboundPlacement =
+  | 'author_card'
+  | 'discover'
+  | 'footer'
+  | 'header';
+
+type OutboundEventProperties = {
+  target: OutboundTarget;
+  placement?: OutboundPlacement;
+};
 
 /** 事件名到属性的映射。属性里没有文件名、输入、搜索词或处理结果。 */
 export type AnalyticsEventMap = {
   tool_opened: { tool: ToolName };
   tool_processed: { tool: ToolName; action: ProcessedAction };
   tool_downloaded: { tool: ToolName; kind: DownloadKind };
-  outbound_clicked: { target: OutboundTarget };
+  outbound_clicked: OutboundEventProperties;
 };
 
 export type AnalyticsEventName = keyof AnalyticsEventMap;
@@ -73,7 +84,10 @@ export type ProductAnalyticsDeps = {
   readonly load: () => Promise<CaptureClient>;
   readonly schedule: (run: () => void) => void;
   readonly now?: () => Date;
-  readonly deliverOutbound?: (target: OutboundTarget) => void;
+  readonly deliverOutbound?: (
+    target: OutboundTarget,
+    placement?: OutboundPlacement,
+  ) => void;
 };
 
 export type ProductAnalytics = {
@@ -133,20 +147,41 @@ function deliverIfOutbound(
   name: AnalyticsEventName,
   props: object,
   client: CaptureClient | null,
-  deliver: ((target: OutboundTarget) => void) | undefined,
+  deliver:
+    | ((target: OutboundTarget, placement?: OutboundPlacement) => void)
+    | undefined,
 ): boolean {
   if (client || name !== 'outbound_clicked' || !deliver) return false;
-  const target = outboundTargetOf(props);
-  if (target) deliver(target);
+  const outbound = outboundPropertiesOf(props);
+  if (outbound) deliver(outbound.target, outbound.placement);
   return true;
 }
 
-function outboundTargetOf(props: object): OutboundTarget | null {
+function outboundPropertiesOf(props: object): OutboundEventProperties | null {
   if (!('target' in props)) return null;
   const target = props.target;
-  if (target === 'song_zh' || target === 'github' || target === 'x')
-    return target;
-  return null;
+  if (
+    target !== 'applaunch' &&
+    target !== 'song_zh' &&
+    target !== 'github' &&
+    target !== 'x'
+  ) {
+    return null;
+  }
+  const outbound: OutboundEventProperties = { target };
+  if ('placement' in props && isOutboundPlacement(props.placement)) {
+    outbound.placement = props.placement;
+  }
+  return outbound;
+}
+
+function isOutboundPlacement(value: unknown): value is OutboundPlacement {
+  return (
+    value === 'author_card' ||
+    value === 'discover' ||
+    value === 'footer' ||
+    value === 'header'
+  );
 }
 
 function redactUrlProperties(
@@ -212,12 +247,33 @@ export function createProductAnalytics(
     if (queue.length > ANALYTICS_QUEUE_LIMIT) queue.shift();
   };
 
+  const trackOutbound = (props: object) => {
+    const outbound = outboundPropertiesOf(props);
+    if (!outbound) return;
+    if (
+      deliverIfOutbound(
+        'outbound_clicked',
+        outbound,
+        client,
+        deps.deliverOutbound,
+      )
+    ) {
+      return;
+    }
+    enqueue({
+      name: 'outbound_clicked',
+      properties: sanitizeEventProperties(outbound),
+      at: (deps.now ?? (() => new Date()))(),
+    });
+  };
+
   return {
     enabled,
     track(name, props) {
       if (!enabled) return;
       try {
-        if (deliverIfOutbound(name, props, client, deps.deliverOutbound)) {
+        if (name === 'outbound_clicked') {
+          trackOutbound(props);
           return;
         }
         enqueue({

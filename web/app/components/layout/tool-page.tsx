@@ -7,6 +7,7 @@ import {
   type ToolDefinition,
   toolPath,
 } from '#/features/tools/index.ts';
+import { withReferralTracking } from '#/lib/site-link.ts';
 import config from '#config' with { type: 'json' };
 import { layoutText } from './text.ts';
 
@@ -66,7 +67,12 @@ function DiscoverBand({ tool }: { tool: ToolDefinition }) {
           ) : null}
           <DiscoverLink href="/" label={layoutText.allTools} />
           {config.site.links.map((link) => (
-            <DiscoverLink key={link.href} href={link.href} label={link.label} />
+            <DiscoverLink
+              key={link.href}
+              href={withReferralTracking(link.href, 'discover')}
+              label={link.label}
+              placement="discover"
+            />
           ))}
         </div>
       </div>
@@ -74,7 +80,15 @@ function DiscoverBand({ tool }: { tool: ToolDefinition }) {
   );
 }
 
-function DiscoverLink({ href, label }: { href: string; label: string }) {
+function DiscoverLink({
+  href,
+  label,
+  placement,
+}: {
+  href: string;
+  label: string;
+  placement?: 'discover';
+}) {
   const className =
     'border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground';
   if (href.startsWith('/')) {
@@ -96,7 +110,7 @@ function DiscoverLink({ href, label }: { href: string; label: string }) {
       variant="outline"
       size="lg"
       className={className}
-      render={<a href={href} />}
+      render={<a href={href} data-outbound-placement={placement} />}
     >
       {label}
     </Button>

@@ -33,8 +33,16 @@ function current(): ProductAnalytics {
     schedule(run) {
       scheduleIdle(window, run);
     },
-    deliverOutbound(target) {
-      deliverOutboundClick(token, target, window.location.origin, navigator);
+    deliverOutbound(target, placement) {
+      deliverOutboundClick(
+        token,
+        target,
+        window.location.origin,
+        navigator,
+        undefined,
+        undefined,
+        placement,
+      );
     },
   });
   return bound;
@@ -48,8 +56,8 @@ export function startProductAnalytics(): () => void {
     // 统计出错不能影响页面。
   }
   try {
-    return bindOutboundClicks((target) => {
-      track('outbound_clicked', { target });
+    return bindOutboundClicks((target, placement) => {
+      track('outbound_clicked', { target, placement });
     });
   } catch {
     return () => {};
