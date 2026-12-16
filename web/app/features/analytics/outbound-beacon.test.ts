@@ -12,7 +12,7 @@ test('外链载荷只带 target', () => {
   expect(JSON.parse(body).properties.target).toBe('song_zh');
 });
 
-test('外链载荷包含已知 placement 且不包含链接地址', () => {
+test('外链载荷只包含 target 与 placement', () => {
   const body = outboundCaptureBody(
     'phc_test',
     'applaunch',
@@ -23,7 +23,7 @@ test('外链载荷包含已知 placement 且不包含链接地址', () => {
   const properties = JSON.parse(body).properties;
   expect(properties.target).toBe('applaunch');
   expect(properties.placement).toBe('footer');
-  expect(body.includes('applaunch.song-zh.com')).toBe(false);
+  expect(Object.keys(properties)).toHaveLength(2);
 });
 
 test('外链载荷不含页面地址', () => {
