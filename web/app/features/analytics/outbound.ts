@@ -59,7 +59,8 @@ export function bindOutboundClicks(
   const handle = (event: Event) => {
     const node = event.target as ClickNode | null;
     const anchor = node?.closest?.('a');
-    const href = anchor?.getAttribute?.('href');
+    if (!anchor) return;
+    const href = anchor.getAttribute?.('href');
     if (!href) return;
     const target = outboundTarget(href);
     if (!target) return;
