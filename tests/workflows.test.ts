@@ -122,12 +122,90 @@ test('回滚只在手动输入 rollback 时执行 wrangler rollback', () => {
   );
 });
 
-test('四条工作流都固定东八区', () => {
+test('main 预览在推送 main 时触发', () => {
+  expect(readWorkflow('main-preview.yml').on).toMatchObject({
+    push: { branches: ['main'] },
+  });
+});
+
+test('main 预览的内容权限为只读', () => {
+  expect(readWorkflow('main-preview.yml').permissions).toMatchObject({
+    contents: 'read',
+  });
+});
+
+test('main 预览复用检查工作流', () => {
+  expect(job(readWorkflow('main-preview.yml'), 'test').uses).toBe(
+    './.github/workflows/test.yml',
+  );
+});
+
+test('main 预览上传带 main 别名的版本', () => {
+  const steps = job(readWorkflow('main-preview.yml'), 'upload').steps as {
+    run?: string;
+  }[];
+  expect(
+    steps.some((step) =>
+      step.run?.includes('wrangler versions upload --preview-alias main'),
+    ),
+  ).toBe(true);
+});
+
+test('main 预览不执行 wrangler deploy', () => {
+  const steps = job(readWorkflow('main-preview.yml'), 'upload').steps as {
+    run?: string;
+  }[];
+  const runs = steps.map((step) => step.run ?? '').join('\n');
+  expect(runs).not.toContain('wrangler deploy');
+});
+
+test('main 预览的账号 ID 只读取仓库变量，不带默认值', () => {
+  const accountId = String(
+    (readWorkflow('main-preview.yml').env as { CLOUDFLARE_ACCOUNT_ID: string })
+      .CLOUDFLARE_ACCOUNT_ID,
+  );
+  const accountRef = ['$', '{{ vars.CLOUDFLARE_ACCOUNT_ID }}'].join('');
+  expect(accountId).toBe(accountRef);
+});
+
+test('main 预览缺少账号变量时失败并给出错误', () => {
+  const steps = job(readWorkflow('main-preview.yml'), 'upload').steps as {
+    run?: string;
+  }[];
+  const check = steps.find((step) =>
+    step.run?.includes('CLOUDFLARE_ACCOUNT_ID'),
+  );
+  expect(check?.run).toContain('未配置仓库变量 CLOUDFLARE_ACCOUNT_ID');
+  expect(check?.run).toContain('exit 1');
+});
+
+test('main 预览构建设置禁止收录', () => {
+  expect(readWorkflow('main-preview.yml').env).toMatchObject({
+    SITE_NOINDEX: '1',
+  });
+});
+
+test('main 预览的 Cloudflare 密钥只从 Secret 读取', () => {
+  const steps = job(readWorkflow('main-preview.yml'), 'upload').steps as {
+    env?: Record<string, string>;
+  }[];
+  const tokenUses = steps.flatMap((step) => Object.values(step.env ?? {}));
+  const secretRef = ['$', '{{ secrets.CLOUDFLARE_API_TOKEN }}'].join('');
+  expect(tokenUses).toContain(secretRef);
+});
+
+test('main 预览不修改 Secret', () => {
+  const text = JSON.stringify(readWorkflow('main-preview.yml'));
+  expect(text).not.toContain('wrangler secret put');
+});
+
+test('五条工作流都固定东八区', () => {
   for (const name of [
     'test.yml',
     'preview.yml',
     'release.yml',
     'rollback.yml',
+    'main-preview.yml',
   ]) {
     expect(readWorkflow(name).env).toMatchObject({ TZ: 'Asia/Shanghai' });
   }
