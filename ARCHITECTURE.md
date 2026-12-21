@@ -190,7 +190,8 @@ Analytics 由 `song-zh.com` 区域自动注入，代码里不重复加脚本。�
   做无状态封装。`app.ts` 组装中间件、转发路由与探活路由。
 - 响应头与 CSP 由构建期生成的 `_headers` 提供。`style-src` 为
   `'self' 'unsafe-inline'`，`script-src` 保持 `'self'`。`connect-src`
-  只放行本站和统计服务，不放行其他域名。
+  只放行本站和统计服务，不放行其他域名。`/_h/*` 使用一年 `immutable`
+  长缓存，其余路径为 `no-cache`。
 
 ## SEO 与分享
 
@@ -230,7 +231,7 @@ Analytics 由 `song-zh.com` 区域自动注入，代码里不重复加脚本。�
 │  ├─ scripts/
 │  │  ├─ generate-og.mjs        # 渲染全站 OG 分享图
 │  │  ├─ og/                    # 模板、Noto Sans SC 字体与尺寸测试
-│  │  └─ build/                 # 404 归位、_headers、_redirects、robots、sitemap
+│  │  └─ build/                 # 404 归位、哈希目录校验、_headers、_redirects、robots、sitemap
 │  ├─ config.json
 │  ├─ .env.example
 │  └─ package.json、tsconfig.json、tsconfig.node.json、vite.config.ts、react-router.config.ts
@@ -262,8 +263,11 @@ Analytics 由 `song-zh.com` 区域自动注入，代码里不重复加脚本。�
 - `api/dist/index.js`：`api/src/worker.ts` 由 Vite 打包成的单文件
   Worker。`wrangler.jsonc` 以 `main` 加 `no_bundle` 原样上传。
 
-只有带内容哈希的资源使用长缓存，页面 `Cache-Control` 为 `no-cache`。没有
-D1、KV、R2 和 Service Binding，只用 Cloudflare 免费额度。
+带内容哈希的构建产物写入 `/_h/`，`_headers` 用一条 `/_h/*` 规则设置
+`Cache-Control: public, max-age=31536000, immutable`。构建会校验 `/_h/`
+内没有未哈希文件，哈希文件也不落在该目录之外。页面与其他静态文件的
+`Cache-Control` 为 `no-cache`。没有 D1、KV、R2 和 Service Binding，只用
+Cloudflare 免费额度。
 
 部署由 GitHub Actions 驱动。工作流内 `TZ=Asia/Shanghai`。
 
