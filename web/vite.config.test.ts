@@ -36,6 +36,17 @@ test('未设置 BACKEND_URL、HOST 与 PORT 时代理目标为 http://127.0.0.1:
   expect(apiProxyTarget({})).toBe('http://127.0.0.1:8788');
 });
 
+test('api/.env 中 export PORT=9000 # comment 解析为 9000', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'api-env-'));
+  writeFileSync(join(dir, '.env'), 'export PORT=9000 # comment\n');
+
+  try {
+    expect(loadApiListenEnv(dir, 'development').PORT).toBe('9000');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('process.env.PORT 不会覆盖 api/.env 的端口', () => {
   const dir = mkdtempSync(join(tmpdir(), 'api-env-'));
   const previousPort = process.env.PORT;
