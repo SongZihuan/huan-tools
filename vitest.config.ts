@@ -11,7 +11,7 @@ export default defineConfig({
         test: {
           name: 'web:app',
           root: rootDir('./web'),
-          include: ['app/**/*.test.ts'],
+          include: ['app/**/*.test.ts', 'vite.config.test.ts'],
           environment: 'node',
         },
       },
