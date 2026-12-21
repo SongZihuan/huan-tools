@@ -1,7 +1,7 @@
 # 推送到 main 后上传 Cloudflare Worker 版本，并挂上持久预览别名 main。
 # 先复用检查工作流，再执行 wrangler versions upload --preview-alias main。
 # 不执行 wrangler deploy，不切换生产流量。
-# 上传前用 git ls-remote origin refs/heads/main 确认当前提交仍是 main 最新提交。
+# 上传前通过 GitHub API 查询 main 最新提交，确认当前提交仍是 main 最新提交。
 # 若已被更新提交超越，跳过上传，避免重跑旧作业把 main 预览回退到老提交。
 # versions upload 不写入 preview_urls。别名 URL 依赖 Version URLs 已开启：
 # wrangler.jsonc 已设置 preview_urls: true，且当前 Worker 已开启该设置。
@@ -60,9 +60,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          git config --local "http.https://github.com/.extraheader" "AUTHORIZATION: bearer ${GITHUB_TOKEN}"
-          tip="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
-          git config --local --unset-all "http.https://github.com/.extraheader" || true
+          tip="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')"
           if [ -z "$tip" ]; then
             echo "::error::没能读取 origin/main 的最新提交"
             exit 1
@@ -92,9 +90,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          git config --local "http.https://github.com/.extraheader" "AUTHORIZATION: bearer ${GITHUB_TOKEN}"
-          tip="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
-          git config --local --unset-all "http.https://github.com/.extraheader" || true
+          tip="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')"
           if [ -z "$tip" ]; then
             echo "::error::没能读取 origin/main 的最新提交"
             exit 1
