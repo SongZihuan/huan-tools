@@ -29,13 +29,51 @@ function requestUrl(input: RequestInfo | URL): string {
   return input.url;
 }
 
+function sourceRequest(input: RequestInfo | URL): Request | undefined {
+  return input instanceof Request ? input : undefined;
+}
+
 function requestHeaders(input: RequestInfo | URL, init?: RequestInit): Headers {
-  const existing =
-    init?.headers ??
-    (typeof input !== 'string' && !(input instanceof URL)
-      ? input.headers
-      : undefined);
-  return apiVersionHeaders(existing);
+  return apiVersionHeaders(init?.headers ?? sourceRequest(input)?.headers);
+}
+
+function requestMethod(input: RequestInfo | URL, init?: RequestInit): string {
+  return (init?.method ?? sourceRequest(input)?.method ?? 'GET').toUpperCase();
+}
+
+function requestBody(
+  input: RequestInfo | URL,
+  init: RequestInit | undefined,
+  method: string,
+): BodyInit | null | undefined {
+  if (method === 'GET' || method === 'HEAD') return undefined;
+  if (init && 'body' in init) return init.body;
+  return sourceRequest(input)?.body;
+}
+
+function apiRequestInit(
+  input: RequestInfo | URL,
+  init?: RequestInit,
+): RequestInit {
+  const source = sourceRequest(input);
+  const method = requestMethod(input, init);
+  const body = requestBody(input, init, method);
+  const next: RequestInit & { duplex?: 'half' } = {
+    method,
+    headers: requestHeaders(input, init),
+    body,
+    cache: init?.cache ?? source?.cache,
+    credentials: init?.credentials ?? source?.credentials,
+    integrity: init?.integrity ?? source?.integrity,
+    keepalive: init?.keepalive ?? source?.keepalive,
+    mode: init?.mode ?? source?.mode,
+    redirect: init?.redirect ?? source?.redirect,
+    referrer: init?.referrer ?? source?.referrer,
+    referrerPolicy: init?.referrerPolicy ?? source?.referrerPolicy,
+    signal: init?.signal ?? source?.signal,
+  };
+  if (body) next.duplex = 'half';
+  return next;
 }
 
 export async function apiFetch(
@@ -45,7 +83,7 @@ export async function apiFetch(
   const url = requestUrl(input);
   const response = await fetch(
     url.startsWith(apiOrigin) ? url.slice(apiOrigin.length) || '/' : url,
-    { ...init, headers: requestHeaders(input, init) },
+    apiRequestInit(input, init),
   );
   await notifyIfOutdated(response);
   return response;

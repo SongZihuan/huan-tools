@@ -1,0 +1,34 @@
+import { expect, test } from 'vitest';
+import { apiProxyTarget } from './vite.config.ts';
+
+test('设置 BACKEND_URL 时代理目标等于该地址', () => {
+  expect(
+    apiProxyTarget({
+      backendUrl: 'http://127.0.0.1:9000',
+      host: '127.0.0.1',
+      port: '8788',
+    }),
+  ).toBe('http://127.0.0.1:9000');
+});
+
+test('未设置 BACKEND_URL 时代理端口等于 API PORT', () => {
+  expect(
+    apiProxyTarget({
+      host: '127.0.0.1',
+      port: '9001',
+    }),
+  ).toBe('http://127.0.0.1:9001');
+});
+
+test('未设置 BACKEND_URL 时代理主机等于 API HOST', () => {
+  expect(
+    apiProxyTarget({
+      host: '0.0.0.0',
+      port: '8788',
+    }),
+  ).toBe('http://0.0.0.0:8788');
+});
+
+test('未设置 BACKEND_URL、HOST 与 PORT 时代理目标为 http://127.0.0.1:8788', () => {
+  expect(apiProxyTarget({})).toBe('http://127.0.0.1:8788');
+});
