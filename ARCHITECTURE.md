@@ -291,7 +291,10 @@ Cloudflare 免费额度。
   `CLOUDFLARE_ACCOUNT_ID`，缺少时失败。
 - **发布（`release.yml`）**：推送 `v*` tag 后，确认 tag 指向的提交在 `main`
   历史上，复用检查，然后 `wrangler deploy` 直接上线。打 tag 前须维护者同意。
+  部署作业使用 `production` 环境，读取该环境里的生产
+  `CLOUDFLARE_API_TOKEN`；仓库级同名 Secret 只用于预览。
 - **回滚（`rollback.yml`）**：手动触发，输入 `rollback` 才执行
-  `wrangler rollback`。
+  `wrangler rollback`。回滚作业同样使用 `production` 环境。该环境只允许 `v*`
+  tag，手动回滚时须选择一个 `v*` tag 运行。
 
 Secret 只在调用 wrangler 的步骤读取。流水线不修改 Secret。

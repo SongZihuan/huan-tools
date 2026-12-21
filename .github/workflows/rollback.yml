@@ -1,6 +1,8 @@
 # 手动回滚生产 Worker。只有输入 rollback 才执行 wrangler rollback。
 # 不在推送 main 或 tag 时运行，也不部署新版本。不修改 Secret。
 # 账号 ID 从仓库 Variable CLOUDFLARE_ACCOUNT_ID 读取。
+# 回滚作业使用 production 环境，读取该环境里的生产 CLOUDFLARE_API_TOKEN。
+# production 环境只允许 v* tag，手动回滚时须选择一个 v* tag 作为运行分支。
 
 name: 回滚生产
 
@@ -28,6 +30,7 @@ jobs:
     name: 回滚生产
     if: inputs.confirm == 'rollback'
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: 检出代码仓库
         uses: actions/checkout@v7
