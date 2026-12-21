@@ -17,10 +17,11 @@ biome 与 tsc。
 
 ## 密钥与部署
 
-- 仓库、工作流、日志和响应里不得出现密钥、API Token 或恢复码。账号 ID 与 Worker
+- 仓库、工作流、日志和响应里不得出现密钥、API Token 或恢复码。账号 ID 只从仓库
+  Variable `CLOUDFLARE_ACCOUNT_ID` 读取。Worker
   名可以在工作流里写公开默认值，并用 GitHub Variables 覆盖。流水线不得修改
   Secret。
-- 不要新增 LICENSE。不要引入 D1、KV、R2、pay-center 或账号系统。
+- 不要引入 D1、KV、R2 或账号系统。
 - `run_worker_first` 只放行 `/api/*` 与 `/hz/*`。`/hz/*` 只能转发到 PostHog US
   的白名单路径，并去掉 Cookie。
 

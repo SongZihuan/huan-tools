@@ -16,3 +16,17 @@ pnpm run deploy:dry-run
 pnpm run test-all
 pnpm run og
 ```
+
+## 许可证
+
+本仓库代码以 [MIT](LICENSE) 发布，版权为 `Copyright (c) 2026 SongZihuan`。
+
+`web/scripts/og/fonts/` 中的 Noto Sans SC 字体文件（含同目录拉丁子集）采用
+[SIL Open Font License 1.1](web/scripts/og/fonts/OFL.txt)，版权为
+Adobe，保留字体名 `Source`。站点界面通过 `@fontsource-variable/noto-sans-sc`
+加载的 Noto Sans SC 同样遵循该协议。字体文件不随本仓库的 MIT 协议再授权。
+
+## 部署变量
+
+预览、发布和回滚工作流从仓库 Variable `CLOUDFLARE_ACCOUNT_ID` 读取 Cloudflare
+账号 ID。Cloudflare API Token 只从 Secret `CLOUDFLARE_API_TOKEN` 读取。

@@ -1,7 +1,8 @@
 # 目标为 main 的同仓库非草稿 PR 用 Workers Previews 部署为 pr-<PR 号>。
 # 构建传入 SITE_NOINDEX=1。SITE_URL 默认是
 # https://pr-<PR 号>-huan-tools.songzihuan.workers.dev，Variable PREVIEW_SITE_URL 可覆盖。
-# 账号 ID 与 Worker 名在工作流里有默认值，Variables 可覆盖。关闭、合并或转回草稿时删除。
+# 账号 ID 从仓库 Variable CLOUDFLARE_ACCOUNT_ID 读取。Worker 名默认
+# huan-tools，Variable WORKER_NAME 可覆盖。关闭、合并或转回草稿时删除。
 # fork 的 PR 不部署。Secret 只读取，不修改。
 
 name: 预览版本发布
@@ -22,7 +23,7 @@ permissions:
 
 env:
   TZ: Asia/Shanghai
-  CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID || '0456c60bd8af48fee4d99b3a98b88552' }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
   WORKER_NAME: ${{ vars.WORKER_NAME || 'huan-tools' }}
   PR_NUMBER: ${{ github.event.pull_request.number }}
   PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
