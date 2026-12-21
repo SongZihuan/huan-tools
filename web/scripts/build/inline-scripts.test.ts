@@ -8,5 +8,5 @@ test('内联脚本得到 sha256 哈希', () => {
 });
 
 test('带 src 的脚本不产生哈希', () => {
-  expect(hashesForHtml('<script src="/assets/app.js"></script>')).toEqual([]);
+  expect(hashesForHtml('<script src="/_h/app.js"></script>')).toEqual([]);
 });

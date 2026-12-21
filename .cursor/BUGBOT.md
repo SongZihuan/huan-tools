@@ -31,4 +31,4 @@ biome 与 tsc。
 - 预览构建必须带 `SITE_NOINDEX=1`。`SITE_URL` 不是合法 origin 时构建应失败。
 - `_headers` 的 `style-src` 为 `'self' 'unsafe-inline'`。`script-src` 保持
   `'self'`。`connect-src` 只放行本站和统计服务，不放行其他域名。
-- 只有带内容哈希的资源使用长缓存。页面保持 `no-cache`。
+- 带内容哈希的资源只放在 `/_h/`，由 `/_h/*` 使用长缓存。页面保持 `no-cache`。
