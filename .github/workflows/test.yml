@@ -1,5 +1,5 @@
 # 目标为 main 的 PR（含草稿），以及推送到 main，跑检查、测试和构建。
-# 不部署。release.yml 用 workflow_call 复用检查作业。
+# 不部署。release.yml 与 main-preview.yml 用 workflow_call 复用检查作业。
 # 账号 ID 与密钥不写进本文件。流水线不修改 Secret。
 
 name: 代码检查和测试

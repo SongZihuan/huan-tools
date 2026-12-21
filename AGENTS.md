@@ -282,8 +282,9 @@ web/app/features/image/
 项目部署在 Cloudflare，只用免费额度。构建和部署使用 GitHub Actions。
 
 - 目标为 `main` 的 PR（含草稿）以及推送到 `main`
-  时运行检查、测试和构建，不部署。
+  时运行检查、测试和构建。检查工作流本身不部署。
 - 只有 Open 的非草稿 PR 部署预览。关闭、合并或转回草稿时下线。
+- 推送到 `main` 后上传 Worker 版本并挂上预览别名 `main`，不切换生产流量。
 - 推送 `v*` tag 时部署生产。打生产 tag 前默认先问维护者。
 - 部署声明（含 `custom_domain`）只写在 `wrangler.jsonc`。
 - 工作流时区固定为 `Asia/Shanghai`。

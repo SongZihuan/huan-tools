@@ -70,6 +70,10 @@ test('workers_dev 关闭', () => {
   expect(wrangler().workers_dev).toBe(false);
 });
 
+test('preview_urls 开启', () => {
+  expect(wrangler().preview_urls).toBe(true);
+});
+
 test('自定义域名是 tools.song-zh.com', () => {
   expect(wrangler().routes).toEqual([
     { pattern: 'tools.song-zh.com', custom_domain: true },
