@@ -1,6 +1,11 @@
 # 推送到 main 后上传 Cloudflare Worker 版本，并挂上持久预览别名 main。
 # 先复用检查工作流，再执行 wrangler versions upload --preview-alias main。
 # 不执行 wrangler deploy，不切换生产流量。
+# 上传前用 git ls-remote origin refs/heads/main 确认当前提交仍是 main 最新提交。
+# 若已被更新提交超越，跳过上传，避免重跑旧作业把 main 预览回退到老提交。
+# versions upload 不写入 preview_urls。别名 URL 依赖 Version URLs 已开启：
+# wrangler.jsonc 已设置 preview_urls: true，且当前 Worker 已开启该设置。
+# 若以后关闭预览 URL，需先由 wrangler deploy 或 wrangler triggers deploy 重新应用。
 # 账号 ID 只读取仓库变量 CLOUDFLARE_ACCOUNT_ID，不写默认值。缺少时失败。
 # 构建传入 SITE_NOINDEX=1。SITE_URL 默认是
 # https://main-huan-tools.songzihuan.workers.dev，Variable MAIN_PREVIEW_SITE_URL 可覆盖。
@@ -50,16 +55,59 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: 确认仍是 main 最新提交
+        id: tip
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git config --local "http.https://github.com/.extraheader" "AUTHORIZATION: bearer ${GITHUB_TOKEN}"
+          tip="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          git config --local --unset-all "http.https://github.com/.extraheader" || true
+          if [ -z "$tip" ]; then
+            echo "::error::没能读取 origin/main 的最新提交"
+            exit 1
+          fi
+          proceed=false
+          if [ "$GITHUB_SHA" != "$tip" ]; then
+            echo "::notice::当前提交 ${GITHUB_SHA} 已被 origin/main 的更新提交 ${tip} 超越，跳过上传"
+          else
+            proceed=true
+          fi
+          echo "proceed=${proceed}" >> "$GITHUB_OUTPUT"
       - name: 设置 pnpm
         uses: pnpm/action-setup@v6
+        if: steps.tip.outputs.proceed == 'true'
       - name: 设置 Node.js
         uses: actions/setup-node@v7
+        if: steps.tip.outputs.proceed == 'true'
         with:
           node-version: 24
           cache: pnpm
       - name: 安装依赖
         run: pnpm install --frozen-lockfile
+        if: steps.tip.outputs.proceed == 'true'
+      - name: 上传前再确认 main 最新提交
+        id: retip
+        if: steps.tip.outputs.proceed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git config --local "http.https://github.com/.extraheader" "AUTHORIZATION: bearer ${GITHUB_TOKEN}"
+          tip="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          git config --local --unset-all "http.https://github.com/.extraheader" || true
+          if [ -z "$tip" ]; then
+            echo "::error::没能读取 origin/main 的最新提交"
+            exit 1
+          fi
+          proceed=false
+          if [ "$GITHUB_SHA" != "$tip" ]; then
+            echo "::notice::上传前 origin/main 已更新到 ${tip}，当前提交 ${GITHUB_SHA} 已被超越，跳过上传"
+          else
+            proceed=true
+          fi
+          echo "proceed=${proceed}" >> "$GITHUB_OUTPUT"
       - name: 上传预览版本
+        if: steps.retip.outputs.proceed == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
