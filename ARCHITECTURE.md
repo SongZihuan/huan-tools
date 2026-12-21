@@ -282,11 +282,10 @@ Cloudflare 免费额度。
   关闭、合并或转回草稿时删除预览。fork 的 PR 不部署。
 - **main 预览（`main-preview.yml`）**：推送到 `main` 后复用检查，再
   `wrangler versions upload --preview-alias main`。不执行
-  `wrangler deploy`，不切换生产流量。上传前用
-  `git ls-remote origin refs/heads/main` 确认当前提交仍是 `main`
-  最新提交，已被超越则跳过。`versions upload` 不写入 `preview_urls`；别名 URL
-  依赖 Version URLs 已开启。`wrangler.jsonc` 已设置
-  `preview_urls: true`。构建传入 `SITE_NOINDEX=1`。`SITE_URL` 默认是
+  `wrangler deploy`，不切换生产流量。上传前用 GitHub API 查询 `main`
+  最新提交，确认当前提交仍是 `main` 最新提交，已被超越则跳过。`versions upload`
+  不写入 `preview_urls`；别名 URL 依赖 Version URLs 已开启。`wrangler.jsonc`
+  已设置 `preview_urls: true`。构建传入 `SITE_NOINDEX=1`。`SITE_URL` 默认是
   `https://main-huan-tools.songzihuan.workers.dev`，Variable
   `MAIN_PREVIEW_SITE_URL` 可覆盖。账号 ID 只读取仓库变量
   `CLOUDFLARE_ACCOUNT_ID`，缺少时失败。

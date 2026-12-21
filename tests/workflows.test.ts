@@ -169,15 +169,17 @@ test('main 预览不执行 wrangler deploy', () => {
   expect(runs).not.toContain('wrangler deploy');
 });
 
-test('main 预览用 ls-remote 确认当前提交仍是 main 最新提交', () => {
+test('main 预览通过 GitHub API 确认当前提交仍是 main 最新提交', () => {
   const steps = job(readWorkflow('main-preview.yml'), 'upload').steps as {
     run?: string;
   }[];
-  expect(
-    steps.some((step) =>
-      step.run?.includes('git ls-remote origin refs/heads/main'),
-    ),
-  ).toBe(true);
+  const checks = steps.filter((step) =>
+    step.run?.includes('repos/${GITHUB_REPOSITORY}/git/ref/heads/main'),
+  );
+  expect(checks).toHaveLength(2);
+  const runs = steps.map((step) => step.run ?? '').join('\n');
+  expect(runs).not.toContain('git ls-remote');
+  expect(runs).not.toContain('extraheader');
 });
 
 test('main 预览在提交已被 main 超越时跳过上传', () => {
