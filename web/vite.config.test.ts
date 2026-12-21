@@ -1,5 +1,8 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { apiProxyTarget } from './vite.config.ts';
+import { apiProxyTarget, loadApiListenEnv } from './vite.config.ts';
 
 test('设置 BACKEND_URL 时代理目标等于该地址', () => {
   expect(
@@ -31,4 +34,19 @@ test('未设置 BACKEND_URL 时代理主机等于 API HOST', () => {
 
 test('未设置 BACKEND_URL、HOST 与 PORT 时代理目标为 http://127.0.0.1:8788', () => {
   expect(apiProxyTarget({})).toBe('http://127.0.0.1:8788');
+});
+
+test('process.env.PORT 不会覆盖 api/.env 的端口', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'api-env-'));
+  const previousPort = process.env.PORT;
+  writeFileSync(join(dir, '.env'), 'PORT=9010\n');
+  process.env.PORT = '5173';
+
+  try {
+    expect(loadApiListenEnv(dir, 'development').PORT).toBe('9010');
+  } finally {
+    if (previousPort === undefined) delete process.env.PORT;
+    else process.env.PORT = previousPort;
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

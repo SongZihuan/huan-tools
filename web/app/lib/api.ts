@@ -29,62 +29,41 @@ function requestUrl(input: RequestInfo | URL): string {
   return input.url;
 }
 
-function sourceRequest(input: RequestInfo | URL): Request | undefined {
-  return input instanceof Request ? input : undefined;
+function sameOriginPath(url: string): string {
+  return url.startsWith(apiOrigin) ? url.slice(apiOrigin.length) || '/' : url;
 }
 
-function requestHeaders(input: RequestInfo | URL, init?: RequestInit): Headers {
-  return apiVersionHeaders(init?.headers ?? sourceRequest(input)?.headers);
+function absoluteUrl(url: string): string {
+  return new URL(url, apiOrigin).href;
 }
 
-function requestMethod(input: RequestInfo | URL, init?: RequestInit): string {
-  return (init?.method ?? sourceRequest(input)?.method ?? 'GET').toUpperCase();
-}
-
-function requestBody(
-  input: RequestInfo | URL,
-  init: RequestInit | undefined,
-  method: string,
-): BodyInit | null | undefined {
-  if (method === 'GET' || method === 'HEAD') return undefined;
-  if (init && 'body' in init) return init.body;
-  return sourceRequest(input)?.body;
-}
-
-function apiRequestInit(
+function requestForFetch(
   input: RequestInfo | URL,
   init?: RequestInit,
-): RequestInit {
-  const source = sourceRequest(input);
-  const method = requestMethod(input, init);
-  const body = requestBody(input, init, method);
-  const next: RequestInit & { duplex?: 'half' } = {
-    method,
-    headers: requestHeaders(input, init),
-    body,
-    cache: init?.cache ?? source?.cache,
-    credentials: init?.credentials ?? source?.credentials,
-    integrity: init?.integrity ?? source?.integrity,
-    keepalive: init?.keepalive ?? source?.keepalive,
-    mode: init?.mode ?? source?.mode,
-    redirect: init?.redirect ?? source?.redirect,
-    referrer: init?.referrer ?? source?.referrer,
-    referrerPolicy: init?.referrerPolicy ?? source?.referrerPolicy,
-    signal: init?.signal ?? source?.signal,
-  };
-  if (body) next.duplex = 'half';
-  return next;
+): Request {
+  if (input instanceof Request) {
+    const relocated = new Request(
+      absoluteUrl(sameOriginPath(input.url)),
+      input,
+    );
+    const headers = apiVersionHeaders(init?.headers ?? relocated.headers);
+    if (!init) return new Request(relocated, { headers });
+    return new Request(relocated, { ...init, headers });
+  }
+  const created = new Request(
+    absoluteUrl(sameOriginPath(requestUrl(input))),
+    init,
+  );
+  return new Request(created, {
+    headers: apiVersionHeaders(created.headers),
+  });
 }
 
 export async function apiFetch(
   input: RequestInfo | URL,
   init?: RequestInit,
 ): Promise<Response> {
-  const url = requestUrl(input);
-  const response = await fetch(
-    url.startsWith(apiOrigin) ? url.slice(apiOrigin.length) || '/' : url,
-    apiRequestInit(input, init),
-  );
+  const response = await fetch(requestForFetch(input, init));
   await notifyIfOutdated(response);
   return response;
 }
