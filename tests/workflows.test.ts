@@ -49,8 +49,13 @@ test('预览 SITE_URL 优先用 PREVIEW_SITE_URL，否则按 PR 号拼 workers.d
   expect(siteUrl).toContain('https://pr-{0}-huan-tools.songzihuan.workers.dev');
 });
 
-test('预览、发布和回滚的账号 ID 只读仓库变量 CLOUDFLARE_ACCOUNT_ID', () => {
-  for (const name of ['preview.yml', 'release.yml', 'rollback.yml']) {
+test('预览、发布、回滚和 main 预览的账号 ID 只读仓库变量 CLOUDFLARE_ACCOUNT_ID', () => {
+  for (const name of [
+    'preview.yml',
+    'release.yml',
+    'rollback.yml',
+    'main-preview.yml',
+  ]) {
     const accountId = String(
       (readWorkflow(name).env as { CLOUDFLARE_ACCOUNT_ID: string })
         .CLOUDFLARE_ACCOUNT_ID,
@@ -60,8 +65,13 @@ test('预览、发布和回滚的账号 ID 只读仓库变量 CLOUDFLARE_ACCOUNT
   }
 });
 
-test('预览、发布和回滚工作流不含明文 Cloudflare 账号 ID', () => {
-  const text = ['preview.yml', 'release.yml', 'rollback.yml']
+test('预览、发布、回滚和 main 预览工作流不含明文 Cloudflare 账号 ID', () => {
+  const text = [
+    'preview.yml',
+    'release.yml',
+    'rollback.yml',
+    'main-preview.yml',
+  ]
     .map((name) => JSON.stringify(readWorkflow(name)))
     .join('\n');
   expect(text).not.toMatch(/[0-9a-f]{32}/);
@@ -159,13 +169,22 @@ test('main 预览不执行 wrangler deploy', () => {
   expect(runs).not.toContain('wrangler deploy');
 });
 
-test('main 预览的账号 ID 只读取仓库变量，不带默认值', () => {
-  const accountId = String(
-    (readWorkflow('main-preview.yml').env as { CLOUDFLARE_ACCOUNT_ID: string })
-      .CLOUDFLARE_ACCOUNT_ID,
-  );
-  const accountRef = ['$', '{{ vars.CLOUDFLARE_ACCOUNT_ID }}'].join('');
-  expect(accountId).toBe(accountRef);
+test('main 预览用 ls-remote 确认当前提交仍是 main 最新提交', () => {
+  const steps = job(readWorkflow('main-preview.yml'), 'upload').steps as {
+    run?: string;
+  }[];
+  expect(
+    steps.some((step) =>
+      step.run?.includes('git ls-remote origin refs/heads/main'),
+    ),
+  ).toBe(true);
+});
+
+test('main 预览在提交已被 main 超越时跳过上传', () => {
+  const steps = job(readWorkflow('main-preview.yml'), 'upload').steps as {
+    run?: string;
+  }[];
+  expect(steps.some((step) => step.run?.includes('跳过上传'))).toBe(true);
 });
 
 test('main 预览缺少账号变量时失败并给出错误', () => {
