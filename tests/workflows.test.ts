@@ -121,6 +121,15 @@ test('发布作业复用检查工作流，再用 wrangler deploy 上线', () => 
   ).toBe(true);
 });
 
+test('发布和回滚的生产作业使用 production 环境读取生产密钥', () => {
+  expect(job(readWorkflow('release.yml'), 'deploy').environment).toBe(
+    'production',
+  );
+  expect(job(readWorkflow('rollback.yml'), 'rollback').environment).toBe(
+    'production',
+  );
+});
+
 test('回滚只在手动输入 rollback 时执行 wrangler rollback', () => {
   const workflow = readWorkflow('rollback.yml');
   expect(workflow.on).toHaveProperty('workflow_dispatch');

@@ -2,6 +2,7 @@
 # 再复用检查，然后 wrangler deploy。不在 main 历史上则失败，不部署。
 # 打 tag 前须维护者同意。本工作流不打 tag，也不修改 Secret。
 # 账号 ID 从仓库 Variable CLOUDFLARE_ACCOUNT_ID 读取。
+# 部署作业使用 production 环境，读取该环境里的生产 CLOUDFLARE_API_TOKEN。
 
 name: 发布生产
 
@@ -53,6 +54,7 @@ jobs:
     name: 部署生产
     needs: test
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - name: 检出代码仓库
         uses: actions/checkout@v7
