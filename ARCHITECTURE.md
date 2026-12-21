@@ -271,8 +271,9 @@ Cloudflare 免费额度。
 
 部署由 GitHub Actions 驱动。工作流内 `TZ=Asia/Shanghai`。
 
-- **检查（`test.yml`）**：目标为 `main` 的 PR（含草稿）以及推送到
-  `main`，运行检查、测试和构建，不部署。`release.yml` 与 `main-preview.yml`
+- **检查（`test.yml`）**：目标为 `main` 的 PR（含草稿）直接触发；推送到 `main`
+  不直接触发，由 `main-preview.yml`
+  复用。运行检查、测试和构建，不部署。`release.yml` 与 `main-preview.yml`
   复用它。
 - **预览（`preview.yml`）**：目标为 `main` 的同仓库非草稿 PR 用
   `wrangler preview` 部署为 Workers Preview `pr-<PR 号>`。构建传入
