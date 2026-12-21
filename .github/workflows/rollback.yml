@@ -31,6 +31,11 @@ jobs:
     if: inputs.confirm == 'rollback'
     runs-on: ubuntu-latest
     environment: production
+    # 放在作业级：确认字符串不匹配时作业被跳过，不会进入并发组，
+    # 也就不会顶掉排队中的生产发布或回滚。
+    concurrency:
+      group: release-production
+      cancel-in-progress: false
     steps:
       - name: 检出代码仓库
         uses: actions/checkout@v7

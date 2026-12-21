@@ -1,10 +1,11 @@
 import { expect, test } from 'vitest';
 import { job, readWorkflow } from './yaml.ts';
 
-test('检查工作流在指向 main 的 PR 和推送 main 时触发', () => {
+test('检查工作流只在指向 main 的 PR 上直接触发，不监听推送 main', () => {
   const on = readWorkflow('test.yml').on as Record<string, unknown>;
+  expect(Object.keys(on).sort()).toEqual(['pull_request', 'workflow_call']);
   expect(on.pull_request).toMatchObject({ branches: ['main'] });
-  expect(on.push).toMatchObject({ branches: ['main'] });
+  expect(on.push).toBeUndefined();
 });
 
 test('检查工作流可被发布工作流调用，且内容权限为只读', () => {
@@ -239,4 +240,35 @@ test('五条工作流都固定东八区', () => {
   ]) {
     expect(readWorkflow(name).env).toMatchObject({ TZ: 'Asia/Shanghai' });
   }
+});
+
+test('检查工作流只在 PR 触发时按 PR 号分组并取消旧运行', () => {
+  expect(readWorkflow('test.yml').concurrency).toEqual({
+    group:
+      "test-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}",
+    'cancel-in-progress': "${{ github.event_name == 'pull_request' }}",
+  });
+});
+
+test('检查工作流的检查作业 15 分钟超时，且不按路径跳过', () => {
+  const workflow = readWorkflow('test.yml');
+  expect(job(workflow, 'test')['timeout-minutes']).toBe(15);
+  const pr = (workflow.on as Record<string, Record<string, unknown>>)
+    .pull_request;
+  expect(pr).not.toHaveProperty('paths-ignore');
+  expect(pr).not.toHaveProperty('paths');
+});
+
+test('回滚与发布共用 release-production 并发组且不取消进行中的运行', () => {
+  // 回滚的并发放在作业级，确认字符串不匹配被跳过的运行不进入并发组。
+  const rollback = readWorkflow('rollback.yml');
+  expect(rollback.concurrency).toBeUndefined();
+  expect(job(rollback, 'rollback').concurrency).toEqual({
+    group: 'release-production',
+    'cancel-in-progress': false,
+  });
+  expect(readWorkflow('release.yml').concurrency).toEqual({
+    group: 'release-production',
+    'cancel-in-progress': false,
+  });
 });
