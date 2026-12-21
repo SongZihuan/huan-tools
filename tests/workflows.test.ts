@@ -49,14 +49,22 @@ test('预览 SITE_URL 优先用 PREVIEW_SITE_URL，否则按 PR 号拼 workers.d
   expect(siteUrl).toContain('https://pr-{0}-huan-tools.songzihuan.workers.dev');
 });
 
-test('预览、发布和回滚的账号 ID 带公开默认值', () => {
+test('预览、发布和回滚的账号 ID 只读仓库变量 CLOUDFLARE_ACCOUNT_ID', () => {
   for (const name of ['preview.yml', 'release.yml', 'rollback.yml']) {
     const accountId = String(
       (readWorkflow(name).env as { CLOUDFLARE_ACCOUNT_ID: string })
         .CLOUDFLARE_ACCOUNT_ID,
     );
-    expect(accountId).toContain('0456c60bd8af48fee4d99b3a98b88552');
+    const accountVar = ['$', '{{ vars.CLOUDFLARE_ACCOUNT_ID }}'].join('');
+    expect(accountId).toBe(accountVar);
   }
+});
+
+test('预览、发布和回滚工作流不含明文 Cloudflare 账号 ID', () => {
+  const text = ['preview.yml', 'release.yml', 'rollback.yml']
+    .map((name) => JSON.stringify(readWorkflow(name)))
+    .join('\n');
+  expect(text).not.toMatch(/[0-9a-f]{32}/);
 });
 
 test('预览 Worker 名默认是 huan-tools', () => {
