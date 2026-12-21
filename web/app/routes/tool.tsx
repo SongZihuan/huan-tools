@@ -121,7 +121,7 @@ function LandingInformation({
   content: (typeof landingPages)[LandingSlug];
 }) {
   return (
-    <div className="flex flex-col gap-10 sm:gap-12">
+    <div className="mt-10 flex flex-col gap-10 sm:mt-12 sm:gap-12">
       <section aria-labelledby={`${slug}-usage`}>
         <h2
           id={`${slug}-usage`}
