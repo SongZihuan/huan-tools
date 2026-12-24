@@ -78,7 +78,7 @@
 
 #### 工具页模板（`components/layout`）
 
-所有工具页共用同一套布局：标题与简介、工具主体插槽、「文件在本地处理」的提示，以及底部一块收尾。收尾的主按钮去下一个工具，次按钮去全部工具和站外链接。工具模块只提供主体和文案。
+所有工具页共用同一套布局：标题与简介、工具主体插槽、「文件在本地处理」的提示，以及底部一块收尾。收尾的主按钮去下一个工具，次按钮自动列出其余工具与独立落地页（排除当前页自身）、全部工具和站外链接。工具模块只提供主体和文案。
 工具页在使用说明和常见问题之后展示作者卡片，链接到主站、X 和 App 官网生成器。
 JSON、时间戳、Base64、URL 与 Favicon
 另有独立落地页，复用对应工具模块并默认打开相关功能；每页的
@@ -205,9 +205,10 @@ Analytics 由 `song-zh.com` 区域自动注入，代码里不重复加脚本。�
   `noindex, nofollow`，且不输出 canonical 和 `og:url`。
 - 图片工具、开发者格式工具页和五个单工具落地页输出含免费 Offer 与 `zh-CN` 语言的
   `WebApplication` JSON-LD。
-- 构建期生成 `sitemap.xml`、`robots.txt`、`_headers` 与
-  `_redirects`。站点地图只含公开页，工具页与单工具落地页由公开路径清单生成；每个
-  URL 的 `<lastmod>` 取相关页面源码的最新 Git 提交时间。无尾斜杠的路径 301
+- 构建期生成 `sitemap.xml`、`robots.txt`、`llms.txt`、`_headers` 与
+  `_redirects`。站点地图和 `llms.txt`
+  只含公开页，工具页与单工具落地页由公开路径清单自动派生；每个 URL 的
+  `<lastmod>` 取相关页面源码的最新 Git 提交时间。无尾斜杠的路径 301
   到带尾斜杠的地址。
 - 站点地址默认取 `web/config.json` 的正式地址。构建时传入 `SITE_URL` 与
   `SITE_NOINDEX=1` 时，规范网址、OG 链接、`sitemap.xml` 与 `robots.txt`
@@ -231,7 +232,7 @@ Analytics 由 `song-zh.com` 区域自动注入，代码里不重复加脚本。�
 │  ├─ scripts/
 │  │  ├─ generate-og.mjs        # 渲染全站 OG 分享图
 │  │  ├─ og/                    # 模板、Noto Sans SC 字体与尺寸测试
-│  │  └─ build/                 # 404 归位、哈希目录校验、_headers、_redirects、robots、sitemap
+│  │  └─ build/                 # 404 归位、哈希目录校验、_headers、_redirects、llms、robots、sitemap
 │  ├─ config.json
 │  ├─ .env.example
 │  └─ package.json、tsconfig.json、tsconfig.node.json、vite.config.ts、react-router.config.ts

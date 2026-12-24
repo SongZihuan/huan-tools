@@ -1,13 +1,16 @@
+import { toolLanding } from '#/features/tools/index.ts';
 import { type PublicPage, pageTitle } from '#/lib/site-meta.ts';
+
+const { path, title, summary } = toolLanding('favicon');
 
 export const faviconLanding = {
   page: {
-    path: '/favicon/',
-    heading: 'Favicon 图标生成',
-    title: pageTitle('Favicon 图标生成'),
+    path,
+    heading: title,
+    title: pageTitle(title),
     description:
       '在线从图片生成网站 Favicon，提供多尺寸 PNG 与 ICO 文件打包下载，图片只在浏览器本地处理。',
-    ogDescription: '从图片生成多尺寸 PNG 与 ICO 网站图标。',
+    ogDescription: summary,
   } satisfies PublicPage,
   usage:
     '上传一张图片，在 Favicon 面板生成网站图标。工具会输出 16、32、180、512 像素的 PNG 和多尺寸 ICO。',

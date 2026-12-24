@@ -12,6 +12,7 @@ const landingSources = [
   'web/app/components/layout/tool-page.tsx',
   'web/app/components/layout/text.ts',
   'web/app/features/tools/paths.ts',
+  'web/app/features/tools/text.ts',
 ];
 
 const devformatSources = [
@@ -65,6 +66,8 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     'web/app/routes/home.tsx',
     'web/app/routes/home-text.ts',
     'web/app/features/tools/registry.ts',
+    'web/app/features/tools/paths.ts',
+    'web/app/features/tools/text.ts',
     'web/app/features/image/text.ts',
     'web/app/features/devformat/text.ts',
   ],
@@ -72,6 +75,7 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     ...sharedSources,
     'web/app/routes/tool.tsx',
     'web/app/features/tools/paths.ts',
+    'web/app/features/tools/text.ts',
     'web/app/components/layout/tool-page.tsx',
     'web/app/components/layout/text.ts',
     'web/app/features/image',
@@ -81,6 +85,7 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     ...sharedSources,
     'web/app/routes/tool.tsx',
     'web/app/features/tools/paths.ts',
+    'web/app/features/tools/text.ts',
     'web/app/components/layout/tool-page.tsx',
     'web/app/components/layout/text.ts',
     'web/app/features/devformat',

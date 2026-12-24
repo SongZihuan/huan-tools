@@ -3,7 +3,12 @@ import { Braces, Image } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { DevformatTool, devformatText } from '#/features/devformat/index.ts';
 import { ImageTool, imageText } from '#/features/image/index.ts';
-import type { ToolSlug } from './paths.ts';
+import { type ToolSlug, toolLandingPages } from './paths.ts';
+
+export type ToolLink = {
+  readonly path: string;
+  readonly title: string;
+};
 
 export type ToolDefinition = {
   readonly id: ToolSlug;
@@ -58,6 +63,20 @@ export function nextAfter<T extends { readonly id: string }>(
 
 export function nextTool(current: ToolDefinition): ToolDefinition | undefined {
   return nextAfter(tools, current.id);
+}
+
+/** 全部可互链的工具与独立落地页，排除给定路径（如当前页与主推荐按钮）。 */
+export function otherToolLinks(
+  excludePaths: readonly string[],
+): readonly ToolLink[] {
+  const excluded = new Set(
+    excludePaths.map((path) => (path.endsWith('/') ? path : `${path}/`)),
+  );
+  const all: ToolLink[] = [
+    ...tools.map((tool) => ({ path: toolPath(tool), title: tool.title })),
+    ...toolLandingPages.map((page) => ({ path: page.path, title: page.title })),
+  ];
+  return all.filter((item) => !excluded.has(item.path));
 }
 
 /** 按名称、简介或关键词筛选。空白查询返回全部工具。 */

@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { Button } from '#/components/ui/button.tsx';
 import {
   nextTool,
+  otherToolLinks,
   type ToolDefinition,
   toolPath,
 } from '#/features/tools/index.ts';
@@ -14,11 +15,13 @@ import { layoutText } from './text.ts';
 
 export function ToolPage({
   tool,
+  currentPath = toolPath(tool),
   heading = tool.title,
   description = tool.description,
   children,
 }: {
   tool: ToolDefinition;
+  currentPath?: string;
   heading?: string;
   description?: string;
   children: ReactNode;
@@ -36,13 +39,23 @@ export function ToolPage({
       <div className="mt-16 sm:mt-24">
         <AuthorCard />
       </div>
-      <DiscoverBand tool={tool} />
+      <DiscoverBand tool={tool} currentPath={currentPath} />
     </article>
   );
 }
 
-function DiscoverBand({ tool }: { tool: ToolDefinition }) {
+function DiscoverBand({
+  tool,
+  currentPath,
+}: {
+  tool: ToolDefinition;
+  currentPath: string;
+}) {
   const next = nextTool(tool);
+  const relatedTools = otherToolLinks([
+    currentPath,
+    ...(next ? [toolPath(next)] : []),
+  ]);
   const mainSiteLink = linkForHost(config.site.links, 'song-zh.com');
   const discoverLinks = [...config.site.links, ...config.site.footerOnlyLinks];
   return (
@@ -59,7 +72,7 @@ function DiscoverBand({ tool }: { tool: ToolDefinition }) {
             {layoutText.discoverDescription}
           </p>
         </div>
-        <div className="flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
+        <div className="flex flex-wrap items-center justify-center gap-3">
           {next ? (
             <Button
               nativeButton={false}
@@ -71,7 +84,12 @@ function DiscoverBand({ tool }: { tool: ToolDefinition }) {
               <ArrowRight data-icon="inline-end" />
             </Button>
           ) : null}
+          {relatedTools.map((item) => (
+            <DiscoverLink key={item.path} href={item.path} label={item.title} />
+          ))}
           <DiscoverLink href="/" label={layoutText.allTools} />
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-3">
           {discoverLinks.map((link) => (
             <DiscoverLink
               key={link.href}

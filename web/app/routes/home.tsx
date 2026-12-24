@@ -3,7 +3,11 @@ import { ChevronDown, Search } from 'lucide-react';
 import { useState } from 'react';
 import { AuthorCard, ToolLinkCard } from '#/components/layout/index.ts';
 import { Input } from '#/components/ui/input.tsx';
-import { toolPath, toolsMatching } from '#/features/tools/index.ts';
+import {
+  toolLandingsFor,
+  toolPath,
+  toolsMatching,
+} from '#/features/tools/index.ts';
 import { homePublicPage, pageMeta, webSiteJsonLd } from '#/lib/site-meta.ts';
 import { homeText } from './home-text.ts';
 
@@ -44,6 +48,10 @@ export default function Home() {
                 title={tool.title}
                 description={tool.description}
                 icon={tool.icon}
+                links={toolLandingsFor(tool.id).map((page) => ({
+                  href: page.path,
+                  label: page.title,
+                }))}
               />
             </li>
           ))}

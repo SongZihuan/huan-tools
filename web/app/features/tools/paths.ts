@@ -1,3 +1,5 @@
+import { toolsText } from './text.ts';
+
 /** 公开路径清单。构建脚本只读这份清单，避免在 Node 里加载工具组件。 */
 export const toolSlugs = ['image', 'devformat'] as const;
 
@@ -25,29 +27,54 @@ export const toolLandingPages = [
     path: devformatTabPaths.json,
     toolId: 'devformat',
     tab: 'json',
+    ...toolsText.landings.json,
   },
   {
     slug: 'timestamp',
     path: devformatTabPaths.timestamp,
     toolId: 'devformat',
     tab: 'timestamp',
+    ...toolsText.landings.timestamp,
   },
   {
     slug: 'base64',
     path: devformatTabPaths.base64,
     toolId: 'devformat',
     tab: 'base64',
+    ...toolsText.landings.base64,
   },
-  { slug: 'url', path: devformatTabPaths.url, toolId: 'devformat', tab: 'url' },
+  {
+    slug: 'url',
+    path: devformatTabPaths.url,
+    toolId: 'devformat',
+    tab: 'url',
+    ...toolsText.landings.url,
+  },
   {
     slug: 'favicon',
     path: imagePanelPaths.favicon,
     toolId: 'image',
     tab: 'favicon',
+    ...toolsText.landings.favicon,
   },
 ] as const;
 
-export function toolPublicPath(slug: string): string {
+type ToolLanding = (typeof toolLandingPages)[number];
+
+export function toolLanding<S extends ToolLanding['slug']>(
+  slug: S,
+): Extract<ToolLanding, { readonly slug: S }> {
+  return toolLandingPages.find((page) => page.slug === slug) as Extract<
+    ToolLanding,
+    { readonly slug: S }
+  >;
+}
+
+export function toolLandingsFor(toolId: ToolSlug) {
+  return toolLandingPages.filter((page) => page.toolId === toolId);
+}
+
+export function toolPublicPath<T extends string>(slug: T): `/${T}/` {
   return `/${slug}/`;
 }
 
