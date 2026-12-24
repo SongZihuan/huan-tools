@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { Button } from '#/components/ui/button.tsx';
 import {
   Dialog,
@@ -38,11 +39,13 @@ import {
 
 export function ImageTool({
   panel = 'encode',
+  panelHref,
   onPanelChange = () => {},
 }: {
   panel?: 'encode' | 'favicon';
+  panelHref?: (panel: 'encode' | 'favicon') => string;
   onPanelChange?: (panel: 'encode' | 'favicon') => void;
-} = {}) {
+}) {
   const batch = useImageBatch();
   const favicons = useFaviconCache(batch.sources.map((source) => source.id));
   const [dragging, setDragging] = useState(false);
@@ -87,6 +90,7 @@ export function ImageTool({
           webpSupported={batch.webpSupported}
           faviconEntry={cachedFavicon(favicons.entries, selected)}
           panel={panel}
+          panelHref={panelHref}
           onPanelChange={onPanelChange}
           onSettings={batch.patchSettings}
           onFavicon={favicons.save}
@@ -163,6 +167,7 @@ function ControlColumn({
   webpSupported,
   faviconEntry,
   panel,
+  panelHref,
   onPanelChange,
   onSettings,
   onFavicon,
@@ -176,23 +181,46 @@ function ControlColumn({
   webpSupported: boolean;
   faviconEntry: FaviconEntry | undefined;
   panel: 'encode' | 'favicon';
+  panelHref?: (panel: 'encode' | 'favicon') => string;
   onPanelChange: (panel: 'encode' | 'favicon') => void;
   onSettings: (partial: Partial<EncodeSettings>) => void;
   onFavicon: (id: string, entry: FaviconEntry) => void;
   onClear: () => void;
 }) {
   const idle = sources.length === 0;
+  const tabs = [
+    ['encode', imageText.tabEncode],
+    ['favicon', imageText.tabFavicon],
+  ] as const;
   return (
     <Tabs
       value={panel}
-      onValueChange={(value) => {
-        if (value === 'encode' || value === 'favicon') onPanelChange(value);
-      }}
+      onValueChange={
+        panelHref
+          ? undefined
+          : (value) => {
+              if (value === 'encode' || value === 'favicon') {
+                onPanelChange(value);
+              }
+            }
+      }
       className="gap-5"
     >
       <TabsList>
-        <TabsTrigger value="encode">{imageText.tabEncode}</TabsTrigger>
-        <TabsTrigger value="favicon">{imageText.tabFavicon}</TabsTrigger>
+        {tabs.map(([value, label]) => (
+          <TabsTrigger
+            key={value}
+            value={value}
+            nativeButton={panelHref ? false : undefined}
+            render={
+              panelHref ? (
+                <Link to={panelHref(value)} preventScrollReset />
+              ) : undefined
+            }
+          >
+            {label}
+          </TabsTrigger>
+        ))}
       </TabsList>
       <TabsContent value="encode" className="flex flex-col gap-6">
         {idle ? (

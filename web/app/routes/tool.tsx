@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from 'react-router';
+import { useLocation } from 'react-router';
 import { ToolPage } from '#/components/layout/index.ts';
 import { DevformatTool } from '#/features/devformat/index.ts';
 import { ImageTool } from '#/features/image/index.ts';
@@ -30,18 +30,18 @@ export function meta({ location }: { location: { pathname: string } }) {
 
 export default function ToolRoute() {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
   const resolved = resolveToolRoute(pathname);
   if (!resolved) return null;
   const { content, landing, page, tool } = resolved;
   return (
     <ToolPage
       tool={tool}
+      currentPath={page.path}
       heading={landing ? page.heading : undefined}
       description={landing ? page.description : undefined}
     >
       <script type="application/ld+json">{webApplicationJsonLd(page)}</script>
-      {toolBody(tool, pathname, navigate)}
+      {toolBody(tool, pathname)}
       {landing ? (
         <LandingInformation slug={landing.slug} content={content} />
       ) : null}
@@ -65,31 +65,18 @@ function resolveToolRoute(pathname: string) {
   return { content: undefined, landing: undefined, page, tool };
 }
 
-function toolBody(
-  tool: ToolDefinition,
-  pathname: string,
-  navigate: ReturnType<typeof useNavigate>,
-) {
+function toolBody(tool: ToolDefinition, pathname: string) {
   if (tool.id === 'devformat') {
     return (
       <DevformatTool
         tab={devformatTabForPath(pathname)}
-        onTabChange={(value) =>
-          navigate(devformatPathForTab(value), { preventScrollReset: true })
-        }
+        tabHref={devformatPathForTab}
       />
     );
   }
   if (tool.id === 'image') {
     const panel = imagePanelForPath(pathname);
-    return (
-      <ImageTool
-        panel={panel}
-        onPanelChange={(value) =>
-          navigate(imagePathForPanel(value), { preventScrollReset: true })
-        }
-      />
-    );
+    return <ImageTool panel={panel} panelHref={imagePathForPanel} />;
   }
   const Body = tool.Component;
   return <Body />;

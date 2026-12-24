@@ -1,13 +1,16 @@
+import { toolLanding } from '#/features/tools/index.ts';
 import { type PublicPage, pageTitle } from '#/lib/site-meta.ts';
+
+const { path, title, summary } = toolLanding('url');
 
 export const urlLanding = {
   page: {
-    path: '/url/',
-    heading: 'URL 编码与解码',
-    title: pageTitle('URL 编码与解码'),
+    path,
+    heading: title,
+    title: pageTitle(title),
     description:
       '在线编码或解码 URL 组件与完整链接，并查看查询参数。输入内容仅在浏览器本地处理。',
-    ogDescription: '在线进行 URL 组件与完整链接的编码解码。',
+    ogDescription: summary,
   } satisfies PublicPage,
   usage:
     '选择组件编码或完整链接模式，输入内容后查看编码结果、解码结果及链接中的查询参数。',

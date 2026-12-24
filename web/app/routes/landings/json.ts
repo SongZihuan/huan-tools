@@ -1,13 +1,16 @@
+import { toolLanding } from '#/features/tools/index.ts';
 import { type PublicPage, pageTitle } from '#/lib/site-meta.ts';
+
+const { path, title, summary } = toolLanding('json');
 
 export const jsonLanding = {
   page: {
-    path: '/json/',
-    heading: 'JSON 格式化与校验',
-    title: pageTitle('JSON 格式化与校验'),
+    path,
+    heading: title,
+    title: pageTitle(title),
     description:
       '在线格式化、压缩和校验 JSON，支持选择缩进或按 key 排序。内容仅在浏览器本地处理，不会上传。',
-    ogDescription: '在线格式化、压缩和校验 JSON。',
+    ogDescription: summary,
   } satisfies PublicPage,
   usage:
     '粘贴 JSON 后选择缩进方式，内容会即时格式化并显示语法错误。也可以压缩 JSON，或按 key 排序。',

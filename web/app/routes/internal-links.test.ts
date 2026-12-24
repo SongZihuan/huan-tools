@@ -1,0 +1,119 @@
+import { createElement, type ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
+import { expect, test } from 'vitest';
+import { ToolPage } from '#/components/layout/index.ts';
+import { DevformatTool, devformatText } from '#/features/devformat/index.ts';
+import { ImageTool } from '#/features/image/index.ts';
+import {
+  devformatPathForTab,
+  devformatTabPaths,
+  imagePanelPaths,
+  imagePathForPanel,
+  toolLandingPages,
+  toolPath,
+  tools,
+} from '#/features/tools/index.ts';
+import Home from './home.tsx';
+
+function renderInRouter(element: ReactNode): string {
+  return renderToStaticMarkup(createElement(MemoryRouter, null, element));
+}
+
+function discoverMarkup(markup: string): string {
+  const start = markup.indexOf('aria-labelledby="discover-more"');
+  if (start < 0) throw new Error('Discover section not found in markup.');
+  return markup.slice(start);
+}
+
+test('首页输出指向所有主工具与独立落地页的 a href 链接', () => {
+  const markup = renderInRouter(createElement(Home));
+
+  for (const tool of tools) {
+    expect(markup).toContain(`href="${toolPath(tool)}"`);
+  }
+  for (const page of toolLandingPages) {
+    expect(markup).toContain(`href="${page.path}"`);
+  }
+});
+
+test('DevformatTool 传入 tabHref 时每个标签渲染为对应落地页的 a href 链接', () => {
+  const markup = renderInRouter(
+    createElement(DevformatTool, {
+      tab: 'json',
+      tabHref: devformatPathForTab,
+    }),
+  );
+
+  for (const path of Object.values(devformatTabPaths)) {
+    expect(markup).toContain(`href="${path}"`);
+  }
+});
+
+test('DevformatTool 在 timestamp 路径静态渲染时只输出时间戳面板', () => {
+  const markup = renderInRouter(
+    createElement(DevformatTool, {
+      tab: 'timestamp',
+      tabHref: devformatPathForTab,
+    }),
+  );
+
+  expect(markup).toContain(devformatText.timestamp.toDate);
+  expect(markup).not.toContain(devformatText.json.sortKeys);
+  expect(markup).not.toContain(devformatText.base64.urlSafe);
+  expect(markup).not.toContain(devformatText.url.modeLabel);
+});
+
+test('ImageTool 传入 panelHref 时压缩与 Favicon 标签互相渲染 a href 链接', () => {
+  const markup = renderInRouter(
+    createElement(ImageTool, {
+      panel: 'encode',
+      panelHref: imagePathForPanel,
+    }),
+  );
+
+  expect(markup).toContain(`href="${imagePanelPaths.encode}"`);
+  expect(markup).toContain(`href="${imagePanelPaths.favicon}"`);
+});
+
+test('ToolPage 在 /json/ 底部发现区块列出其他独立落地页且不包含自身', () => {
+  const devformat = tools.find((tool) => tool.id === 'devformat');
+  if (!devformat) throw new Error('The devformat tool is required.');
+
+  const props = {
+    tool: devformat,
+    currentPath: '/json/',
+    children: createElement('div'),
+  };
+  const markup = renderInRouter(createElement(ToolPage, props));
+  const discover = discoverMarkup(markup);
+
+  expect(discover).not.toContain('href="/json/"');
+  expect(discover).toContain('href="/devformat/"');
+  for (const page of toolLandingPages) {
+    if (page.path !== '/json/') {
+      expect(discover).toContain(`href="${page.path}"`);
+    }
+  }
+});
+
+test('ToolPage 在 /favicon/ 底部发现区块链接到 /image/ 与其他落地页且不包含自身', () => {
+  const image = tools.find((tool) => tool.id === 'image');
+  if (!image) throw new Error('The image tool is required.');
+
+  const props = {
+    tool: image,
+    currentPath: '/favicon/',
+    children: createElement('div'),
+  };
+  const markup = renderInRouter(createElement(ToolPage, props));
+  const discover = discoverMarkup(markup);
+
+  expect(discover).not.toContain('href="/favicon/"');
+  expect(discover).toContain('href="/image/"');
+  for (const page of toolLandingPages) {
+    if (page.path !== '/favicon/') {
+      expect(discover).toContain(`href="${page.path}"`);
+    }
+  }
+});
