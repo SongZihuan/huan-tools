@@ -81,6 +81,7 @@ export type CaptureClient = {
 export type ProductAnalyticsDeps = {
   readonly token: string;
   readonly hostname: string;
+  readonly port?: string;
   readonly load: () => Promise<CaptureClient>;
   readonly schedule: (run: () => void) => void;
   readonly now?: () => Date;
@@ -92,6 +93,7 @@ export type ProductAnalyticsDeps = {
 
 export type ProductAnalytics = {
   readonly enabled: boolean;
+  trackPageview: (pathname: string, search: string, origin: string) => boolean;
   track: <K extends AnalyticsEventName>(
     name: K,
     props: AnalyticsEventMap[K],
@@ -108,12 +110,14 @@ type Pending = {
 export function isProductAnalyticsEnabled(
   hostname: string,
   token: string,
+  port = '',
 ): boolean {
-  return token.trim().length > 0 && isProductionAnalyticsHost(hostname);
+  return token.trim().length > 0 && isProductionAnalyticsHost(hostname, port);
 }
 
 /**
- * 只发手动调用的事件。关闭自动采集、页面浏览、离开、会话录屏、热图、
+ * 精简包不含 historyAutocapture，$pageview 由路由变化手动上报并去重，
+ * 同时开启自动 $pageleave。关闭自动点击采集、会话录屏、热图、
  * 死点击、异常、问卷、对话、产品导览和 web 实验。不请求 feature flag，
  * 也不从外部加载扩展。存储用 Cookie 加 localStorage，匿名访客不建人员档案。
  */
@@ -123,7 +127,7 @@ export function buildPosthogConfig(origin: string): Partial<PostHogConfig> {
     ui_host: POSTHOG_UI_HOST,
     autocapture: false,
     capture_pageview: false,
-    capture_pageleave: false,
+    capture_pageleave: true,
     capture_dead_clicks: false,
     capture_heatmaps: false,
     capture_exceptions: false,
@@ -141,6 +145,23 @@ export function buildPosthogConfig(origin: string): Partial<PostHogConfig> {
       return { ...event, properties: redactUrlProperties(event.properties) };
     },
   };
+}
+
+function normalizePageview(
+  pathname: string,
+  search: string,
+  origin: string,
+): { $current_url: string; $pathname: string } | null {
+  if (!origin.includes('://')) return null;
+  const path = pathname.startsWith('/') ? pathname : `/${pathname}`;
+  const query = search && !search.startsWith('?') ? `?${search}` : search;
+  const cleanUrl = redactAnalyticsUrl(`${origin}${path}${query}`);
+  if (!cleanUrl) return null;
+  try {
+    return { $current_url: cleanUrl, $pathname: new URL(cleanUrl).pathname };
+  } catch {
+    return null;
+  }
 }
 
 function deliverIfOutbound(
@@ -225,9 +246,14 @@ export function sanitizeEventProperties(
 export function createProductAnalytics(
   deps: ProductAnalyticsDeps,
 ): ProductAnalytics {
-  const enabled = isProductAnalyticsEnabled(deps.hostname, deps.token);
+  const enabled = isProductAnalyticsEnabled(
+    deps.hostname,
+    deps.token,
+    deps.port,
+  );
   let client: CaptureClient | null = null;
   let started = false;
+  let lastPageKey: string | null = null;
   let queue: Pending[] = [];
 
   const send = (event: Pending) => {
@@ -269,6 +295,22 @@ export function createProductAnalytics(
 
   return {
     enabled,
+    trackPageview(pathname, search, origin) {
+      if (!enabled) return false;
+      try {
+        const props = normalizePageview(pathname, search, origin);
+        if (!props || props.$current_url === lastPageKey) return false;
+        lastPageKey = props.$current_url;
+        enqueue({
+          name: '$pageview',
+          properties: props,
+          at: (deps.now ?? (() => new Date()))(),
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    },
     track(name, props) {
       if (!enabled) return;
       try {

@@ -33,6 +33,10 @@ describe('PostHog 是否启用', () => {
     ).toBe(false);
   });
 
+  test('带端口的正式域名不启用', () => {
+    expect(isProductAnalyticsEnabled(HOST, 'phc_test', '8787')).toBe(false);
+  });
+
   test('site.posthogKey 为共用项目 token', () => {
     expect(config.site.posthogKey).toBe(
       'phc_mCzoy7upLZ2gRp8VeTmYQyp37NRedF5Qb8gUAjhQDi65',
@@ -55,8 +59,24 @@ describe('PostHog 配置', () => {
     expect(buildPosthogConfig(`https://${HOST}`).capture_pageview).toBe(false);
   });
 
-  test('关闭离开事件', () => {
-    expect(buildPosthogConfig(`https://${HOST}`).capture_pageleave).toBe(false);
+  test('开启离开事件', () => {
+    expect(buildPosthogConfig(`https://${HOST}`).capture_pageleave).toBe(true);
+  });
+
+  test('关闭热图', () => {
+    expect(buildPosthogConfig(`https://${HOST}`).capture_heatmaps).toBe(false);
+  });
+
+  test('关闭死点击', () => {
+    expect(buildPosthogConfig(`https://${HOST}`).capture_dead_clicks).toBe(
+      false,
+    );
+  });
+
+  test('person_profiles 仅针对已识别用户', () => {
+    expect(buildPosthogConfig(`https://${HOST}`).person_profiles).toBe(
+      'identified_only',
+    );
   });
 
   test('关闭会话录屏', () => {
@@ -269,5 +289,225 @@ describe('外链在 SDK 就绪前立刻送出', () => {
     });
     analytics.track('outbound_clicked', { target: 'x' });
     expect(calls).toBe(0);
+  });
+});
+
+describe('页面浏览上报', () => {
+  test('正式域名首次 trackPageview 在 SDK 就绪后按发生时刻补发 $pageview', async () => {
+    // Arrange
+    const captured: Array<{
+      name: string;
+      properties: Record<string, unknown>;
+      at: Date;
+    }> = [];
+    const analytics = createProductAnalytics({
+      token: 'phc_test',
+      hostname: HOST,
+      port: '',
+      now: () => AT,
+      schedule: (run) => run(),
+      load: async () => ({
+        capture: (name, properties, at) =>
+          captured.push({ name, properties, at }),
+      }),
+    });
+
+    // Act
+    const queued = analytics.trackPageview('/', '', `https://${HOST}`);
+    analytics.start();
+    await Promise.resolve();
+
+    // Assert
+    expect(queued).toBe(true);
+    expect(captured[0]?.name).toBe('$pageview');
+    expect(captured[0]?.properties.$current_url).toBe(`https://${HOST}/`);
+    expect(captured[0]?.properties.$pathname).toBe('/');
+    expect(captured[0]?.at.toISOString()).toBe(AT.toISOString());
+  });
+
+  test('非生产域名调用 trackPageview 不加载 SDK 也不上报', async () => {
+    // Arrange
+    let loaded = false;
+    const analytics = createProductAnalytics({
+      token: 'phc_test',
+      hostname: 'localhost',
+      schedule: (run) => run(),
+      load: async () => {
+        loaded = true;
+        return { capture: () => {} };
+      },
+    });
+
+    // Act
+    const queued = analytics.trackPageview('/', '', 'http://localhost');
+    analytics.start();
+    await Promise.resolve();
+
+    // Assert
+    expect(queued).toBe(false);
+    expect(loaded).toBe(false);
+  });
+
+  test('带端口的正式域名调用 trackPageview 不加载 SDK 也不上报', async () => {
+    // Arrange
+    let loaded = false;
+    const analytics = createProductAnalytics({
+      token: 'phc_test',
+      hostname: HOST,
+      port: '5173',
+      schedule: (run) => run(),
+      load: async () => {
+        loaded = true;
+        return { capture: () => {} };
+      },
+    });
+
+    // Act
+    const queued = analytics.trackPageview('/', '', `https://${HOST}:5173`);
+    analytics.start();
+    await Promise.resolve();
+
+    // Assert
+    expect(queued).toBe(false);
+    expect(loaded).toBe(false);
+  });
+
+  test('连续两次相同路由只上报一次 $pageview', async () => {
+    // Arrange
+    const captured: string[] = [];
+    const analytics = createProductAnalytics({
+      token: 'phc_test',
+      hostname: HOST,
+      schedule: (run) => run(),
+      load: async () => ({
+        capture: (name) => captured.push(name),
+      }),
+    });
+
+    // Act
+    analytics.trackPageview('/image/', '', `https://${HOST}`);
+    analytics.trackPageview('/image/', '', `https://${HOST}`);
+    analytics.start();
+    await Promise.resolve();
+
+    // Assert
+    expect(captured).toEqual(['$pageview']);
+  });
+
+  test('SPA 从首页跳到工具页再返回首页会记录全部三次 $pageview', async () => {
+    // Arrange
+    const pathnames: unknown[] = [];
+    const analytics = createProductAnalytics({
+      token: 'phc_test',
+      hostname: HOST,
+      schedule: (run) => run(),
+      load: async () => ({
+        capture: (name, properties) => {
+          if (name === '$pageview') pathnames.push(properties.$pathname);
+        },
+      }),
+    });
+
+    // Act
+    analytics.start();
+    await Promise.resolve();
+    analytics.trackPageview('/', '', `https://${HOST}`);
+    analytics.trackPageview('/image/', '', `https://${HOST}`);
+    analytics.trackPageview('/', '', `https://${HOST}`);
+
+    // Assert
+    expect(pathnames).toEqual(['/', '/image/', '/']);
+  });
+
+  test('普通查询参数变化会触发新的 $pageview', async () => {
+    // Arrange
+    const urls: unknown[] = [];
+    const analytics = createProductAnalytics({
+      token: 'phc_test',
+      hostname: HOST,
+      schedule: (run) => run(),
+      load: async () => ({
+        capture: (name, properties) => {
+          if (name === '$pageview') urls.push(properties.$current_url);
+        },
+      }),
+    });
+
+    // Act
+    analytics.trackPageview('/devformat/', '', `https://${HOST}`);
+    analytics.trackPageview(
+      '/devformat/',
+      '?utm_source=home',
+      `https://${HOST}`,
+    );
+    analytics.start();
+    await Promise.resolve();
+
+    // Assert
+    expect(urls).toEqual([
+      `https://${HOST}/devformat/`,
+      `https://${HOST}/devformat/?utm_source=home`,
+    ]);
+  });
+
+  test('敏感查询参数在 $pageview 中被脱敏且不触发重复上报', async () => {
+    // Arrange
+    const urls: unknown[] = [];
+    const analytics = createProductAnalytics({
+      token: 'phc_test',
+      hostname: HOST,
+      schedule: (run) => run(),
+      load: async () => ({
+        capture: (name, properties) => {
+          if (name === '$pageview') urls.push(properties.$current_url);
+        },
+      }),
+    });
+
+    // Act
+    analytics.trackPageview('/devformat/', '', `https://${HOST}`);
+    const duplicate = analytics.trackPageview(
+      '/devformat/',
+      '?q=secret',
+      `https://${HOST}`,
+    );
+    analytics.start();
+    await Promise.resolve();
+
+    // Assert
+    expect(duplicate).toBe(false);
+    expect(urls).toEqual([`https://${HOST}/devformat/`]);
+  });
+
+  test('$pageview 与既有业务事件可以同时正常上报', async () => {
+    // Arrange
+    const events: string[] = [];
+    const analytics = createProductAnalytics({
+      token: 'phc_test',
+      hostname: HOST,
+      schedule: (run) => run(),
+      load: async () => ({
+        capture: (name) => events.push(name),
+      }),
+    });
+
+    // Act
+    analytics.start();
+    await Promise.resolve();
+    analytics.trackPageview('/image/', '', `https://${HOST}`);
+    analytics.track('tool_opened', { tool: 'image' });
+    analytics.track('tool_processed', { tool: 'image', action: 'compress' });
+    analytics.track('outbound_clicked', {
+      target: 'github',
+      placement: 'footer',
+    });
+
+    // Assert
+    expect(events).toEqual([
+      '$pageview',
+      'tool_opened',
+      'tool_processed',
+      'outbound_clicked',
+    ]);
   });
 });

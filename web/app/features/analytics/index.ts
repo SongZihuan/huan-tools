@@ -1,4 +1,4 @@
-// analytics：GA4 以外的业务事件上报。
+// analytics：PostHog 页面浏览、离开与业务事件上报。
 //
 // 依赖输入：web/config.json 的 site.posthogKey，以及调用方给出的事件名和属性。
 // 目标输出：在正式域名懒加载 PostHog 精简 SDK，并补发加载前暂存的事件。
@@ -23,9 +23,11 @@ function current(): ProductAnalytics {
   const token = config.site.posthogKey ?? '';
   const hostname =
     typeof window === 'undefined' ? '' : window.location.hostname;
+  const port = typeof window === 'undefined' ? '' : window.location.port;
   bound = createProductAnalytics({
     token,
     hostname,
+    port,
     load: async () => {
       const { loadPosthogClient } = await import('./loader.ts');
       return loadPosthogClient(token, window.location.origin);
@@ -61,6 +63,16 @@ export function startProductAnalytics(): () => void {
     });
   } catch {
     return () => {};
+  }
+}
+
+/** 记录页面浏览（$pageview）。路由未变化时不重复上报，SDK 未就绪时先排队。 */
+export function trackPageview(pathname: string, search: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    current().trackPageview(pathname, search, window.location.origin);
+  } catch {
+    // 统计出错不能影响页面。
   }
 }
 
