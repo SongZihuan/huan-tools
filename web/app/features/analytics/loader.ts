@@ -7,14 +7,19 @@
 import posthog from 'posthog-js/dist/module.slim.no-external.js';
 import { buildPosthogConfig, type CaptureClient } from './events.ts';
 
+let cachedClient: CaptureClient | null = null;
+
 export function loadPosthogClient(
   token: string,
   origin: string,
 ): CaptureClient {
-  posthog.init(token, buildPosthogConfig(origin));
-  return {
-    capture: (event, properties, timestamp) => {
-      posthog.capture(event, properties, { timestamp });
-    },
-  };
+  if (!cachedClient) {
+    posthog.init(token, buildPosthogConfig(origin));
+    cachedClient = {
+      capture: (event, properties, timestamp) => {
+        posthog.capture(event, properties, { timestamp });
+      },
+    };
+  }
+  return cachedClient;
 }

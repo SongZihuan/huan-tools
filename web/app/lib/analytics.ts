@@ -18,7 +18,7 @@ export type GtagScriptElement = {
 };
 
 export type AnalyticsWindow = {
-  location: { hostname: string; href?: string };
+  location: { hostname: string; port?: string; href?: string };
   history?: {
     readonly state: unknown;
     replaceState: (
@@ -78,9 +78,12 @@ const SENSITIVE_QUERY_KEYS = new Set([
   'token',
 ]);
 
-/** 只有正式生产域名上报。预览站、workers.dev 和 localhost 都不上报。 */
-export function isProductionAnalyticsHost(hostname: string): boolean {
-  return hostname.toLowerCase() === GA_PRODUCTION_HOST;
+/** 只有正式生产域名的默认端口上报。预览站、workers.dev、localhost 和带端口访问都不上报。 */
+export function isProductionAnalyticsHost(
+  hostname: string,
+  port = '',
+): boolean {
+  return port === '' && hostname.toLowerCase() === GA_PRODUCTION_HOST;
 }
 
 /** 衡量 ID 或 PostHog token 为空时跳过。 */
@@ -228,7 +231,12 @@ export function injectGoogleAnalytics(
 ): boolean {
   const id = measurementId.trim();
   const { window: win, document: doc } = env;
-  if (!id || !isProductionAnalyticsHost(win.location.hostname)) return false;
+  if (
+    !id ||
+    !isProductionAnalyticsHost(win.location.hostname, win.location.port)
+  ) {
+    return false;
+  }
   const src = gtagScriptSrc(id);
   if (initializedWindows.has(win) || hasExistingScript(doc, src)) return false;
   const container = doc.head ?? doc.documentElement;
@@ -268,7 +276,10 @@ export function scheduleGoogleAnalytics(
   if (
     !env ||
     !id ||
-    !isProductionAnalyticsHost(env.window.location.hostname) ||
+    !isProductionAnalyticsHost(
+      env.window.location.hostname,
+      env.window.location.port,
+    ) ||
     initializedWindows.has(env.window)
   ) {
     return () => {};

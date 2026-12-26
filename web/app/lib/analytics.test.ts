@@ -17,13 +17,14 @@ function fakeEnv(
   readyState = 'complete',
   href?: string,
   referrer?: string,
+  port = '',
 ) {
   const scripts: Array<{ async: boolean; src: string }> = [];
   const listeners = new Map<string, () => void>();
   const replaced: string[] = [];
   let idle: (() => void) | null = null;
   let idleCancelled = false;
-  const location = { hostname, href };
+  const location = { hostname, port, href };
   const win: AnalyticsWindow & {
     fireLoad: () => void;
     runIdle: () => void;
@@ -118,6 +119,10 @@ describe('正式域名', () => {
   test('www 不上报', () => {
     expect(isProductionAnalyticsHost('www.tools.song-zh.com')).toBe(false);
   });
+
+  test('带端口的正式域名不上报', () => {
+    expect(isProductionAnalyticsHost(GA_PRODUCTION_HOST, '8787')).toBe(false);
+  });
 });
 
 describe('gtag.js', () => {
@@ -133,6 +138,18 @@ describe('gtag.js', () => {
 
   test('非生产域名不注入脚本', () => {
     const { env, scripts } = fakeEnv('localhost');
+    injectGoogleAnalytics('G-TEST', env);
+    expect(scripts.length).toBe(0);
+  });
+
+  test('带端口的正式域名不注入脚本', () => {
+    const { env, scripts } = fakeEnv(
+      GA_PRODUCTION_HOST,
+      'complete',
+      undefined,
+      undefined,
+      '5173',
+    );
     injectGoogleAnalytics('G-TEST', env);
     expect(scripts.length).toBe(0);
   });

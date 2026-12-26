@@ -1,7 +1,17 @@
 import { type ReactNode, useEffect } from 'react';
-import { Links, Meta, Outlet, Scripts, ScrollRestoration } from 'react-router';
+import {
+  Links,
+  Meta,
+  Outlet,
+  Scripts,
+  ScrollRestoration,
+  useLocation,
+} from 'react-router';
 import { SiteFooter, SiteHeader } from '#/components/layout/index.ts';
-import { startProductAnalytics } from '#/features/analytics/index.ts';
+import {
+  startProductAnalytics,
+  trackPageview,
+} from '#/features/analytics/index.ts';
 import { ApiOutdatedNotice, PreloadNotice } from '#/features/client/index.ts';
 import { HeaderActions } from '#/features/header/index.ts';
 import { scheduleGoogleAnalytics } from '#/lib/analytics.ts';
@@ -46,6 +56,14 @@ export function Layout({ children }: { children: ReactNode }) {
   );
 }
 
+function PageviewTracker() {
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    trackPageview(pathname, search);
+  }, [pathname, search]);
+  return null;
+}
+
 export default function App() {
   useEffect(() => {
     const stopAnalytics = scheduleGoogleAnalytics(config.site.gaMeasurementId);
@@ -55,5 +73,10 @@ export default function App() {
       stopProduct();
     };
   }, []);
-  return <Outlet />;
+  return (
+    <>
+      <PageviewTracker />
+      <Outlet />
+    </>
+  );
 }

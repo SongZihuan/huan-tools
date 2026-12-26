@@ -60,6 +60,12 @@ test('访问统计写明经 /hz 转发到美国的 PostHog', () => {
   );
 });
 
+test('访问统计写明 PostHog 记录页面浏览和离开且关闭自动点击采集、录屏和热图', () => {
+  const text = body(article(site));
+  expect(text).toContain('PostHog 记录页面浏览和离开');
+  expect(text).toContain('关闭了自动点击采集、会话录屏和热图');
+});
+
 test('谁会接触信息点名 Cloudflare, Inc.', () => {
   expect(body(article(site))).toContain('Cloudflare, Inc.（美国）');
 });
