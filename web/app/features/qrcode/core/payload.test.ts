@@ -29,8 +29,30 @@ test('localhost 加端口补上 https://', () => {
   expect(urlPayload('localhost:3000')).toBe('https://localhost:3000');
 });
 
+test('带路径的 localhost 端口补上 https://', () => {
+  expect(urlPayload('localhost:3000/path')).toBe('https://localhost:3000/path');
+});
+
+test('IPv4 加端口补上 https://', () => {
+  expect(urlPayload('127.0.0.1:8080')).toBe('https://127.0.0.1:8080');
+});
+
 test('mailto 链接保持原样', () => {
   expect(urlPayload('mailto:help@example.com')).toBe('mailto:help@example.com');
+});
+
+test('magnet 链接保持原样', () => {
+  expect(urlPayload('magnet:?xt=urn:btih:abc')).toBe('magnet:?xt=urn:btih:abc');
+});
+
+test('bitcoin 链接保持原样', () => {
+  expect(urlPayload('bitcoin:1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa')).toBe(
+    'bitcoin:1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa',
+  );
+});
+
+test('SMSTO 链接保持原样', () => {
+  expect(urlPayload('SMSTO:10086:hello')).toBe('SMSTO:10086:hello');
 });
 
 test('空白网址编码结果为空字符串', () => {
