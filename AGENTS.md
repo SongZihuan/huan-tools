@@ -97,7 +97,7 @@ lucide、Noto Sans、JetBrains Mono
 | `components/`      | `components/`、`lib/`                            | `features/`                |
 | `lib/`             | `lib/`                                           | `components/`、`features/` |
 
-- 业务之间的依赖是单向的：`image`、`devformat` ← `tools` ←
+- 业务之间的依赖是单向的：`image`、`devformat`、`qrcode` ← `tools` ←
   `routes`。工具模块之间互不引用，由 `tools` 注册表统一收集。
 - 引用路径：同目录内用 `./`，跨目录用 `#/` 别名（`web/package.json` 的
   `imports`，`#/*` 指向 `web/app/`）。
@@ -108,7 +108,7 @@ lucide、Noto Sans、JetBrains Mono
   Assets。前端静态资源不提供 `/api` 路径。
 - 前端不引用后端运行时代码，只允许通过 `@huan-tools/api/rpc` 导入纯类型。`fetch`
   只允许写在
-  `web/app/lib/api.ts`，工具模块（`features/image/`、`features/devformat/`）禁止调用
+  `web/app/lib/api.ts`，工具模块（`features/image/`、`features/devformat/`、`features/qrcode/`）禁止调用
   `fetch`。
 - 工具逻辑分两层：`core/` 是不碰
   DOM、不发请求的纯逻辑（解析、格式化、尺寸计算、编码），其余文件才可使用

@@ -112,6 +112,18 @@ SEO、用法和常见问题文案各自存放，首页文案单独存放；站�
 - URL：组件编码与完整链接编码。非法百分号序列和无法编码的字符会分别提示，并列出查询参数。
 - 纯逻辑在 `core/`。界面只做输入、展示和剪贴板复制。
 
+#### 二维码生成器（`qrcode`）
+
+把网址、文本或 Wi-Fi 在浏览器里生成二维码。
+
+- 网址、文本、Wi-Fi 三种内容。Wi-Fi 按
+  `WIFI:T:<加密>;S:<SSID>;P:<密码>;H:<隐藏>;;` 编码，并转义 `\ ; , : "`。
+- 可改前景色、背景色，并可选择仅在本地读取的中心 Logo。带 Logo 时使用纠错等级
+  H。
+- 导出 PNG 和 SVG。iOS 上若支持文件分享则走 Web Share，否则下载文件。
+- 纯逻辑（载荷、矩阵、SVG、文件名、颜色和 Logo 校验）在 `core/`。Canvas 绘制和
+  文件读取放在模块根目录。
+
 #### 访问统计（`analytics`）
 
 访问统计只在正式域名 `tools.song-zh.com` 发送。GA4 在页面 load
@@ -203,8 +215,8 @@ Analytics 由 `song-zh.com` 区域自动注入，代码里不重复加脚本。�
   `pnpm run og`）用 `web/scripts/og/template.html` 和随仓库附带的 Noto Sans SC
   渲染。画面左侧是「打开即用的免费工具」，右侧是工具箱总览窗口。404 页
   `noindex, nofollow`，且不输出 canonical 和 `og:url`。
-- 图片工具、开发者格式工具页和五个单工具落地页输出含免费 Offer 与 `zh-CN` 语言的
-  `WebApplication` JSON-LD。
+- 图片工具、开发者格式工具、二维码生成器页和五个单工具落地页输出含免费 Offer 与
+  `zh-CN` 语言的 `WebApplication` JSON-LD。
 - 构建期生成 `sitemap.xml`、`robots.txt`、`llms.txt`、`_headers` 与
   `_redirects`。站点地图和 `llms.txt`
   只含公开页，工具页与单工具落地页由公开路径清单自动派生；每个 URL 的
@@ -224,7 +236,7 @@ Analytics 由 `song-zh.com` 区域自动注入，代码里不重复加脚本。�
 │  ├─ app/
 │  │  ├─ root.tsx、routes.ts、entry.server.tsx、vite-env.d.ts
 │  │  ├─ routes/                # 首页、工具页、隐私政策、服务条款、404
-│  │  ├─ features/              # tools、header、image、devformat、analytics、legal、client
+│  │  ├─ features/              # tools、header、image、devformat、qrcode、analytics、legal、client
 │  │  ├─ components/            # ui、layout
 │  │  ├─ lib/                   # api.ts 等；只有这里可以 fetch
 │  │  └─ app.css、styles/

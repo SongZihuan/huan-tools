@@ -70,6 +70,7 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     'web/app/features/tools/text.ts',
     'web/app/features/image/text.ts',
     'web/app/features/devformat/text.ts',
+    'web/app/features/qrcode/text.ts',
   ],
   '/image/': [
     ...sharedSources,
@@ -90,6 +91,16 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     'web/app/components/layout/text.ts',
     'web/app/features/devformat',
     ':(exclude,glob)web/app/features/devformat/**/*.test.ts',
+  ],
+  '/qrcode/': [
+    ...sharedSources,
+    'web/app/routes/tool.tsx',
+    'web/app/features/tools/paths.ts',
+    'web/app/features/tools/text.ts',
+    'web/app/components/layout/tool-page.tsx',
+    'web/app/components/layout/text.ts',
+    'web/app/features/qrcode',
+    ':(exclude,glob)web/app/features/qrcode/**/*.test.ts',
   ],
   '/json/': [
     ...landingSources,
