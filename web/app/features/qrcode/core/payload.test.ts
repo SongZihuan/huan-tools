@@ -29,6 +29,10 @@ test('localhost 加端口补上 https://', () => {
   expect(urlPayload('localhost:3000')).toBe('https://localhost:3000');
 });
 
+test('大写 LOCALHOST 加端口补上 https://', () => {
+  expect(urlPayload('LOCALHOST:3000')).toBe('https://LOCALHOST:3000');
+});
+
 test('带路径的 localhost 端口补上 https://', () => {
   expect(urlPayload('localhost:3000/path')).toBe('https://localhost:3000/path');
 });
@@ -39,6 +43,14 @@ test('IPv4 加端口补上 https://', () => {
 
 test('mailto 链接保持原样', () => {
   expect(urlPayload('mailto:help@example.com')).toBe('mailto:help@example.com');
+});
+
+test('tel 数字号码保持原样', () => {
+  expect(urlPayload('tel:10086')).toBe('tel:10086');
+});
+
+test('sms 数字号码保持原样', () => {
+  expect(urlPayload('sms:10086?body=hi')).toBe('sms:10086?body=hi');
 });
 
 test('magnet 链接保持原样', () => {

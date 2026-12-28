@@ -19,7 +19,7 @@ export type QrDraft =
   | ({ readonly kind: 'wifi' } & WifiDraft);
 
 const SCHEME = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
-const HOST_PORT = /^(?:\[[0-9A-Fa-f:.]+\]|[^:/?#\s]+):\d+(?:[/?#]|$)/;
+const HOST_PORT = /^(?:\[([0-9A-Fa-f:.]+)\]|([^:/?#\s]+)):(\d+)(?:[/?#]|$)/;
 
 /** 转义 Wi-Fi 二维码字段中的 \ ; , : " */
 export function escapeWifiValue(value: string): string {
@@ -37,8 +37,16 @@ export function wifiPayload(draft: WifiDraft): string {
 export function urlPayload(raw: string): string {
   const value = raw.trim();
   if (value.length === 0) return '';
-  if (SCHEME.test(value) && !HOST_PORT.test(value)) return value;
+  if (SCHEME.test(value) && !isBareHostPort(value)) return value;
   return `https://${value}`;
+}
+
+function isBareHostPort(value: string): boolean {
+  const match = HOST_PORT.exec(value);
+  if (!match) return false;
+  if (match[1]) return true;
+  const host = match[2] ?? '';
+  return host.toLowerCase() === 'localhost' || host.includes('.');
 }
 
 export function textPayload(raw: string): string {
