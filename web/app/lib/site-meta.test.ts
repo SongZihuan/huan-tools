@@ -91,6 +91,22 @@ describe('公开页文案', () => {
     );
   });
 
+  test('二维码生成器标题', () => {
+    expect(publicPage('/qrcode/').title).toBe('二维码生成器 - 小桓工具箱');
+  });
+
+  test('二维码生成器描述', () => {
+    expect(publicPage('/qrcode/').description).toBe(
+      '在线把网址、文本和 Wi-Fi 生成二维码，可自定义颜色和中心 Logo，并导出 PNG 或 SVG，全部在浏览器本地完成。',
+    );
+  });
+
+  test('二维码生成器短 OG 描述', () => {
+    expect(publicPage('/qrcode/').ogDescription).toBe(
+      '本地生成网址、文本和 Wi-Fi 二维码，可导出 PNG 与 SVG。',
+    );
+  });
+
   test('隐私政策标题', () => {
     expect(publicPage('/privacy/').title).toBe('隐私政策 - 小桓工具箱');
   });

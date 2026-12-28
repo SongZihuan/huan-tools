@@ -64,6 +64,22 @@ test('DevformatTool 在 timestamp 路径静态渲染时只输出时间戳面板'
   expect(markup).not.toContain(devformatText.url.modeLabel);
 });
 
+test('二维码工具页底部发现区块列出其他主工具且不包含自身', () => {
+  const qrcode = tools.find((tool) => tool.id === 'qrcode');
+  if (!qrcode) throw new Error('The qrcode tool is required.');
+
+  const props = {
+    tool: qrcode,
+    currentPath: '/qrcode/',
+    children: createElement('div'),
+  };
+  const markup = renderInRouter(createElement(ToolPage, props));
+  const discover = discoverMarkup(markup);
+
+  expect(discover).not.toContain('href="/qrcode/"');
+  expect(discover).toContain('href="/devformat/"');
+});
+
 test('ImageTool 传入 panelHref 时压缩与 Favicon 标签互相渲染 a href 链接', () => {
   const markup = renderInRouter(
     createElement(ImageTool, {

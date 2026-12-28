@@ -1,8 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
-import { Braces, Image } from 'lucide-react';
+import { Braces, Image, QrCode } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { DevformatTool, devformatText } from '#/features/devformat/index.ts';
 import { ImageTool, imageText } from '#/features/image/index.ts';
+import { QrcodeTool, qrcodeText } from '#/features/qrcode/index.ts';
 import { type ToolSlug, toolLandingPages } from './paths.ts';
 
 export type ToolLink = {
@@ -39,6 +40,15 @@ export const tools: readonly ToolDefinition[] = [
     keywords: devformatText.keywords,
     icon: Braces,
     Component: DevformatTool,
+  },
+  {
+    id: 'qrcode',
+    slug: 'qrcode',
+    title: qrcodeText.title,
+    description: qrcodeText.description,
+    keywords: qrcodeText.keywords,
+    icon: QrCode,
+    Component: QrcodeTool,
   },
 ];
 

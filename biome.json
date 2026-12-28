@@ -93,7 +93,8 @@
     {
       "includes": [
         "web/app/features/image/**",
-        "web/app/features/devformat/**"
+        "web/app/features/devformat/**",
+        "web/app/features/qrcode/**"
       ],
       "linter": {
         "rules": {

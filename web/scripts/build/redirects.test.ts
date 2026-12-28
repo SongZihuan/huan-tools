@@ -4,6 +4,7 @@ import { redirectsFile } from './redirects.ts';
 test('已登记工具和法务页的无尾斜杠路径 301 到带尾斜杠地址', () => {
   expect(redirectsFile()).toContain('/image /image/ 301');
   expect(redirectsFile()).toContain('/devformat /devformat/ 301');
+  expect(redirectsFile()).toContain('/qrcode /qrcode/ 301');
   expect(redirectsFile()).toContain('/json /json/ 301');
   expect(redirectsFile()).toContain('/timestamp /timestamp/ 301');
   expect(redirectsFile()).toContain('/base64 /base64/ 301');

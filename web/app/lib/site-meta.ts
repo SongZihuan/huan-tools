@@ -31,6 +31,7 @@ export type PublicPath =
   | '/'
   | '/image/'
   | '/devformat/'
+  | '/qrcode/'
   | '/json/'
   | '/timestamp/'
   | '/base64/'
@@ -47,6 +48,7 @@ type CorePublicPath = Exclude<
 export type ToolPagePath =
   | '/image/'
   | '/devformat/'
+  | '/qrcode/'
   | '/json/'
   | '/timestamp/'
   | '/base64/'
@@ -98,6 +100,14 @@ const pages: Record<CorePublicPath, PublicPage> = {
     description:
       '在线格式化和校验 JSON，秒与毫秒时间戳互转，Base64 和 URL 编解码，输入不离开浏览器。',
     ogDescription: 'JSON 格式化、时间戳转换、Base64 与 URL 编解码。',
+  },
+  '/qrcode/': {
+    path: '/qrcode/',
+    heading: '二维码生成器',
+    title: pageTitle('二维码生成器'),
+    description:
+      '在线把网址、文本和 Wi-Fi 生成二维码，可自定义颜色和中心 Logo，并导出 PNG 或 SVG，全部在浏览器本地完成。',
+    ogDescription: '本地生成网址、文本和 Wi-Fi 二维码，可导出 PNG 与 SVG。',
   },
   '/privacy/': {
     path: '/privacy/',
