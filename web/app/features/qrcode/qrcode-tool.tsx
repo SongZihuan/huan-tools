@@ -42,8 +42,9 @@ import { type QrLogo, readLogo, renderQrPng } from './render.ts';
 import { qrcodeText } from './text.ts';
 
 type Preview = {
+  readonly key: string;
   readonly svg: string;
-  readonly png: Blob;
+  readonly png: Blob | null;
   readonly svgBlob: Blob;
 };
 
@@ -64,6 +65,19 @@ export function QrcodeTool() {
   const logoRef = useRef(logo);
   const logoSeq = useRef(0);
   logoRef.current = logo;
+  const previewKey = currentPreviewKey(
+    kind,
+    url,
+    text,
+    ssid,
+    password,
+    auth,
+    hidden,
+    foreground,
+    background,
+    logo,
+  );
+  const livePreview = preview?.key === previewKey ? preview : null;
 
   useEffect(() => {
     track('tool_opened', { tool: 'qrcode' });
@@ -83,23 +97,24 @@ export function QrcodeTool() {
     let cancelled = false;
     const fg = qrColor(foreground, DEFAULT_FOREGROUND);
     const bg = qrColor(background, DEFAULT_BACKGROUND);
+    setPreview(null);
     try {
       const matrix = encodeQr(payload, logo !== null);
       const svg = renderQrSvg(matrix, fg, bg, logo ?? undefined);
       const svgBlob = new Blob([svg], { type: qrMime('svg') });
+      setPreview({ key: previewKey, svg, png: null, svgBlob });
+      const stamp = `${kind}:${payload.length}:${logo ? '1' : '0'}`;
+      if (processed.current !== stamp) {
+        processed.current = stamp;
+        track('tool_processed', { tool: 'qrcode', action: 'qrcode' });
+      }
       void renderQrPng(matrix, fg, bg, logo ?? undefined)
         .then((png) => {
           if (cancelled) return;
-          setPreview({ svg, png, svgBlob });
-          const stamp = `${kind}:${payload.length}:${logo ? '1' : '0'}`;
-          if (processed.current !== stamp) {
-            processed.current = stamp;
-            track('tool_processed', { tool: 'qrcode', action: 'qrcode' });
-          }
+          setPreview({ key: previewKey, svg, png, svgBlob });
         })
         .catch(() => {
           if (cancelled) return;
-          setPreview(null);
           setError(qrcodeText.errors.encode);
         });
     } catch {
@@ -120,16 +135,17 @@ export function QrcodeTool() {
     foreground,
     background,
     logo,
+    previewKey,
   ]);
 
   async function onLogo(file: File | undefined) {
     if (!file) return;
-    const seq = nextLogoSeq(logoSeq);
     const code = logoFileError(file);
     if (code) {
       setError(qrcodeText.errors[code]);
       return;
     }
+    const seq = nextLogoSeq(logoSeq);
     await applyLogoFile(file, seq, logoSeq, setLogo, setError);
   }
 
@@ -142,12 +158,16 @@ export function QrcodeTool() {
   }
 
   async function download(kindName: QrExportKind) {
-    if (!preview) {
+    if (!livePreview) {
       setError(qrcodeText.errors.empty);
       return;
     }
     try {
-      const blob = kindName === 'png' ? preview.png : preview.svgBlob;
+      const blob = exportBlob(livePreview, kindName);
+      if (!blob) {
+        setError(qrcodeText.errors.encode);
+        return;
+      }
       const saved = await saveQrBlob(blob, qrFileName(kindName));
       if (saved) {
         track('tool_downloaded', { tool: 'qrcode', kind: 'single' });
@@ -159,7 +179,7 @@ export function QrcodeTool() {
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
-      <PreviewPane preview={preview} />
+      <PreviewPane preview={livePreview} />
       <FieldGroup className="gap-6">
         <KindTabs
           kind={kind}
@@ -193,7 +213,7 @@ export function QrcodeTool() {
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
-            disabled={!preview}
+            disabled={!livePreview?.png}
             onClick={() => void download('png')}
           >
             {qrcodeText.downloadPng}
@@ -201,7 +221,7 @@ export function QrcodeTool() {
           <Button
             type="button"
             variant="outline"
-            disabled={!preview}
+            disabled={!livePreview}
             onClick={() => void download('svg')}
           >
             {qrcodeText.downloadSvg}
@@ -241,6 +261,37 @@ async function applyLogoFile(
       setError(qrcodeText.errors.damaged);
     }
   }
+}
+
+function exportBlob(preview: Preview, kindName: QrExportKind): Blob | null {
+  if (kindName === 'svg') return preview.svgBlob;
+  return preview.png;
+}
+
+function currentPreviewKey(
+  kind: QrKind,
+  url: string,
+  text: string,
+  ssid: string,
+  password: string,
+  auth: WifiAuth,
+  hidden: boolean,
+  foreground: string,
+  background: string,
+  logo: QrLogo | null,
+): string {
+  return [
+    kind,
+    url,
+    text,
+    ssid,
+    password,
+    auth,
+    hidden ? '1' : '0',
+    foreground,
+    background,
+    logo?.href ?? '',
+  ].join('\0');
 }
 
 function currentDraft(
