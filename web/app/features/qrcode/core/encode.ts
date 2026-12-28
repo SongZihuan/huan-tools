@@ -21,6 +21,13 @@ export type LogoBox = {
   readonly pad: number;
 };
 
+export type LogoFit = {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+};
+
 export function encodeQr(payload: string, withLogo: boolean): QrMatrix {
   const result = encode(payload, {
     ecc: withLogo ? 'H' : 'M',
@@ -42,4 +49,20 @@ export function logoBox(pixelSize: number): LogoBox {
   const pad = Math.max(2, Math.round(pixelSize * 0.02));
   const origin = Math.round((pixelSize - size) / 2);
   return { x: origin, y: origin, size, pad };
+}
+
+/** 把 Logo 按原比例放入方框，对应 SVG 的 xMidYMid meet。 */
+export function logoFit(box: LogoBox, width: number, height: number): LogoFit {
+  if (width < 1 || height < 1) {
+    return { x: box.x, y: box.y, width: box.size, height: box.size };
+  }
+  const scale = Math.min(box.size / width, box.size / height);
+  const fittedWidth = width * scale;
+  const fittedHeight = height * scale;
+  return {
+    x: box.x + (box.size - fittedWidth) / 2,
+    y: box.y + (box.size - fittedHeight) / 2,
+    width: fittedWidth,
+    height: fittedHeight,
+  };
 }

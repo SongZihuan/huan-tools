@@ -9,6 +9,10 @@ export const MAX_LOGO_BYTES = 5 * 1024 * 1024;
 
 export type LogoErrorCode = 'unsupported' | 'too-large' | 'damaged';
 
+export function isCurrentLogoRequest(seq: number, current: number): boolean {
+  return seq === current;
+}
+
 export function logoFileError(file: {
   readonly type: string;
   readonly name: string;

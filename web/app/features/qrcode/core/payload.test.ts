@@ -17,6 +17,22 @@ test('已有 https 协议的网址保持原样', () => {
   );
 });
 
+test('https://example.com 保持原样', () => {
+  expect(urlPayload('https://example.com')).toBe('https://example.com');
+});
+
+test('带端口的裸主机名补上 https://', () => {
+  expect(urlPayload('example.com:8080')).toBe('https://example.com:8080');
+});
+
+test('localhost 加端口补上 https://', () => {
+  expect(urlPayload('localhost:3000')).toBe('https://localhost:3000');
+});
+
+test('mailto 链接保持原样', () => {
+  expect(urlPayload('mailto:help@example.com')).toBe('mailto:help@example.com');
+});
+
 test('空白网址编码结果为空字符串', () => {
   expect(urlPayload('  ')).toBe('');
 });

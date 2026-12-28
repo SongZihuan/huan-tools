@@ -1,5 +1,6 @@
 import {
   logoBox,
+  logoFit,
   QR_MODULE_PX,
   type QrMatrix,
   qrPixelSize,
@@ -84,7 +85,8 @@ function paintLogo(
     box.size + box.pad * 2,
     box.size + box.pad * 2,
   );
-  ctx.drawImage(bitmap, box.x, box.y, box.size, box.size);
+  const fit = logoFit(box, bitmap.width, bitmap.height);
+  ctx.drawImage(bitmap, fit.x, fit.y, fit.width, fit.height);
 }
 
 function canvasBlob(canvas: HTMLCanvasElement): Promise<Blob> {

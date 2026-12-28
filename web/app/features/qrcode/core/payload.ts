@@ -18,7 +18,8 @@ export type QrDraft =
   | { readonly kind: 'text'; readonly text: string }
   | ({ readonly kind: 'wifi' } & WifiDraft);
 
-const SCHEME = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
+const ABSOLUTE_URL = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//;
+const OPAQUE_URL = /^(mailto|tel|sms|geo):/i;
 
 /** 转义 Wi-Fi 二维码字段中的 \ ; , : " */
 export function escapeWifiValue(value: string): string {
@@ -36,7 +37,7 @@ export function wifiPayload(draft: WifiDraft): string {
 export function urlPayload(raw: string): string {
   const value = raw.trim();
   if (value.length === 0) return '';
-  if (SCHEME.test(value)) return value;
+  if (ABSOLUTE_URL.test(value) || OPAQUE_URL.test(value)) return value;
   return `https://${value}`;
 }
 

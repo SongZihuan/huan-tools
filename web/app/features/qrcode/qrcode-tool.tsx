@@ -23,9 +23,9 @@ import {
   DEFAULT_FOREGROUND,
   qrColor,
 } from './core/color.ts';
-import { encodeQr, type QrMatrix } from './core/encode.ts';
-import { type QrExportKind, qrFileName } from './core/filename.ts';
-import { logoFileError } from './core/logo.ts';
+import { encodeQr } from './core/encode.ts';
+import { type QrExportKind, qrFileName, qrMime } from './core/filename.ts';
+import { isCurrentLogoRequest, logoFileError } from './core/logo.ts';
 import {
   buildPayload,
   isQrKind,
@@ -38,17 +38,13 @@ import {
 } from './core/payload.ts';
 import { renderQrSvg } from './core/svg.ts';
 import { releaseDownloads, saveQrBlob } from './download.ts';
-import {
-  type QrLogo,
-  readLogo,
-  renderQrPng,
-  renderQrSvgBlob,
-} from './render.ts';
+import { type QrLogo, readLogo, renderQrPng } from './render.ts';
 import { qrcodeText } from './text.ts';
 
 type Preview = {
-  readonly matrix: QrMatrix;
   readonly svg: string;
+  readonly png: Blob;
+  readonly svgBlob: Blob;
 };
 
 export function QrcodeTool() {
@@ -66,6 +62,7 @@ export function QrcodeTool() {
   const [error, setError] = useState<string | null>(null);
   const processed = useRef('');
   const logoRef = useRef(logo);
+  const logoSeq = useRef(0);
   logoRef.current = logo;
 
   useEffect(() => {
@@ -83,24 +80,35 @@ export function QrcodeTool() {
       setPreview(null);
       return;
     }
+    let cancelled = false;
+    const fg = qrColor(foreground, DEFAULT_FOREGROUND);
+    const bg = qrColor(background, DEFAULT_BACKGROUND);
     try {
       const matrix = encodeQr(payload, logo !== null);
-      const svg = renderQrSvg(
-        matrix,
-        qrColor(foreground, DEFAULT_FOREGROUND),
-        qrColor(background, DEFAULT_BACKGROUND),
-        logo ?? undefined,
-      );
-      setPreview({ matrix, svg });
-      const stamp = `${kind}:${payload.length}:${logo ? '1' : '0'}`;
-      if (processed.current !== stamp) {
-        processed.current = stamp;
-        track('tool_processed', { tool: 'qrcode', action: 'qrcode' });
-      }
+      const svg = renderQrSvg(matrix, fg, bg, logo ?? undefined);
+      const svgBlob = new Blob([svg], { type: qrMime('svg') });
+      void renderQrPng(matrix, fg, bg, logo ?? undefined)
+        .then((png) => {
+          if (cancelled) return;
+          setPreview({ svg, png, svgBlob });
+          const stamp = `${kind}:${payload.length}:${logo ? '1' : '0'}`;
+          if (processed.current !== stamp) {
+            processed.current = stamp;
+            track('tool_processed', { tool: 'qrcode', action: 'qrcode' });
+          }
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setPreview(null);
+          setError(qrcodeText.errors.encode);
+        });
     } catch {
       setPreview(null);
       setError(qrcodeText.errors.payload);
     }
+    return () => {
+      cancelled = true;
+    };
   }, [
     kind,
     url,
@@ -116,23 +124,17 @@ export function QrcodeTool() {
 
   async function onLogo(file: File | undefined) {
     if (!file) return;
+    const seq = nextLogoSeq(logoSeq);
     const code = logoFileError(file);
     if (code) {
       setError(qrcodeText.errors[code]);
       return;
     }
-    try {
-      const next = await readLogo(file);
-      setLogo((prev) => {
-        prev?.bitmap.close();
-        return next;
-      });
-    } catch {
-      setError(qrcodeText.errors.damaged);
-    }
+    await applyLogoFile(file, seq, logoSeq, setLogo, setError);
   }
 
   function clearLogo() {
+    logoSeq.current += 1;
     setLogo((prev) => {
       prev?.bitmap.close();
       return null;
@@ -145,14 +147,11 @@ export function QrcodeTool() {
       return;
     }
     try {
-      const fg = qrColor(foreground, DEFAULT_FOREGROUND);
-      const bg = qrColor(background, DEFAULT_BACKGROUND);
-      const blob =
-        kindName === 'png'
-          ? await renderQrPng(preview.matrix, fg, bg, logo ?? undefined)
-          : renderQrSvgBlob(preview.matrix, fg, bg, logo ?? undefined);
-      await saveQrBlob(blob, qrFileName(kindName));
-      track('tool_downloaded', { tool: 'qrcode', kind: 'single' });
+      const blob = kindName === 'png' ? preview.png : preview.svgBlob;
+      const saved = await saveQrBlob(blob, qrFileName(kindName));
+      if (saved) {
+        track('tool_downloaded', { tool: 'qrcode', kind: 'single' });
+      }
     } catch {
       setError(qrcodeText.errors.encode);
     }
@@ -192,12 +191,17 @@ export function QrcodeTool() {
         />
         <LogoField logo={logo} onLogo={onLogo} onClear={clearLogo} />
         <div className="flex flex-wrap gap-2">
-          <Button type="button" onClick={() => void download('png')}>
+          <Button
+            type="button"
+            disabled={!preview}
+            onClick={() => void download('png')}
+          >
             {qrcodeText.downloadPng}
           </Button>
           <Button
             type="button"
             variant="outline"
+            disabled={!preview}
             onClick={() => void download('svg')}
           >
             {qrcodeText.downloadSvg}
@@ -207,6 +211,36 @@ export function QrcodeTool() {
       <ErrorDialog message={error} onClose={() => setError(null)} />
     </div>
   );
+}
+
+function nextLogoSeq(logoSeq: { current: number }): number {
+  const seq = logoSeq.current + 1;
+  logoSeq.current = seq;
+  return seq;
+}
+
+async function applyLogoFile(
+  file: File,
+  seq: number,
+  logoSeq: { current: number },
+  setLogo: (update: (prev: QrLogo | null) => QrLogo | null) => void,
+  setError: (message: string) => void,
+): Promise<void> {
+  try {
+    const next = await readLogo(file);
+    if (!isCurrentLogoRequest(seq, logoSeq.current)) {
+      next.bitmap.close();
+      return;
+    }
+    setLogo((prev) => {
+      prev?.bitmap.close();
+      return next;
+    });
+  } catch {
+    if (isCurrentLogoRequest(seq, logoSeq.current)) {
+      setError(qrcodeText.errors.damaged);
+    }
+  }
 }
 
 function currentDraft(
