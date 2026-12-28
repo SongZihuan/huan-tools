@@ -19,12 +19,10 @@ export type QrDraft =
   | ({ readonly kind: 'wifi' } & WifiDraft);
 
 const HIERARCHICAL_URI = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//;
-const COMM_SCHEME = /^(?:tel|sms|smsto|fax|callto):/i;
+const COMM_SCHEME = /^(?:tel|sms|smsto|mms|mmsto|fax|callto):/i;
 const SCHEME = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
 const HOST_PORT =
-  /^(?:\[([0-9A-Fa-f:.]+)\]|([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*)):(\d+)(?:[/?#]|$)/;
-const MIN_PORT = 1;
-const MAX_PORT = 65535;
+  /^(?:\[([0-9A-Fa-f:.]+)\]|([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.?)):(\d+)(?:[/?#]|$)/;
 
 /** 转义 Wi-Fi 二维码字段中的 \ ; , : " */
 export function escapeWifiValue(value: string): string {
@@ -50,10 +48,7 @@ export function urlPayload(raw: string): string {
 }
 
 function isBareHostPort(value: string): boolean {
-  const match = HOST_PORT.exec(value);
-  if (!match) return false;
-  const port = Number(match[3]);
-  return Number.isInteger(port) && port >= MIN_PORT && port <= MAX_PORT;
+  return HOST_PORT.test(value);
 }
 
 export function textPayload(raw: string): string {

@@ -69,12 +69,16 @@ test('端口 65535 的裸主机补上 https://', () => {
   expect(urlPayload('nas:65535')).toBe('https://nas:65535');
 });
 
-test('端口 0 的单标签写法保持原样', () => {
-  expect(urlPayload('nas:0')).toBe('nas:0');
+test('端口 0 的 localhost 补上 https://', () => {
+  expect(urlPayload('localhost:0')).toBe('https://localhost:0');
 });
 
-test('端口 65536 的单标签写法保持原样', () => {
-  expect(urlPayload('nas:65536')).toBe('nas:65536');
+test('超出范围端口的带点主机补上 https://', () => {
+  expect(urlPayload('example.com:65536')).toBe('https://example.com:65536');
+});
+
+test('末尾带点的 FQDN 端口补上 https://', () => {
+  expect(urlPayload('example.com.:8080')).toBe('https://example.com.:8080');
 });
 
 test('mailto 链接保持原样', () => {
@@ -113,6 +117,14 @@ test('fax 数字号码保持原样', () => {
 
 test('callto 数字号码保持原样', () => {
   expect(urlPayload('callto:10086')).toBe('callto:10086');
+});
+
+test('mms 数字号码保持原样', () => {
+  expect(urlPayload('mms:10086')).toBe('mms:10086');
+});
+
+test('mmsto 数字号码保持原样', () => {
+  expect(urlPayload('mmsto:10086')).toBe('mmsto:10086');
 });
 
 test('geo 链接保持原样', () => {
