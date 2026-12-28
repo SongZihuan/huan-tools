@@ -3,6 +3,7 @@ import {
   encodeQr,
   LOGO_RATIO,
   logoBox,
+  logoFit,
   QR_MODULE_PX,
   QR_QUIET_ZONE,
   qrPixelSize,
@@ -40,6 +41,22 @@ test('Logo 方框落在画布内部', () => {
   const box = logoBox(320);
   expect(box.x).toBeGreaterThanOrEqual(box.pad);
   expect(box.x + box.size + box.pad).toBeLessThanOrEqual(320);
+});
+
+test('宽图放入 Logo 方框后宽度等于方框边长', () => {
+  const box = logoBox(320);
+  expect(logoFit(box, 200, 100).width).toBe(box.size);
+});
+
+test('宽图放入 Logo 方框后高度保持原比例', () => {
+  const box = logoBox(320);
+  expect(logoFit(box, 200, 100).height).toBe(box.size / 2);
+});
+
+test('宽图放入 Logo 方框后垂直居中', () => {
+  const box = logoBox(320);
+  const fit = logoFit(box, 200, 100);
+  expect(fit.y).toBe(box.y + (box.size - fit.height) / 2);
 });
 
 test('SVG 使用给定的前景色填充模块路径', () => {

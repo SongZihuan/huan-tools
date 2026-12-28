@@ -1,16 +1,28 @@
 const pending: { url: string; timer: number }[] = [];
 
-export async function saveQrBlob(blob: Blob, fileName: string): Promise<void> {
+export type SaveQrApi = {
+  readonly canShare?: (file: File) => boolean;
+  readonly share?: (file: File) => Promise<void>;
+  readonly download?: (blob: Blob, fileName: string) => void;
+};
+
+/** 实际完成分享或下载时返回 true。用户取消分享时返回 false。 */
+export async function saveQrBlob(
+  blob: Blob,
+  fileName: string,
+  api: SaveQrApi = browserSaveApi(),
+): Promise<boolean> {
   const file = new File([blob], fileName, { type: blob.type });
-  if (canShareFile(file)) {
+  if (api.canShare?.(file) && api.share) {
     try {
-      await navigator.share({ files: [file] });
-      return;
+      await api.share(file);
+      return true;
     } catch (error) {
-      if (isAbort(error)) return;
+      if (isAbort(error)) return false;
     }
   }
-  downloadBlob(blob, fileName);
+  (api.download ?? downloadBlob)(blob, fileName);
+  return true;
 }
 
 export function downloadBlob(blob: Blob, fileName: string): void {
@@ -37,6 +49,16 @@ export function releaseDownloads(): void {
   pending.length = 0;
 }
 
+function browserSaveApi(): SaveQrApi {
+  return {
+    canShare: canShareFile,
+    share: async (file) => {
+      await navigator.share({ files: [file] });
+    },
+    download: downloadBlob,
+  };
+}
+
 function canShareFile(file: File): boolean {
   return (
     typeof navigator.share === 'function' &&
@@ -46,5 +68,5 @@ function canShareFile(file: File): boolean {
 }
 
 function isAbort(error: unknown): boolean {
-  return error instanceof DOMException && error.name === 'AbortError';
+  return error instanceof Error && error.name === 'AbortError';
 }
