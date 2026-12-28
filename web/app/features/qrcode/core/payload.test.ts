@@ -11,6 +11,10 @@ test('不带协议的网址补上 https://', () => {
   expect(urlPayload('example.com')).toBe('https://example.com');
 });
 
+test('裸域名 song-zh.com 补上 https://', () => {
+  expect(urlPayload('song-zh.com')).toBe('https://song-zh.com');
+});
+
 test('已有 https 协议的网址保持原样', () => {
   expect(urlPayload('https://tools.song-zh.com/')).toBe(
     'https://tools.song-zh.com/',
@@ -41,6 +45,38 @@ test('IPv4 加端口补上 https://', () => {
   expect(urlPayload('127.0.0.1:8080')).toBe('https://127.0.0.1:8080');
 });
 
+test('单标签主机名加端口补上 https://', () => {
+  expect(urlPayload('nas:5000')).toBe('https://nas:5000');
+});
+
+test('带连字符的单标签主机名加端口补上 https://', () => {
+  expect(urlPayload('my-server:8080')).toBe('https://my-server:8080');
+});
+
+test('带路径的单标签主机端口补上 https://', () => {
+  expect(urlPayload('nas:5000/share')).toBe('https://nas:5000/share');
+});
+
+test('方括号 IPv6 加端口补上 https://', () => {
+  expect(urlPayload('[::1]:8080')).toBe('https://[::1]:8080');
+});
+
+test('端口 1 的裸主机补上 https://', () => {
+  expect(urlPayload('nas:1')).toBe('https://nas:1');
+});
+
+test('端口 65535 的裸主机补上 https://', () => {
+  expect(urlPayload('nas:65535')).toBe('https://nas:65535');
+});
+
+test('端口 0 的单标签写法保持原样', () => {
+  expect(urlPayload('nas:0')).toBe('nas:0');
+});
+
+test('端口 65536 的单标签写法保持原样', () => {
+  expect(urlPayload('nas:65536')).toBe('nas:65536');
+});
+
 test('mailto 链接保持原样', () => {
   expect(urlPayload('mailto:help@example.com')).toBe('mailto:help@example.com');
 });
@@ -65,6 +101,38 @@ test('bitcoin 链接保持原样', () => {
 
 test('SMSTO 链接保持原样', () => {
   expect(urlPayload('SMSTO:10086:hello')).toBe('SMSTO:10086:hello');
+});
+
+test('SMSTO:10086:hi 保持原样', () => {
+  expect(urlPayload('SMSTO:10086:hi')).toBe('SMSTO:10086:hi');
+});
+
+test('fax 数字号码保持原样', () => {
+  expect(urlPayload('fax:10086')).toBe('fax:10086');
+});
+
+test('callto 数字号码保持原样', () => {
+  expect(urlPayload('callto:10086')).toBe('callto:10086');
+});
+
+test('geo 链接保持原样', () => {
+  expect(urlPayload('geo:37.786971,-122.399677')).toBe(
+    'geo:37.786971,-122.399677',
+  );
+});
+
+test('sip 链接保持原样', () => {
+  expect(urlPayload('sip:alice@example.com')).toBe('sip:alice@example.com');
+});
+
+test('facetime 链接保持原样', () => {
+  expect(urlPayload('facetime:alice@example.com')).toBe(
+    'facetime:alice@example.com',
+  );
+});
+
+test('spotify 链接保持原样', () => {
+  expect(urlPayload('spotify:track:abc')).toBe('spotify:track:abc');
 });
 
 test('空白网址编码结果为空字符串', () => {
