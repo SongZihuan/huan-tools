@@ -143,6 +143,32 @@ test('facetime 链接保持原样', () => {
   );
 });
 
+test('facetime 数字号码保持原样', () => {
+  expect(urlPayload('facetime:14085551234')).toBe('facetime:14085551234');
+});
+
+test('facetime-audio 数字号码保持原样', () => {
+  expect(urlPayload('facetime-audio:14085551234')).toBe(
+    'facetime-audio:14085551234',
+  );
+});
+
+test('长数字单标签 scheme 保持原样', () => {
+  expect(urlPayload('custom:14085551234')).toBe('custom:14085551234');
+});
+
+test('skype 数字号码保持原样', () => {
+  expect(urlPayload('skype:14085551234')).toBe('skype:14085551234');
+});
+
+test('sip 数字号码保持原样', () => {
+  expect(urlPayload('sip:10086')).toBe('sip:10086');
+});
+
+test('sips 数字号码保持原样', () => {
+  expect(urlPayload('sips:10086')).toBe('sips:10086');
+});
+
 test('spotify 链接保持原样', () => {
   expect(urlPayload('spotify:track:abc')).toBe('spotify:track:abc');
 });
