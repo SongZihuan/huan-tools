@@ -126,6 +126,9 @@ async function addPdfFiles(
 ) {
   const added: PdfItem[] = [];
   setError(null);
+  if (files.some((file) => pdfFileError(file) === null)) {
+    setItems((current) => current);
+  }
   for (const file of files) {
     const problem = pdfFileError(file);
     if (problem) {
