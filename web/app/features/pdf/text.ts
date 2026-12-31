@@ -11,6 +11,8 @@ export const pdfText = {
   split: '拆分',
   ranges: '页码范围',
   rangesHint: '例如 1-3,5',
+  reading: '正在读取 PDF',
+  repeated: '重复页码已去掉。',
   pageCount: '共 {count} 页',
   download: '下载',
   moveUp: '上移',

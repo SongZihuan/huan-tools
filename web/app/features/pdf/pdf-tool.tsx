@@ -114,7 +114,7 @@ export function PdfTool() {
             void saveFile(merged, 'merged.pdf').then(
               (saved) =>
                 saved &&
-                track('tool_downloaded', { tool: 'pdf', kind: 'single' }),
+                track('tool_downloaded', { tool: 'pdf', kind: 'merge' }),
             )
           }
         >

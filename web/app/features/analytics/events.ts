@@ -50,7 +50,7 @@ export type ProcessedAction =
   | 'merge'
   | 'split';
 
-export type DownloadKind = 'single' | 'zip' | 'copy';
+export type DownloadKind = 'single' | 'zip' | 'copy' | 'merge' | 'split';
 
 export type OutboundTarget = 'applaunch' | 'song_zh' | 'github' | 'x';
 
