@@ -3,6 +3,7 @@ import { Button } from '#/components/ui/button.tsx';
 import { track } from '#/features/analytics/index.ts';
 import { pdfFileError } from './core/accept.ts';
 import { mergePdfBytes } from './core/merge.ts';
+import { moveItem } from './core/order.ts';
 import { pdfText } from './text.ts';
 
 type PdfItem = {
@@ -169,22 +170,6 @@ async function mergeItems(
   } finally {
     setBusy(false);
   }
-}
-
-export function moveItem<T>(
-  items: readonly T[],
-  index: number,
-  delta: -1 | 1,
-): T[] {
-  const next = index + delta;
-  if (next < 0 || next >= items.length) return [...items];
-  const copy = [...items];
-  const current = copy[index];
-  const swap = copy[next];
-  if (current === undefined || swap === undefined) return copy;
-  copy[index] = swap;
-  copy[next] = current;
-  return copy;
 }
 
 async function savePdf(blob: Blob): Promise<boolean> {

@@ -1,7 +1,13 @@
 import { toolsText } from './text.ts';
 
 /** 公开路径清单。构建脚本只读这份清单，避免在 Node 里加载工具组件。 */
-export const toolSlugs = ['image', 'devformat', 'qrcode', 'text', 'pdf'] as const;
+export const toolSlugs = [
+  'image',
+  'devformat',
+  'qrcode',
+  'text',
+  'pdf',
+] as const;
 
 export type ToolSlug = (typeof toolSlugs)[number];
 

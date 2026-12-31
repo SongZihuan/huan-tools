@@ -97,8 +97,8 @@ lucide、Noto Sans、JetBrains Mono
 | `components/`      | `components/`、`lib/`                            | `features/`                |
 | `lib/`             | `lib/`                                           | `components/`、`features/` |
 
-- 业务之间的依赖是单向的：`image`、`devformat`、`qrcode`、`text`、`pdf` ← `tools` ←
-  `routes`。工具模块之间互不引用，由 `tools` 注册表统一收集。
+- 业务之间的依赖是单向的：`image`、`devformat`、`qrcode`、`text`、`pdf` ←
+  `tools` ← `routes`。工具模块之间互不引用，由 `tools` 注册表统一收集。
 - 引用路径：同目录内用 `./`，跨目录用 `#/` 别名（`web/package.json` 的
   `imports`，`#/*` 指向 `web/app/`）。
 
