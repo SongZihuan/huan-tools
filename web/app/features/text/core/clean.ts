@@ -15,7 +15,9 @@ export type CleanAction = (typeof cleanActions)[number];
 const CLEANERS: Record<CleanAction, (text: string) => string> = {
   spaces: (text) =>
     lines(text)
-      .map((line) => line.replace(/[^\S\n]+/g, ' ').trim())
+      .map((line) =>
+        line.replace(/[^\S\n]{2,}/g, ' ').replace(/^[ \t]+|[ \t]+$/g, ''),
+      )
       .join('\n'),
   blankLines: (text) =>
     lines(text)

@@ -9,6 +9,14 @@ test('行首行尾空白被去掉', () => {
   expect(cleanText('  a  ', 'spaces')).toBe('a');
 });
 
+test('单个全角空格在去除多余空格后保持不变', () => {
+  expect(cleanText('你\u3000好', 'spaces')).toBe('你\u3000好');
+});
+
+test('连续全角空格收成一个半角空格', () => {
+  expect(cleanText('你\u3000\u3000好', 'spaces')).toBe('你 好');
+});
+
 test('去除空行后只留下有内容的行', () => {
   expect(cleanText('a\n\nb', 'blankLines')).toBe('a\nb');
 });

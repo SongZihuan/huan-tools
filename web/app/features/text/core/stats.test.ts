@@ -33,6 +33,18 @@ test('你好 hello 的字数是 3', () => {
   expect(countText('你好 hello').words).toBe(3);
 });
 
+test('全角 ＡＢＣ 的字数是 1', () => {
+  expect(countText('ＡＢＣ').words).toBe(1);
+});
+
+test('全角 １２３ 的字数是 1', () => {
+  expect(countText('１２３').words).toBe(1);
+});
+
+test('café 的字数是 1', () => {
+  expect(countText('café').words).toBe(1);
+});
+
 test('hello world 的字符数是 11', () => {
   expect(countText('hello world').characters).toBe(11);
 });

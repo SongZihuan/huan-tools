@@ -1,4 +1,3 @@
-/** 阅读时长按每分钟这么多字估算。 */
 export const READING_WORDS_PER_MINUTE = 400;
 
 export type TextStats = {
@@ -10,14 +9,14 @@ export type TextStats = {
 };
 
 const HAN = /\p{Script=Han}/u;
-const LATIN_WORD = /[A-Za-z0-9]+(?:['’][A-Za-z0-9]+)*/g;
+const WORD = /[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu;
 
 /** 统一换行后统计字数、字符、行、段落和阅读分钟。 */
 export function countText(text: string): TextStats {
   const normalized = normalizeNewlines(text);
   const words =
     [...normalized].filter((char) => HAN.test(char)).length +
-    (normalized.match(LATIN_WORD)?.length ?? 0);
+    (normalized.replace(/\p{Script=Han}/gu, ' ').match(WORD)?.length ?? 0);
   return {
     words,
     characters: [...normalized].length,

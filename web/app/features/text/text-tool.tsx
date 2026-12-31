@@ -14,6 +14,7 @@ export function TextTool() {
   const stats = countText(text);
   const processed = useRef(false);
   const [copyNotice, setCopyNotice] = useState<string | null>(null);
+  const [copyAttempt, setCopyAttempt] = useState(0);
 
   useEffect(() => {
     track('tool_opened', { tool: 'text' });
@@ -29,10 +30,10 @@ export function TextTool() {
   }, [text]);
 
   useEffect(() => {
-    if (copyNotice === null) return undefined;
+    if (copyAttempt === 0) return undefined;
     const id = window.setTimeout(() => setCopyNotice(null), COPY_FEEDBACK_MS);
     return () => window.clearTimeout(id);
-  }, [copyNotice]);
+  }, [copyAttempt]);
 
   function apply(action: CleanAction) {
     setText((current) => cleanText(current, action));
@@ -43,6 +44,7 @@ export function TextTool() {
     const copied = await writeClipboard(text);
     if (copied) track('tool_downloaded', { tool: 'text', kind: 'copy' });
     setCopyNotice(copied ? textToolText.copied : textToolText.copyFailed);
+    setCopyAttempt((current) => current + 1);
   }
 
   const items = [
