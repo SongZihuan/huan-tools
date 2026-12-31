@@ -18,6 +18,7 @@ import {
 } from '#/components/ui/tabs.tsx';
 import { ToggleGroup, ToggleGroupItem } from '#/components/ui/toggle-group.tsx';
 import { track } from '#/features/analytics/index.ts';
+import { releaseSavedFiles, saveFile } from '#/lib/save-file.ts';
 import {
   DEFAULT_BACKGROUND,
   DEFAULT_FOREGROUND,
@@ -37,7 +38,6 @@ import {
   wifiAuths,
 } from './core/payload.ts';
 import { renderQrSvg } from './core/svg.ts';
-import { releaseDownloads, saveQrBlob } from './download.ts';
 import { type QrLogo, readLogo, renderQrPng } from './render.ts';
 import { qrcodeText } from './text.ts';
 
@@ -95,7 +95,7 @@ export function QrcodeTool({
   useEffect(() => {
     track('tool_opened', { tool: 'qrcode' });
     return () => {
-      releaseDownloads();
+      releaseSavedFiles();
       logoRef.current?.bitmap.close();
     };
   }, []);
@@ -181,7 +181,7 @@ export function QrcodeTool({
         setError(qrcodeText.errors.encode);
         return;
       }
-      const saved = await saveQrBlob(blob, qrFileName(kindName));
+      const saved = await saveFile(blob, qrFileName(kindName));
       if (saved) {
         track('tool_downloaded', { tool: 'qrcode', kind: 'single' });
       }

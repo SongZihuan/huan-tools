@@ -135,7 +135,8 @@ SEO、用法和常见问题文案各自存放，首页文案单独存放；站�
   `WIFI:T:<加密>;S:<SSID>;P:<密码>;H:<隐藏>;;` 编码，并转义 `\ ; , : "`。
 - 可改前景色、背景色，并可选择仅在本地读取的中心 Logo。带 Logo 时使用纠错等级
   H。
-- 导出 PNG 和 SVG。iOS 上若支持文件分享则走 Web Share，否则下载文件。
+- 导出 PNG 和 SVG。触屏移动设备上若支持文件分享则走 Web
+  Share，桌面直接下载文件。
 - Wi-Fi、文本与带 Logo 二维码分别对应 `/wifi-qrcode/`、`/text-qrcode/` 和
   `/logo-qrcode/`。路由按路径决定初始选项卡，`/qrcode/` 仍默认打开网址。
 - 纯逻辑（载荷、矩阵、SVG、文件名、颜色和 Logo 校验）在 `core/`。Canvas 绘制和
@@ -145,7 +146,9 @@ SEO、用法和常见问题文案各自存放，首页文案单独存放；站�
 
 在浏览器里合并多个 PDF。
 
-- 选择多个 PDF，可上移、下移调整顺序，合并后再下载。
+- 选择多个
+  PDF，可上移、下移调整顺序，合并后再下载。触屏移动设备优先系统分享，桌面直接下载。共用保存函数在
+  `web/app/lib/save-file.ts`。
 - `/pdf-merge/` 为合并落地页，复用同一工具。
 - 纯逻辑（文件校验与合并）在 `core/`。界面负责读取、排序和下载。
 - `pdf-lib` 按需加载。拆分与转图片在后续接入。
@@ -267,7 +270,7 @@ Analytics 由 `song-zh.com` 区域自动注入，代码里不重复加脚本。�
 │  │  ├─ routes/                # 首页、工具页、隐私政策、服务条款、404
 │  │  ├─ features/              # tools、header、image、devformat、qrcode、text、pdf、analytics、legal、client
 │  │  ├─ components/            # ui、layout
-│  │  ├─ lib/                   # api.ts 等；只有这里可以 fetch
+│  │  ├─ lib/                   # api.ts、save-file.ts 等；只有这里可以 fetch
 │  │  └─ app.css、styles/
 │  ├─ public/
 │  ├─ scripts/

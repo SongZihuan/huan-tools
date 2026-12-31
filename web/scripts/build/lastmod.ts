@@ -69,8 +69,8 @@ const textSources = [
 
 const qrcodeSources = [
   'web/app/features/qrcode/qrcode-tool.tsx',
-  'web/app/features/qrcode/download.ts',
   'web/app/features/qrcode/render.ts',
+  'web/app/lib/save-file.ts',
   'web/app/features/qrcode/text.ts',
   'web/app/features/qrcode/core/color.ts',
   'web/app/features/qrcode/core/encode.ts',
@@ -123,6 +123,7 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     'web/app/components/layout/text.ts',
     'web/app/features/qrcode',
     ':(exclude,glob)web/app/features/qrcode/**/*.test.ts',
+    'web/app/lib/save-file.ts',
   ],
   '/text/': [
     ...sharedSources,
@@ -143,6 +144,7 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     'web/app/components/layout/text.ts',
     'web/app/features/pdf',
     ':(exclude,glob)web/app/features/pdf/**/*.test.ts',
+    'web/app/lib/save-file.ts',
   ],
   '/json/': [
     ...landingSources,
@@ -189,6 +191,7 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     'web/app/routes/landings/pdf-merge.ts',
     'web/app/features/pdf',
     ':(exclude,glob)web/app/features/pdf/**/*.test.ts',
+    'web/app/lib/save-file.ts',
   ],
   '/word-count/': [
     ...landingSources,
