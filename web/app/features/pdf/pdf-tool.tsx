@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import {
+  type Dispatch,
+  type SetStateAction,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Button } from '#/components/ui/button.tsx';
 import { track } from '#/features/analytics/index.ts';
 import { pdfFileError } from './core/accept.ts';
@@ -14,8 +20,16 @@ type PdfItem = {
 export function PdfTool() {
   const [items, setItems] = useState<PdfItem[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [merged, setMerged] = useState<Blob | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const mergeId = useRef(0);
   useEffect(() => track('tool_opened', { tool: 'pdf' }), []);
+  const replaceItems: Dispatch<SetStateAction<PdfItem[]>> = (update) => {
+    mergeId.current += 1;
+    setItems(update);
+    setMerged(null);
+  };
   return (
     <div className="flex flex-col gap-4">
       <input
@@ -24,12 +38,12 @@ export function PdfTool() {
         type="file"
         accept="application/pdf,.pdf"
         multiple
-        aria-label={pdfText.chooseFiles}
+        aria-hidden="true"
+        tabIndex={-1}
         onChange={(event) => {
           const files = Array.from(event.currentTarget.files ?? []);
           event.currentTarget.value = '';
-          if (files.length > 0)
-            void addPdfFiles(files, items, setItems, setError);
+          if (files.length > 0) void addPdfFiles(files, replaceItems, setError);
         }}
       />
       <Button
@@ -49,7 +63,7 @@ export function PdfTool() {
               variant="outline"
               disabled={index === 0}
               onClick={() =>
-                setItems((current) => moveItem(current, index, -1))
+                replaceItems((current) => moveItem(current, index, -1))
               }
             >
               {pdfText.moveUp}
@@ -59,7 +73,9 @@ export function PdfTool() {
               size="sm"
               variant="outline"
               disabled={index === items.length - 1}
-              onClick={() => setItems((current) => moveItem(current, index, 1))}
+              onClick={() =>
+                replaceItems((current) => moveItem(current, index, 1))
+              }
             >
               {pdfText.moveDown}
             </Button>
@@ -68,7 +84,7 @@ export function PdfTool() {
               size="sm"
               variant="ghost"
               onClick={() =>
-                setItems((current) =>
+                replaceItems((current) =>
                   current.filter((entry) => entry.id !== item.id),
                 )
               }
@@ -79,22 +95,43 @@ export function PdfTool() {
         ))}
       </ul>
       {items.length > 0 ? (
-        <Button type="button" onClick={() => void mergeItems(items, setError)}>
+        <Button
+          type="button"
+          variant={merged ? 'outline' : 'default'}
+          disabled={busy}
+          onClick={() =>
+            void mergeItems(items, setError, setBusy, setMerged, mergeId)
+          }
+        >
           {pdfText.merge}
+        </Button>
+      ) : null}
+      {merged ? (
+        <Button
+          type="button"
+          onClick={() => {
+            void savePdf(merged).then((saved) => {
+              if (saved)
+                track('tool_downloaded', { tool: 'pdf', kind: 'single' });
+            });
+          }}
+        >
+          {pdfText.download}
         </Button>
       ) : null}
       {error ? <p className="text-destructive text-sm">{error}</p> : null}
     </div>
   );
 }
+
 async function addPdfFiles(
   files: readonly File[],
-  items: readonly PdfItem[],
-  setItems: (items: PdfItem[]) => void,
+  setItems: Dispatch<SetStateAction<PdfItem[]>>,
   setError: (message: string | null) => void,
 ) {
-  const next = [...items];
+  const added: PdfItem[] = [];
   setError(null);
+  setItems((current) => current);
   for (const file of files) {
     const problem = pdfFileError(file);
     if (problem) {
@@ -102,37 +139,41 @@ async function addPdfFiles(
       continue;
     }
     try {
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      next.push({
-        id: `${file.name}-${file.size}-${next.length}`,
+      added.push({
+        id: crypto.randomUUID(),
         name: file.name,
-        bytes,
+        bytes: new Uint8Array(await file.arrayBuffer()),
       });
     } catch {
       setError(pdfText.errors.damaged);
     }
   }
-  setItems(next);
+  if (added.length > 0) setItems((current) => [...current, ...added]);
 }
 
 async function mergeItems(
   items: readonly PdfItem[],
   setError: (message: string | null) => void,
+  setBusy: (busy: boolean) => void,
+  setMerged: (blob: Blob | null) => void,
+  mergeId: { current: number },
 ) {
   if (items.length < 2) {
     setError(pdfText.errors['need-more']);
     return;
   }
+  const id = mergeId.current;
+  setBusy(true);
   try {
     const bytes = await mergePdfBytes(items.map((item) => item.bytes));
-    downloadPdf(
-      new Blob([Uint8Array.from(bytes)], { type: 'application/pdf' }),
-    );
+    if (id !== mergeId.current) return;
+    setMerged(new Blob([Uint8Array.from(bytes)], { type: 'application/pdf' }));
     track('tool_processed', { tool: 'pdf', action: 'merge' });
-    track('tool_downloaded', { tool: 'pdf', kind: 'single' });
     setError(null);
   } catch {
     setError(pdfText.errors.merge);
+  } finally {
+    setBusy(false);
   }
 }
 
@@ -152,7 +193,16 @@ export function moveItem<T>(
   return copy;
 }
 
-function downloadPdf(blob: Blob): void {
+async function savePdf(blob: Blob): Promise<boolean> {
+  const file = new File([blob], 'merged.pdf', { type: 'application/pdf' });
+  if (navigator.canShare?.({ files: [file] }) && navigator.share) {
+    try {
+      await navigator.share({ files: [file] });
+      return true;
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return false;
+    }
+  }
   const url = URL.createObjectURL(blob);
   const anchor = Object.assign(document.createElement('a'), {
     href: url,
@@ -160,4 +210,5 @@ function downloadPdf(blob: Blob): void {
   });
   anchor.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  return true;
 }
