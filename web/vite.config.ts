@@ -5,6 +5,7 @@ import { parseEnv } from 'node:util';
 import { reactRouter } from '@react-router/dev/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, loadEnv } from 'vite';
+import { copyrightYearAt } from './app/lib/copyright.ts';
 import { siteNoindex, siteUrl } from './app/lib/site-url.ts';
 import { HASHED_ASSETS_DIR } from './scripts/build/hashed-assets.ts';
 
@@ -55,6 +56,7 @@ export default defineConfig(({ mode }) => {
     define: {
       __SITE_URL__: JSON.stringify(siteUrl),
       __SITE_NOINDEX__: JSON.stringify(siteNoindex),
+      __COPYRIGHT_YEAR__: JSON.stringify(copyrightYearAt(new Date())),
     },
     resolve: { dedupe: ['react', 'react-dom'] },
     ssr: { noExternal: ['@base-ui/react', '@base-ui/utils'] },
