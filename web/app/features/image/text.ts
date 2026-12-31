@@ -37,6 +37,8 @@ export const imageText = {
   download: '下载',
   downloadCurrent: '下载当前',
   downloadAll: '打包下载',
+  packing: '正在打包',
+  packFailed: '打包失败，请重试。',
   clear: '清空',
   archiveName: '图片.zip',
   compareSplit: '分割对比',

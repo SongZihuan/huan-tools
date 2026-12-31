@@ -44,6 +44,7 @@ const imageSources = [
   'web/app/features/image/canvas.ts',
   'web/app/features/image/canvas-blob.ts',
   'web/app/features/image/download.ts',
+  'web/app/features/image/pack-download.ts',
   'web/app/features/image/load-file.ts',
   'web/app/features/image/object-url.ts',
   'web/app/features/image/samples.ts',
