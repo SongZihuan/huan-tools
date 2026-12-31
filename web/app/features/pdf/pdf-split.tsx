@@ -127,12 +127,15 @@ async function loadPdf(
   setError: (message: string | null) => void,
 ) {
   const problem = pdfFileError(file);
-  if (problem) return setError(pdfText.errors[problem]);
+  if (problem) {
+    loadId.current += 1;
+    setLoading(false);
+    return setError(pdfText.errors[problem]);
+  }
   const id = loadId.current + 1;
   loadId.current = id;
   splitId.current += 1;
   setLoading(true);
-  setResult(null);
   try {
     const next = new Uint8Array(await file.arrayBuffer());
     const count = await pdfLibPageCount(next);
@@ -141,6 +144,7 @@ async function loadPdf(
     setName(file.name);
     setBytes(next);
     setPageCount(count);
+    setResult(null);
     setError(null);
   } catch {
     if (id === loadId.current) setError(pdfText.errors.damaged);
