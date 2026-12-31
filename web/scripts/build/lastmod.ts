@@ -64,6 +64,7 @@ const imageSources = [
 const textSources = [
   'web/app/features/text/text-tool.tsx',
   'web/app/features/text/text.ts',
+  'web/app/features/text/edit.ts',
   'web/app/features/text/core/clean.ts',
   'web/app/features/text/core/stats.ts',
 ];

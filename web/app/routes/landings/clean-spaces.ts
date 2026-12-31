@@ -22,7 +22,8 @@ export const cleanSpacesLanding = {
     },
     {
       question: '如何去掉空行？',
-      answer: '粘贴文本后点击去除空行，空白行会被删掉，其余行保持原样。',
+      answer:
+        '粘贴文本后点击去除空行，连续空行会收成一行，段落之间原有的单个空行会保留。',
     },
     {
       question: '清理时文本会上传到服务器吗？',

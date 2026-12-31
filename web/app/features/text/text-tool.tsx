@@ -2,8 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '#/components/ui/button.tsx';
 import { Field, FieldLabel } from '#/components/ui/field.tsx';
 import { track } from '#/features/analytics/index.ts';
-import { type CleanAction, cleanActions, cleanText } from './core/clean.ts';
+import { type CleanAction, cleanActions } from './core/clean.ts';
 import { countText } from './core/stats.ts';
+import {
+  applyClean,
+  clearSnapshot,
+  createSnapshot,
+  replaceText,
+  undoSnapshot,
+} from './edit.ts';
 import { textToolText } from './text.ts';
 
 const PROCESS_GAP_MS = 800;
@@ -20,7 +27,8 @@ export function TextTool({
 }: {
   focus?: 'all' | 'count' | 'spaces' | 'width';
 }) {
-  const [text, setText] = useState('');
+  const [snapshot, setSnapshot] = useState(() => createSnapshot(''));
+  const text = snapshot.text;
   const visibleActions = focus === 'all' ? cleanActions : focusActions[focus];
   const stats = countText(text);
   const processed = useRef(false);
@@ -47,7 +55,7 @@ export function TextTool({
   }, [copyAttempt]);
 
   function apply(action: CleanAction) {
-    setText((current) => cleanText(current, action));
+    setSnapshot((current) => applyClean(current, action));
     track('tool_processed', { tool: 'text', action: 'clean' });
   }
 
@@ -85,7 +93,9 @@ export function TextTool({
           className="border-border bg-input/50 min-h-64 w-full resize-y rounded-[min(var(--radius-4xl),24px)] border px-4 py-3 text-base leading-relaxed outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 lg:min-h-80"
           value={text}
           spellCheck={false}
-          onChange={(event) => setText(event.currentTarget.value)}
+          onChange={(event) =>
+            setSnapshot(replaceText(event.currentTarget.value))
+          }
         />
       </Field>
       <div className="flex flex-wrap gap-2">
@@ -112,10 +122,19 @@ export function TextTool({
           type="button"
           variant="outline"
           disabled={text.length === 0}
-          onClick={() => setText('')}
+          onClick={() => setSnapshot((current) => clearSnapshot(current))}
         >
           {textToolText.clear}
         </Button>
+        {snapshot.previous !== null ? (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setSnapshot((current) => undoSnapshot(current))}
+          >
+            {textToolText.undo}
+          </Button>
+        ) : null}
       </div>
     </div>
   );
