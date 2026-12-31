@@ -43,6 +43,9 @@ export type PublicPath =
   | '/text-qrcode/'
   | '/logo-qrcode/'
   | '/pdf-merge/'
+  | '/word-count/'
+  | '/clean-spaces/'
+  | '/width-convert/'
   | '/privacy/'
   | '/terms/';
 
@@ -57,6 +60,9 @@ type CorePublicPath = Exclude<
   | '/text-qrcode/'
   | '/logo-qrcode/'
   | '/pdf-merge/'
+  | '/word-count/'
+  | '/clean-spaces/'
+  | '/width-convert/'
 >;
 
 export type ToolPagePath =
@@ -73,7 +79,10 @@ export type ToolPagePath =
   | '/wifi-qrcode/'
   | '/text-qrcode/'
   | '/logo-qrcode/'
-  | '/pdf-merge/';
+  | '/pdf-merge/'
+  | '/word-count/'
+  | '/clean-spaces/'
+  | '/width-convert/';
 
 export type PublicPage = {
   readonly path: PublicPath;

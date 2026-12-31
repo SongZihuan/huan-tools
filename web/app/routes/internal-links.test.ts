@@ -13,6 +13,7 @@ import {
   imagePanelPaths,
   imagePathForPanel,
   qrcodeKindForPath,
+  textFocusForPath,
   toolLandingPages,
   toolPath,
   tools,
@@ -123,6 +124,42 @@ test('TextTool 静态渲染时输出文本输入框和字数标签', () => {
   expect(markup).toContain(textToolText.input);
   expect(markup).toContain('id="text-input"');
   expect(markup).toContain(textToolText.words);
+});
+
+test('TextTool 在字数统计路径静态渲染时不输出清理按钮', () => {
+  const markup = renderInRouter(
+    createElement(TextTool, {
+      focus: textFocusForPath('/word-count/'),
+    }),
+  );
+
+  expect(markup).toContain(textToolText.words);
+  expect(markup).not.toContain(textToolText.actions.spaces);
+  expect(markup).not.toContain(textToolText.actions.toHalf);
+});
+
+test('TextTool 在去除空格空行路径静态渲染时输出空格与空行按钮', () => {
+  const markup = renderInRouter(
+    createElement(TextTool, {
+      focus: textFocusForPath('/clean-spaces/'),
+    }),
+  );
+
+  expect(markup).toContain(textToolText.actions.spaces);
+  expect(markup).toContain(textToolText.actions.blankLines);
+  expect(markup).not.toContain(textToolText.actions.toHalf);
+});
+
+test('TextTool 在全角半角路径静态渲染时输出全角半角按钮', () => {
+  const markup = renderInRouter(
+    createElement(TextTool, {
+      focus: textFocusForPath('/width-convert/'),
+    }),
+  );
+
+  expect(markup).toContain(textToolText.actions.toHalf);
+  expect(markup).toContain(textToolText.actions.toFull);
+  expect(markup).not.toContain(textToolText.actions.spaces);
 });
 
 test('QrcodeTool 在 Wi-Fi 路径静态渲染时只输出 Wi-Fi 字段', () => {

@@ -16,5 +16,8 @@ test('已登记工具和法务页的无尾斜杠路径 301 到带尾斜杠地址
   expect(redirectsFile()).toContain('/text-qrcode /text-qrcode/ 301');
   expect(redirectsFile()).toContain('/logo-qrcode /logo-qrcode/ 301');
   expect(redirectsFile()).toContain('/pdf-merge /pdf-merge/ 301');
+  expect(redirectsFile()).toContain('/word-count /word-count/ 301');
+  expect(redirectsFile()).toContain('/clean-spaces /clean-spaces/ 301');
+  expect(redirectsFile()).toContain('/width-convert /width-convert/ 301');
   expect(redirectsFile()).toContain('/privacy /privacy/ 301');
 });

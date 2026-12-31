@@ -3,6 +3,7 @@ import { ToolPage } from '#/components/layout/index.ts';
 import { DevformatTool } from '#/features/devformat/index.ts';
 import { ImageTool } from '#/features/image/index.ts';
 import { QrcodeTool } from '#/features/qrcode/index.ts';
+import { TextTool } from '#/features/text/index.ts';
 import {
   devformatPathForTab,
   devformatTabForPath,
@@ -10,6 +11,7 @@ import {
   imagePathForPanel,
   qrcodeKindForPath,
   type ToolDefinition,
+  textFocusForPath,
   toolByPathname,
   toolLandingPage,
   tools,
@@ -84,6 +86,9 @@ function toolBody(tool: ToolDefinition, pathname: string) {
     return (
       <QrcodeTool kind={qrcodeKindForPath(pathname)} routePath={pathname} />
     );
+  }
+  if (tool.id === 'text') {
+    return <TextTool focus={textFocusForPath(pathname)} />;
   }
   const Body = tool.Component;
   return <Body />;

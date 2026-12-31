@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import {
   canonicalUrl,
   pageMeta,
+  publicPage,
   webApplicationJsonLd,
 } from '#/lib/site-meta.ts';
 import { landingPages } from './index.ts';
@@ -16,6 +17,9 @@ const expectedPaths = {
   'text-qrcode': '/text-qrcode/',
   'logo-qrcode': '/logo-qrcode/',
   'pdf-merge': '/pdf-merge/',
+  'word-count': '/word-count/',
+  'clean-spaces': '/clean-spaces/',
+  'width-convert': '/width-convert/',
 } as const;
 
 test.each(Object.entries(landingPages))(
@@ -27,6 +31,24 @@ test.each(Object.entries(landingPages))(
     expect(content.faqs).toHaveLength(3);
     expect(content.page.path).toBe(
       expectedPaths[slug as keyof typeof expectedPaths],
+    );
+  },
+);
+
+test.each(['word-count', 'clean-spaces', 'width-convert'] as const)(
+  '%s 的标题与 /text/ 不同',
+  (slug) => {
+    expect(landingPages[slug].page.heading).not.toBe(
+      publicPage('/text/').heading,
+    );
+  },
+);
+
+test.each(['word-count', 'clean-spaces', 'width-convert'] as const)(
+  '%s 的描述与 /text/ 不同',
+  (slug) => {
+    expect(landingPages[slug].page.description).not.toBe(
+      publicPage('/text/').description,
     );
   },
 );

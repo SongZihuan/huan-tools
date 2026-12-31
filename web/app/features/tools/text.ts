@@ -36,5 +36,17 @@ export const toolsText = {
       title: '在线合并 PDF',
       summary: '按顺序把多个 PDF 合成一个文件。',
     },
+    'word-count': {
+      title: '字数统计',
+      summary: '统计字数、字符、行数、段落和阅读时长。',
+    },
+    'clean-spaces': {
+      title: '去除空格空行',
+      summary: '去掉多余空格和空行，并整理换行。',
+    },
+    'width-convert': {
+      title: '全角半角转换',
+      summary: '把字母、数字和符号在全角与半角之间转换。',
+    },
   },
 } as const;

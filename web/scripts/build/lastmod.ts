@@ -60,6 +60,13 @@ const imageSources = [
   'web/app/features/image/core/zip.ts',
 ];
 
+const textSources = [
+  'web/app/features/text/text-tool.tsx',
+  'web/app/features/text/text.ts',
+  'web/app/features/text/core/clean.ts',
+  'web/app/features/text/core/stats.ts',
+];
+
 const qrcodeSources = [
   'web/app/features/qrcode/qrcode-tool.tsx',
   'web/app/features/qrcode/download.ts',
@@ -182,6 +189,21 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     'web/app/routes/landings/pdf-merge.ts',
     'web/app/features/pdf',
     ':(exclude,glob)web/app/features/pdf/**/*.test.ts',
+  ],
+  '/word-count/': [
+    ...landingSources,
+    'web/app/routes/landings/word-count.ts',
+    ...textSources,
+  ],
+  '/clean-spaces/': [
+    ...landingSources,
+    'web/app/routes/landings/clean-spaces.ts',
+    ...textSources,
+  ],
+  '/width-convert/': [
+    ...landingSources,
+    'web/app/routes/landings/width-convert.ts',
+    ...textSources,
   ],
   '/privacy/': [
     ...sharedSources,
