@@ -2,14 +2,18 @@ export type PageRangeResult =
   | { readonly ok: true; readonly pages: readonly number[] }
   | { readonly ok: false; readonly reason: 'invalid' | 'out-of-range' };
 
+export function normalizeRangeInput(input: string): string {
+  return input
+    .replace(/[，、]/g, ',')
+    .replace(/[－—–~～]/g, '-')
+    .replace(/\s+/g, '');
+}
+
 export function parsePageRanges(
   input: string,
   pageCount: number,
 ): PageRangeResult {
-  const parts = input
-    .split(',')
-    .map((part) => part.trim())
-    .filter(Boolean);
+  const parts = normalizeRangeInput(input).split(',').filter(Boolean);
   if (parts.length === 0) return { ok: false, reason: 'invalid' };
   const pages: number[] = [];
   for (const part of parts) {

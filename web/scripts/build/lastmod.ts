@@ -213,6 +213,7 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     'web/app/routes/landings/pdf-split.ts',
     'web/app/features/pdf',
     ':(exclude,glob)web/app/features/pdf/**/*.test.ts',
+    'web/app/lib/save-file.ts',
   ],
   '/privacy/': [
     ...sharedSources,
