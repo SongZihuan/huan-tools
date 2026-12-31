@@ -14,6 +14,7 @@ test('otherToolLinks 排除当前落地页与主推荐工具并保留其余工�
   expect(result).not.toContain('/image/');
   expect(result).toContain('/devformat/');
   expect(result).toContain('/qrcode/');
+  expect(result).toContain('/pdf/');
   for (const page of toolLandingPages) {
     if (page.path !== '/json/') {
       expect(result).toContain(page.path);
@@ -47,10 +48,14 @@ test('toolLandingsFor 只返回属于目标工具的独立落地页', () => {
     '/text-qrcode/',
     '/logo-qrcode/',
   ]);
+  expect(toolLandingsFor('pdf').map((page) => page.path)).toEqual([
+    '/pdf-merge/',
+  ]);
   expect(tools.map(toolPath)).toEqual([
     '/image/',
     '/devformat/',
     '/qrcode/',
     '/text/',
+    '/pdf/',
   ]);
 });

@@ -6,6 +6,7 @@ test('已登记工具和法务页的无尾斜杠路径 301 到带尾斜杠地址
   expect(redirectsFile()).toContain('/devformat /devformat/ 301');
   expect(redirectsFile()).toContain('/qrcode /qrcode/ 301');
   expect(redirectsFile()).toContain('/text /text/ 301');
+  expect(redirectsFile()).toContain('/pdf /pdf/ 301');
   expect(redirectsFile()).toContain('/json /json/ 301');
   expect(redirectsFile()).toContain('/timestamp /timestamp/ 301');
   expect(redirectsFile()).toContain('/base64 /base64/ 301');
@@ -14,5 +15,6 @@ test('已登记工具和法务页的无尾斜杠路径 301 到带尾斜杠地址
   expect(redirectsFile()).toContain('/wifi-qrcode /wifi-qrcode/ 301');
   expect(redirectsFile()).toContain('/text-qrcode /text-qrcode/ 301');
   expect(redirectsFile()).toContain('/logo-qrcode /logo-qrcode/ 301');
+  expect(redirectsFile()).toContain('/pdf-merge /pdf-merge/ 301');
   expect(redirectsFile()).toContain('/privacy /privacy/ 301');
 });

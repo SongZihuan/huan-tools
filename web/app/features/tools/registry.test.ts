@@ -18,6 +18,7 @@ test('注册表路径带尾斜杠', () => {
     '/devformat/',
     '/qrcode/',
     '/text/',
+    '/pdf/',
   ]);
 });
 
@@ -31,6 +32,7 @@ test('单工具落地页路径带尾斜杠并映射到对应工具', () => {
     '/wifi-qrcode/',
     '/text-qrcode/',
     '/logo-qrcode/',
+    '/pdf-merge/',
   ]);
 });
 
@@ -40,6 +42,7 @@ test('空白搜索返回全部工具', () => {
     'devformat',
     'qrcode',
     'text',
+    'pdf',
   ]);
 });
 
@@ -77,7 +80,16 @@ test('二维码生成器的下一个是字数统计与文本清理', () => {
   expect(current ? nextTool(current)?.slug : undefined).toBe('text');
 });
 
-test('字数统计与文本清理的下一个回到图片工具', () => {
+test('字数统计与文本清理的下一个是 PDF 合并', () => {
   const current = tools.find((tool) => tool.slug === 'text');
+  expect(current ? nextTool(current)?.slug : undefined).toBe('pdf');
+});
+
+test('关键词 PDF 只匹配 PDF 合并', () => {
+  expect(toolsMatching('PDF').map((tool) => tool.slug)).toEqual(['pdf']);
+});
+
+test('PDF 合并的下一个回到图片工具', () => {
+  const current = tools.find((tool) => tool.slug === 'pdf');
   expect(current ? nextTool(current)?.slug : undefined).toBe('image');
 });

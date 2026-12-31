@@ -99,6 +99,7 @@ function toolPagePath(
   if (id === 'devformat') return '/devformat/';
   if (id === 'qrcode') return '/qrcode/';
   if (id === 'text') return '/text/';
+  if (id === 'pdf') return '/pdf/';
   return null;
 }
 
@@ -109,7 +110,8 @@ function toolPublicPage(path: ToolPagePath): PublicPage | null {
     path === '/image/' ||
     path === '/devformat/' ||
     path === '/qrcode/' ||
-    path === '/text/'
+    path === '/text/' ||
+    path === '/pdf/'
   ) {
     return publicPage(path);
   }

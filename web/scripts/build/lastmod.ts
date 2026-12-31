@@ -85,6 +85,7 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     'web/app/features/devformat/text.ts',
     'web/app/features/qrcode/text.ts',
     'web/app/features/text/text.ts',
+    'web/app/features/pdf/text.ts',
   ],
   '/image/': [
     ...sharedSources,
@@ -126,6 +127,16 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     'web/app/features/text',
     ':(exclude,glob)web/app/features/text/**/*.test.ts',
   ],
+  '/pdf/': [
+    ...sharedSources,
+    'web/app/routes/tool.tsx',
+    'web/app/features/tools/paths.ts',
+    'web/app/features/tools/text.ts',
+    'web/app/components/layout/tool-page.tsx',
+    'web/app/components/layout/text.ts',
+    'web/app/features/pdf',
+    ':(exclude,glob)web/app/features/pdf/**/*.test.ts',
+  ],
   '/json/': [
     ...landingSources,
     'web/app/routes/landings/json.ts',
@@ -165,6 +176,11 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     ...landingSources,
     'web/app/routes/landings/logo-qrcode.ts',
     ...qrcodeSources,
+  ],
+  '/pdf-merge/': [
+    ...landingSources,
+    'web/app/routes/landings/pdf-merge.ts',
+    'web/app/features/pdf',
   ],
   '/privacy/': [
     ...sharedSources,

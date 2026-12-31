@@ -137,6 +137,15 @@ SEO、用法和常见问题文案各自存放，首页文案单独存放；站�
 - 纯逻辑（载荷、矩阵、SVG、文件名、颜色和 Logo 校验）在 `core/`。Canvas 绘制和
   文件读取放在模块根目录。
 
+#### PDF 工具（`pdf`）
+
+在浏览器里合并多个 PDF。
+
+- 选择多个 PDF，可上移、下移调整顺序，再合并下载。
+- `/pdf-merge/` 为合并落地页，复用同一工具。
+- 纯逻辑（文件校验与合并）在 `core/`。界面负责读取、排序和下载。
+- `pdf-lib` 按需加载。拆分与转图片在后续接入。
+
 #### 访问统计（`analytics`）
 
 访问统计只在正式域名 `tools.song-zh.com` 发送。GA4 在页面 load
@@ -230,8 +239,8 @@ Analytics 由 `song-zh.com` 区域自动注入，代码里不重复加脚本。�
   `pnpm run og`）用 `web/scripts/og/template.html` 和随仓库附带的 Noto Sans SC
   渲染。画面左侧是「打开即用的免费工具」，右侧是工具箱总览窗口。404 页
   `noindex, nofollow`，且不输出 canonical 和 `og:url`。
-- 图片工具、开发者格式工具、二维码生成器页和八个单工具落地页输出含免费 Offer 与
-  `zh-CN` 语言的 `WebApplication` JSON-LD。
+- 图片工具、开发者格式工具、二维码生成器、PDF 合并页和九个单工具落地页输出含免费
+  Offer 与 `zh-CN` 语言的 `WebApplication` JSON-LD。
 - 构建期生成 `sitemap.xml`、`robots.txt`、`llms.txt`、`_headers` 与
   `_redirects`。站点地图和 `llms.txt`
   只含公开页，工具页与单工具落地页由公开路径清单自动派生；每个 URL 的
@@ -251,7 +260,7 @@ Analytics 由 `song-zh.com` 区域自动注入，代码里不重复加脚本。�
 │  ├─ app/
 │  │  ├─ root.tsx、routes.ts、entry.server.tsx、vite-env.d.ts
 │  │  ├─ routes/                # 首页、工具页、隐私政策、服务条款、404
-│  │  ├─ features/              # tools、header、image、devformat、qrcode、text、analytics、legal、client
+│  │  ├─ features/              # tools、header、image、devformat、qrcode、text、pdf、analytics、legal、client
 │  │  ├─ components/            # ui、layout
 │  │  ├─ lib/                   # api.ts 等；只有这里可以 fetch
 │  │  └─ app.css、styles/

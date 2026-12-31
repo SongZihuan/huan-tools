@@ -123,6 +123,22 @@ describe('公开页文案', () => {
     );
   });
 
+  test('PDF 合并标题', () => {
+    expect(publicPage('/pdf/').title).toBe('PDF 合并 - 小桓工具箱');
+  });
+
+  test('PDF 合并描述', () => {
+    expect(publicPage('/pdf/').description).toBe(
+      '在线合并多个 PDF，可调整顺序后下载，本地处理不上传。',
+    );
+  });
+
+  test('PDF 合并短 OG 描述', () => {
+    expect(publicPage('/pdf/').ogDescription).toBe(
+      '本地合并多个 PDF，可调整顺序后下载。',
+    );
+  });
+
   test('隐私政策标题', () => {
     expect(publicPage('/privacy/').title).toBe('隐私政策 - 小桓工具箱');
   });
