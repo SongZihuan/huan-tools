@@ -8,8 +8,6 @@ import {
   type ToolDefinition,
   toolPath,
 } from '#/features/tools/index.ts';
-import { linkForHost, withReferralTracking } from '#/lib/site-link.ts';
-import config from '#config' with { type: 'json' };
 import { AuthorCard } from './author-card.tsx';
 import { layoutText } from './text.ts';
 
@@ -56,8 +54,6 @@ function DiscoverBand({
     currentPath,
     ...(next ? [toolPath(next)] : []),
   ]);
-  const mainSiteLink = linkForHost(config.site.links, 'song-zh.com');
-  const discoverLinks = [...config.site.links, ...config.site.footerOnlyLinks];
   return (
     <section aria-labelledby="discover-more" className="mt-16 sm:mt-24">
       <div className="bg-primary text-primary-foreground flex flex-col items-center gap-6 rounded-2xl px-6 py-12 text-center sm:px-12 sm:py-16">
@@ -89,56 +85,19 @@ function DiscoverBand({
           ))}
           <DiscoverLink href="/" label={layoutText.allTools} />
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          {discoverLinks.map((link) => (
-            <DiscoverLink
-              key={link.href}
-              href={withReferralTracking(link.href, 'discover')}
-              label={
-                link.href === mainSiteLink?.href
-                  ? layoutText.mainSite
-                  : link.label
-              }
-              placement="discover"
-            />
-          ))}
-        </div>
       </div>
     </section>
   );
 }
 
-function DiscoverLink({
-  href,
-  label,
-  placement,
-}: {
-  href: string;
-  label: string;
-  placement?: 'discover';
-}) {
-  const className =
-    'border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground';
-  if (href.startsWith('/')) {
-    return (
-      <Button
-        nativeButton={false}
-        variant="outline"
-        size="lg"
-        className={className}
-        render={<Link to={href} />}
-      >
-        {label}
-      </Button>
-    );
-  }
+function DiscoverLink({ href, label }: { href: string; label: string }) {
   return (
     <Button
       nativeButton={false}
       variant="outline"
       size="lg"
-      className={className}
-      render={<a href={href} data-outbound-placement={placement} />}
+      className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground"
+      render={<Link to={href} />}
     >
       {label}
     </Button>
