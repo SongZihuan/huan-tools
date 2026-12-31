@@ -1,13 +1,10 @@
+import { ArrowUpRight } from 'lucide-react';
 import { Button } from '#/components/ui/button.tsx';
 import { linkForHost, withReferralTracking } from '#/lib/site-link.ts';
 import config from '#config' with { type: 'json' };
 import { layoutText } from './text.ts';
 
 const mainSiteLink = linkForHost(config.site.links, 'song-zh.com');
-const xLink = linkForHost(config.site.links, 'x.com');
-const appLaunchLink = config.site.footerOnlyLinks.find(
-  (link) => link.label === layoutText.appLaunch,
-);
 
 export function AuthorCard() {
   return (
@@ -35,11 +32,8 @@ export function AuthorCard() {
           </p>
         </div>
       </div>
-      <nav
-        aria-label={layoutText.authorLinksLabel}
-        className="flex flex-wrap gap-2"
-      >
-        {mainSiteLink ? (
+      {mainSiteLink ? (
+        <nav aria-label={layoutText.authorHomeLabel}>
           <Button
             nativeButton={false}
             variant="outline"
@@ -48,40 +42,16 @@ export function AuthorCard() {
               <a
                 href={withReferralTracking(mainSiteLink.href, 'author_card')}
                 data-outbound-placement="author_card"
+                target="_blank"
+                rel="noopener"
               />
             }
           >
-            {layoutText.mainSite}
+            {layoutText.visitAuthor}
+            <ArrowUpRight data-icon="inline-end" />
           </Button>
-        ) : null}
-        {xLink ? (
-          <Button
-            nativeButton={false}
-            variant="outline"
-            size="sm"
-            render={
-              <a href={xLink.href} data-outbound-placement="author_card" />
-            }
-          >
-            {layoutText.x}
-          </Button>
-        ) : null}
-        {appLaunchLink ? (
-          <Button
-            nativeButton={false}
-            variant="outline"
-            size="sm"
-            render={
-              <a
-                href={appLaunchLink.href}
-                data-outbound-placement="author_card"
-              />
-            }
-          >
-            {layoutText.appLaunch}
-          </Button>
-        ) : null}
-      </nav>
+        </nav>
+      ) : null}
     </section>
   );
 }

@@ -10,7 +10,7 @@ function renderHeaderActions(): string {
   );
 }
 
-test('页头主站链接带 header 来源和 placement', () => {
+test('页头代码小桓链接带 header 来源和 placement', () => {
   const markup = renderHeaderActions();
   const ownerLink = markup.match(
     /<a\b[^>]*>[\s\S]*?代码小桓[\s\S]*?<\/a>/,
@@ -22,7 +22,7 @@ test('页头主站链接带 header 来源和 placement', () => {
   expect(ownerLink).toContain('data-outbound-placement="header"');
 });
 
-test('页头主站链接仅保留 noopener 并在新标签页打开', () => {
+test('页头代码小桓链接仅保留 noopener 并在新标签页打开', () => {
   const markup = renderHeaderActions();
   const ownerLink = markup.match(
     /<a\b[^>]*>[\s\S]*?代码小桓[\s\S]*?<\/a>/,

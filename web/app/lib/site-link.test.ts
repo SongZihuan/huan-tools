@@ -29,7 +29,7 @@ test('没有对应主机名时没有链接', () => {
   expect(linkForHost(config.site.links, 'example.com')).toBeUndefined();
 });
 
-test('主站链接带有指定位置的 referral UTM 参数', () => {
+test('代码小桓链接带有指定位置的 referral UTM 参数', () => {
   const tracked = new URL(
     withReferralTracking('https://song-zh.com', 'header'),
   );
