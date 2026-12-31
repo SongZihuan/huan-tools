@@ -29,6 +29,14 @@ test('只含空白的连续空行压缩成一个空行', () => {
   expect(cleanText('a\n  \n\t\nb', 'blankLines')).toBe('a\n\nb');
 });
 
+test('文末单个空行在去除空行后仍保留', () => {
+  expect(cleanText('a\n\n', 'blankLines')).toBe('a\n\n');
+});
+
+test('文末连续空行压缩后仍留下一个空行', () => {
+  expect(cleanText('a\n\n\n', 'blankLines')).toBe('a\n\n');
+});
+
 test('CRLF 整理成 LF', () => {
   expect(cleanText('a\r\nb', 'newlines')).toBe('a\nb');
 });

@@ -37,9 +37,13 @@ function lines(text: string): string[] {
 }
 
 function compressBlankLines(text: string): string {
+  const normalized = normalizeNewlines(text);
+  const endsWithNewline = normalized.endsWith('\n');
+  const source = lines(normalized);
+  const body = endsWithNewline ? source.slice(0, -1) : source;
   const kept: string[] = [];
   let previousBlank = false;
-  for (const line of lines(text)) {
+  for (const line of body) {
     const blank = line.trim().length === 0;
     if (blank) {
       if (!previousBlank) kept.push('');
@@ -49,7 +53,8 @@ function compressBlankLines(text: string): string {
     kept.push(line);
     previousBlank = false;
   }
-  return kept.join('\n');
+  const joined = kept.join('\n');
+  return endsWithNewline ? `${joined}\n` : joined;
 }
 
 function mapWidth(text: string, toHalf: boolean): string {
