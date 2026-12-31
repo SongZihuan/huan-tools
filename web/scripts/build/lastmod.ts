@@ -208,6 +208,12 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     'web/app/routes/landings/width-convert.ts',
     ...textSources,
   ],
+  '/pdf-split/': [
+    ...landingSources,
+    'web/app/routes/landings/pdf-split.ts',
+    'web/app/features/pdf',
+    ':(exclude,glob)web/app/features/pdf/**/*.test.ts',
+  ],
   '/privacy/': [
     ...sharedSources,
     'web/app/routes/privacy.tsx',

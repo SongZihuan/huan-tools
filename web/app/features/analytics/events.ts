@@ -47,7 +47,8 @@ export type ProcessedAction =
   | 'qrcode'
   | 'count'
   | 'clean'
-  | 'merge';
+  | 'merge'
+  | 'split';
 
 export type DownloadKind = 'single' | 'zip' | 'copy';
 

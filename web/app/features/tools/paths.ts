@@ -128,6 +128,13 @@ export const toolLandingPages = [
     tab: 'width',
     ...toolsText.landings['width-convert'],
   },
+  {
+    slug: 'pdf-split',
+    path: '/pdf-split/',
+    toolId: 'pdf',
+    tab: 'split',
+    ...toolsText.landings['pdf-split'],
+  },
 ] as const;
 
 type ToolLanding = (typeof toolLandingPages)[number];

@@ -55,6 +55,7 @@ test('toolLandingsFor 只返回属于目标工具的独立落地页', () => {
   ]);
   expect(toolLandingsFor('pdf').map((page) => page.path)).toEqual([
     '/pdf-merge/',
+    '/pdf-split/',
   ]);
   expect(tools.map(toolPath)).toEqual([
     '/image/',

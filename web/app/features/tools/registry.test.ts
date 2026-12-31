@@ -36,6 +36,7 @@ test('单工具落地页路径带尾斜杠并映射到对应工具', () => {
     '/word-count/',
     '/clean-spaces/',
     '/width-convert/',
+    '/pdf-split/',
   ]);
 });
 

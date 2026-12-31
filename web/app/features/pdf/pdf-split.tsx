@@ -1,0 +1,182 @@
+import { useEffect, useRef, useState } from 'react';
+import { Button } from '#/components/ui/button.tsx';
+import { Input } from '#/components/ui/input.tsx';
+import { track } from '#/features/analytics/index.ts';
+import { pdfFileError } from './core/accept.ts';
+import { pdfLibPageCount } from './core/pdf-lib.ts';
+import { parsePageRanges } from './core/ranges.ts';
+import { splitPdfBytes } from './core/split.ts';
+import { pdfText } from './text.ts';
+
+export function PdfSplitTool() {
+  const [name, setName] = useState<string | null>(null);
+  const [bytes, setBytes] = useState<Uint8Array | null>(null);
+  const [pageCount, setPageCount] = useState(0);
+  const [ranges, setRanges] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<Blob | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const splitId = useRef(0);
+  useEffect(() => track('tool_opened', { tool: 'pdf' }), []);
+  return (
+    <div className="flex flex-col gap-4">
+      <input
+        ref={input}
+        className="sr-only"
+        type="file"
+        accept="application/pdf,.pdf"
+        aria-hidden="true"
+        tabIndex={-1}
+        onChange={(event) => {
+          const file = event.currentTarget.files?.[0];
+          event.currentTarget.value = '';
+          if (file)
+            void loadPdf(
+              file,
+              splitId,
+              setName,
+              setBytes,
+              setPageCount,
+              setResult,
+              setError,
+            );
+        }}
+      />
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => input.current?.click()}
+      >
+        {name ? pdfText.replaceFile : pdfText.chooseFile}
+      </Button>
+      {name ? (
+        <p className="truncate">
+          {name}，{pdfText.pageCount.replace('{count}', String(pageCount))}
+        </p>
+      ) : null}
+      {bytes ? (
+        <Input
+          aria-label={pdfText.ranges}
+          placeholder={pdfText.rangesHint}
+          value={ranges}
+          onChange={(event) => {
+            splitId.current += 1;
+            setRanges(event.currentTarget.value);
+            setResult(null);
+          }}
+        />
+      ) : null}
+      {bytes ? (
+        <Button
+          type="button"
+          variant={result ? 'outline' : 'default'}
+          disabled={busy}
+          onClick={() =>
+            void splitCurrent(
+              bytes,
+              pageCount,
+              ranges,
+              splitId,
+              setError,
+              setBusy,
+              setResult,
+            )
+          }
+        >
+          {pdfText.split}
+        </Button>
+      ) : null}
+      {result ? (
+        <Button
+          type="button"
+          onClick={() =>
+            void savePdf(result).then(
+              (saved) =>
+                saved &&
+                track('tool_downloaded', { tool: 'pdf', kind: 'single' }),
+            )
+          }
+        >
+          {pdfText.download}
+        </Button>
+      ) : null}
+      {error ? <p className="text-destructive text-sm">{error}</p> : null}
+    </div>
+  );
+}
+
+async function loadPdf(
+  file: File,
+  splitId: { current: number },
+  setName: (name: string | null) => void,
+  setBytes: (bytes: Uint8Array | null) => void,
+  setPageCount: (count: number) => void,
+  setResult: (blob: Blob | null) => void,
+  setError: (message: string | null) => void,
+) {
+  const problem = pdfFileError(file);
+  if (problem) {
+    setError(pdfText.errors[problem]);
+    return;
+  }
+  const id = splitId.current + 1;
+  splitId.current = id;
+  setResult(null);
+  try {
+    const next = new Uint8Array(await file.arrayBuffer());
+    const count = await pdfLibPageCount(next);
+    if (id !== splitId.current) return;
+    setName(file.name);
+    setBytes(next);
+    setPageCount(count);
+    setError(null);
+  } catch {
+    if (id === splitId.current) setError(pdfText.errors.damaged);
+  }
+}
+
+async function splitCurrent(
+  bytes: Uint8Array,
+  pageCount: number,
+  ranges: string,
+  splitId: { current: number },
+  setError: (message: string | null) => void,
+  setBusy: (busy: boolean) => void,
+  setResult: (blob: Blob | null) => void,
+) {
+  const parsed = parsePageRanges(ranges, pageCount);
+  if (!parsed.ok) return setError(pdfText.errors[parsed.reason]);
+  const id = splitId.current;
+  setBusy(true);
+  try {
+    const next = await splitPdfBytes(bytes, parsed.pages);
+    if (id !== splitId.current) return;
+    setResult(new Blob([Uint8Array.from(next)], { type: 'application/pdf' }));
+    track('tool_processed', { tool: 'pdf', action: 'split' });
+    setError(null);
+  } catch {
+    if (id === splitId.current) setError(pdfText.errors.split);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function savePdf(blob: Blob): Promise<boolean> {
+  const file = new File([blob], 'split.pdf', { type: 'application/pdf' });
+  if (navigator.canShare?.({ files: [file] }) && navigator.share) {
+    try {
+      await navigator.share({ files: [file] });
+      return true;
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return false;
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  Object.assign(document.createElement('a'), {
+    href: url,
+    download: 'split.pdf',
+  }).click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  return true;
+}

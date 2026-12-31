@@ -48,5 +48,9 @@ export const toolsText = {
       title: '全角半角转换',
       summary: '把字母、数字和符号在全角与半角之间转换。',
     },
+    'pdf-split': {
+      title: '在线拆分 PDF',
+      summary: '按页码范围取出 PDF 页面。',
+    },
   },
 } as const;
