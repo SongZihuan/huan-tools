@@ -126,7 +126,6 @@ async function addPdfFiles(
 ) {
   const added: PdfItem[] = [];
   setError(null);
-  setItems((current) => current);
   for (const file of files) {
     const problem = pdfFileError(file);
     if (problem) {
@@ -163,7 +162,7 @@ async function mergeItems(
     track('tool_processed', { tool: 'pdf', action: 'merge' });
     setError(null);
   } catch {
-    setError(pdfText.errors.merge);
+    if (id === mergeId.current) setError(pdfText.errors.merge);
   } finally {
     setBusy(false);
   }
