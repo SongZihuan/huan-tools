@@ -43,9 +43,18 @@ export function headersFile(options?: {
   pageScriptHashes?: Readonly<Record<string, readonly string[]>>;
 }): string {
   const noindex = options?.noindex ?? siteNoindex;
-  const headers = securityHeaders(options?.scriptHashes ?? []);
-  const pageRules = Object.entries(options?.pageScriptHashes ?? {})
-    .filter(([path]) => path !== '/404.html')
+  const pageScriptHashes = options?.pageScriptHashes ?? {};
+  // `/` 在 UTF-8 排序中位于 `/*` 之前，无法拆掉通配 CSP，首页哈希并入通配规则。
+  const headers = securityHeaders(
+    [
+      ...new Set([
+        ...(options?.scriptHashes ?? []),
+        ...(pageScriptHashes['/'] ?? []),
+      ]),
+    ].sort(),
+  );
+  const pageRules = Object.entries(pageScriptHashes)
+    .filter(([path]) => path !== '/404.html' && path !== '/')
     .sort(([left], [right]) => left.localeCompare(right))
     .flatMap(([path, hashes]) =>
       headerBlock(path, [

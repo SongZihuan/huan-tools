@@ -204,7 +204,8 @@ Analytics 由 `song-zh.com` 区域自动注入，代码里不重复加脚本。�
   做无状态封装。`app.ts` 组装中间件、转发路由与探活路由。
 - 响应头与 CSP 由构建期生成的 `_headers` 提供。`style-src` 为
   `'self' 'unsafe-inline'`，`script-src` 保持
-  `'self'`，并按页写入该页内联脚本的哈希。`connect-src`
+  `'self'`，并按页写入该页内联脚本的哈希。首页路径 `/` 在规则排序中位于 `/*`
+  之前，无法拆掉通配 CSP，因此首页哈希写入通配规则。`connect-src`
   只放行本站和统计服务，不放行其他域名。`/_h/*` 使用一年 `immutable`
   长缓存，其余路径为 `no-cache`。
 

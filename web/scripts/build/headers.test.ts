@@ -72,6 +72,29 @@ test('按页写入 CSP 时先拆掉通配规则再写入该页哈希', () => {
   );
 });
 
+test('首页内联脚本哈希写入通配 CSP', () => {
+  const home = "'sha256-home'";
+  const file = headersFile({
+    noindex: false,
+    scriptHashes: ["'sha256-fallback'"],
+    pageScriptHashes: { '/': [home] },
+  });
+  const wildcardCsp =
+    file
+      .split('\n')
+      .find((line) => line.includes('Content-Security-Policy:')) ?? '';
+  expect(wildcardCsp).toContain(home);
+});
+
+test('_headers 不为首页路径 / 单独写一条 CSP 规则', () => {
+  const file = headersFile({
+    noindex: false,
+    scriptHashes: ["'sha256-fallback'"],
+    pageScriptHashes: { '/': ["'sha256-home'"] },
+  });
+  expect(file.split('\n').includes('/')).toBe(false);
+});
+
 test('按页写入 CSP 时每一行不超过 2000 字符', () => {
   const hashes = Array.from(
     { length: 40 },
