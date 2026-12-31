@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '#/components/ui/button.tsx';
 import {
@@ -28,6 +28,7 @@ import {
   FaviconPanel,
   useFaviconCache,
 } from './favicon-panel.tsx';
+import { runPackDownload } from './pack-download.ts';
 import { ResultStats } from './result-stats.tsx';
 import { type SampleKind, sampleBlob } from './samples.ts';
 import { imageText } from './text.ts';
@@ -188,6 +189,9 @@ function ControlColumn({
   onClear: () => void;
 }) {
   const idle = sources.length === 0;
+  const packingRef = useRef(false);
+  const [packing, setPacking] = useState(false);
+  const [packError, setPackError] = useState<string | null>(null);
   const tabs = [
     ['encode', imageText.tabEncode],
     ['favicon', imageText.tabFavicon],
@@ -249,10 +253,18 @@ function ControlColumn({
           <Button
             type="button"
             variant="outline"
-            disabled={!readyToPack(sources, results)}
-            onClick={() => void downloadArchive(sources, results)}
+            disabled={!readyToPack(sources, results) || packing}
+            onClick={() =>
+              void runPackDownload(
+                packingRef,
+                setPacking,
+                setPackError,
+                () => downloadArchive(sources, results),
+                imageText.packFailed,
+              )
+            }
           >
-            {imageText.downloadAll}
+            {packing ? imageText.packing : imageText.downloadAll}
           </Button>
           <Button
             type="button"
@@ -263,6 +275,11 @@ function ControlColumn({
             {imageText.clear}
           </Button>
         </div>
+        {packError ? (
+          <p role="alert" className="text-destructive text-sm">
+            {packError}
+          </p>
+        ) : null}
       </TabsContent>
       <TabsContent value="favicon">
         <FaviconPanel

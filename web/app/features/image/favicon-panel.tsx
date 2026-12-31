@@ -6,6 +6,7 @@ import { errorCode } from './core/errors.ts';
 import { uniqueNames } from './core/filename.ts';
 import { zipStore } from './core/zip.ts';
 import { downloadBytes } from './download.ts';
+import { runPackDownload } from './pack-download.ts';
 import { imageText } from './text.ts';
 import type { SourceImage } from './use-images.ts';
 
@@ -49,6 +50,9 @@ export function FaviconPanel({
   const files = entry?.files ?? [];
   const busy = entry?.busy ?? false;
   const error = entry?.error ?? null;
+  const packingRef = useRef(false);
+  const [packing, setPacking] = useState(false);
+  const [packError, setPackError] = useState<string | null>(null);
 
   return (
     <div className="flex flex-col gap-6">
@@ -70,13 +74,26 @@ export function FaviconPanel({
         <Button
           type="button"
           variant="outline"
-          disabled={files.length === 0}
-          onClick={() => downloadArchive(files)}
+          disabled={files.length === 0 || packing}
+          onClick={() =>
+            void runPackDownload(
+              packingRef,
+              setPacking,
+              setPackError,
+              () => downloadArchive(files),
+              imageText.packFailed,
+            )
+          }
         >
-          {imageText.faviconPack}
+          {packing ? imageText.packing : imageText.faviconPack}
         </Button>
       </div>
       {error ? <p className="text-destructive text-sm">{error}</p> : null}
+      {packError ? (
+        <p role="alert" className="text-destructive text-sm">
+          {packError}
+        </p>
+      ) : null}
       <ul className="flex flex-col gap-2">
         {files.map((file) => (
           <li
