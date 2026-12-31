@@ -1,8 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
-import { Braces, Image, QrCode, Type } from 'lucide-react';
+import { Braces, FileText, Image, QrCode, Type } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { DevformatTool, devformatText } from '#/features/devformat/index.ts';
 import { ImageTool, imageText } from '#/features/image/index.ts';
+import { PdfTool, pdfText } from '#/features/pdf/index.ts';
 import { QrcodeTool, qrcodeText } from '#/features/qrcode/index.ts';
 import { TextTool, textToolText } from '#/features/text/index.ts';
 import { type ToolSlug, toolLandingPages } from './paths.ts';
@@ -59,6 +60,15 @@ export const tools: readonly ToolDefinition[] = [
     keywords: textToolText.keywords,
     icon: Type,
     Component: TextTool,
+  },
+  {
+    id: 'pdf',
+    slug: 'pdf',
+    title: pdfText.title,
+    description: pdfText.description,
+    keywords: pdfText.keywords,
+    icon: FileText,
+    Component: PdfTool,
   },
 ];
 

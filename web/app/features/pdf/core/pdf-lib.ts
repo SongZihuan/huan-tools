@@ -1,4 +1,4 @@
-/** 按需加载 pdf-lib。合并与拆分在后续接入，这里只提供空白文档。 */
+/** 按需加载 pdf-lib。合并、读页数和空白文档都走这里。 */
 export async function loadPdfLib() {
   return import('pdf-lib');
 }

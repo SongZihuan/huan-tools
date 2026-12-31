@@ -95,7 +95,8 @@
         "web/app/features/image/**",
         "web/app/features/devformat/**",
         "web/app/features/qrcode/**",
-        "web/app/features/text/**"
+        "web/app/features/text/**",
+        "web/app/features/pdf/**"
       ],
       "linter": {
         "rules": {

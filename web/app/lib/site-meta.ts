@@ -33,6 +33,7 @@ export type PublicPath =
   | '/devformat/'
   | '/qrcode/'
   | '/text/'
+  | '/pdf/'
   | '/json/'
   | '/timestamp/'
   | '/base64/'
@@ -41,6 +42,7 @@ export type PublicPath =
   | '/wifi-qrcode/'
   | '/text-qrcode/'
   | '/logo-qrcode/'
+  | '/pdf-merge/'
   | '/privacy/'
   | '/terms/';
 
@@ -54,6 +56,7 @@ type CorePublicPath = Exclude<
   | '/wifi-qrcode/'
   | '/text-qrcode/'
   | '/logo-qrcode/'
+  | '/pdf-merge/'
 >;
 
 export type ToolPagePath =
@@ -61,6 +64,7 @@ export type ToolPagePath =
   | '/devformat/'
   | '/qrcode/'
   | '/text/'
+  | '/pdf/'
   | '/json/'
   | '/timestamp/'
   | '/base64/'
@@ -68,7 +72,8 @@ export type ToolPagePath =
   | '/favicon/'
   | '/wifi-qrcode/'
   | '/text-qrcode/'
-  | '/logo-qrcode/';
+  | '/logo-qrcode/'
+  | '/pdf-merge/';
 
 export type PublicPage = {
   readonly path: PublicPath;
@@ -131,6 +136,13 @@ const pages: Record<CorePublicPath, PublicPage> = {
     description:
       '在线统计字数、字符数、行数、段落数和阅读时长，并清理多余空格、空行、换行与全角半角，全部在浏览器本地完成。',
     ogDescription: '本地统计字数并清理文本，不上传。',
+  },
+  '/pdf/': {
+    path: '/pdf/',
+    heading: 'PDF 合并',
+    title: pageTitle('PDF 合并'),
+    description: '在线合并多个 PDF，可调整顺序后下载，本地处理不上传。',
+    ogDescription: '本地合并多个 PDF，可调整顺序后下载。',
   },
   '/privacy/': {
     path: '/privacy/',
