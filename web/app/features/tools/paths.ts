@@ -92,6 +92,13 @@ export const toolLandingPages = [
     tab: 'url',
     ...toolsText.landings['logo-qrcode'],
   },
+  {
+    slug: 'pdf-merge',
+    path: '/pdf-merge/',
+    toolId: 'pdf',
+    tab: 'merge',
+    ...toolsText.landings['pdf-merge'],
+  },
 ] as const;
 
 type ToolLanding = (typeof toolLandingPages)[number];

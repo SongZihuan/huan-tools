@@ -10,6 +10,7 @@ const landingCopyPaths = [
   'web/app/routes/landings/wifi-qrcode.ts',
   'web/app/routes/landings/text-qrcode.ts',
   'web/app/routes/landings/logo-qrcode.ts',
+  'web/app/routes/landings/pdf-merge.ts',
 ] as const;
 
 test.each([
@@ -21,6 +22,7 @@ test.each([
   ['/wifi-qrcode/', landingCopyPaths[5]],
   ['/text-qrcode/', landingCopyPaths[6]],
   ['/logo-qrcode/', landingCopyPaths[7]],
+  ['/pdf-merge/', landingCopyPaths[8]],
 ] as const)(
   '%s lastmod only tracks its own landing-page copy file',
   (path, copyPath) => {
