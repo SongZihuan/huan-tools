@@ -23,8 +23,12 @@ test('重叠页码去掉后 repeated 为 true', () => {
   });
 });
 
-test('报告.pdf 与页码 1-3 的下载名为 报告-p1-3.pdf', () => {
-  expect(splitFileName('报告.pdf', '1-3')).toBe('报告-p1-3.pdf');
+test('报告.pdf 与页码 1、2、3 的下载名为 报告-p1-3.pdf', () => {
+  expect(splitFileName('报告.pdf', [1, 2, 3])).toBe('报告-p1-3.pdf');
+});
+
+test('去重后的页码 1、2 下载名为 report-p1-2.pdf', () => {
+  expect(splitFileName('report.pdf', [1, 2])).toBe('report-p1-2.pdf');
 });
 
 test('空页码得到 invalid', () => {
