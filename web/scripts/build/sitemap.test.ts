@@ -19,7 +19,6 @@ test('默认站点地图包含首页、已登记工具和两份法务页', () =>
   expect(xml).toContain('<loc>https://tools.song-zh.com/wifi-qrcode/</loc>');
   expect(xml).toContain('<loc>https://tools.song-zh.com/text-qrcode/</loc>');
   expect(xml).toContain('<loc>https://tools.song-zh.com/logo-qrcode/</loc>');
-  expect(xml).toContain('<loc>https://tools.song-zh.com/pdf-merge/</loc>');
 });
 
 test('站点地图不含 404', () => {
@@ -34,13 +33,13 @@ test('预览 SITE_URL 写入 sitemap 的 loc', () => {
   ).toContain('<loc>https://preview.example.com/privacy/</loc>');
 });
 
-test('站点地图为十七个公开 URL 写入有效的 ISO 8601 lastmod', () => {
+test('站点地图为十六个公开 URL 写入有效的 ISO 8601 lastmod', () => {
   const xml = sitemapXml('https://tools.song-zh.com', (path) =>
     path === '/' ? '2026-12-12T10:30:00Z' : '2026-12-13',
   );
   const urls = [...xml.matchAll(/<url>(.*?)<\/url>/g)];
 
-  expect(urls).toHaveLength(17);
+  expect(urls).toHaveLength(16);
   for (const [, url] of urls) {
     expect(url).toMatch(
       /<loc>https:\/\/tools\.song-zh\.com\/.*<\/loc><lastmod>\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2}))?<\/lastmod>/,

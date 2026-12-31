@@ -32,9 +32,5 @@ export const toolsText = {
       title: '带 Logo 二维码',
       summary: '在二维码中心放入本地图片作为 Logo。',
     },
-    'pdf-merge': {
-      title: 'PDF 合并',
-      summary: '把多个 PDF 按顺序合并成一个文件。',
-    },
   },
 } as const;
