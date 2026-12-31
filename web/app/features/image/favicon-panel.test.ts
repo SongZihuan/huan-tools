@@ -257,31 +257,38 @@ function reactProps(node: FakeElement): { onClick?: () => void } {
   );
 }
 
+function faviconEntry(name: string) {
+  return {
+    files: [
+      {
+        name,
+        bytes: new Uint8Array([1, 2, 3]),
+        mime: 'image/png',
+      },
+    ],
+    busy: false,
+    error: null,
+  };
+}
+
 async function renderFaviconPanel() {
   const document = installDom({ failAnchor: true });
   const container = document.createElement('div');
   document.body.appendChild(container);
   const root = createRoot(container as unknown as Element);
-  await act(async () => {
-    root.render(
-      createElement(FaviconPanel, {
-        source: null,
-        entry: {
-          files: [
-            {
-              name: 'favicon-16.png',
-              bytes: new Uint8Array([1, 2, 3]),
-              mime: 'image/png',
-            },
-          ],
-          busy: false,
-          error: null,
-        },
-        onEntry: () => {},
-      }),
-    );
-  });
-  return { document, root };
+  const render = async (name: string) => {
+    await act(async () => {
+      root.render(
+        createElement(FaviconPanel, {
+          source: null,
+          entry: faviconEntry(name),
+          onEntry: () => {},
+        }),
+      );
+    });
+  };
+  await render('favicon-16.png');
+  return { document, root, render };
 }
 
 test('Favicon 打包保存失败时出现 role=alert 的失败提示', async () => {
@@ -305,4 +312,16 @@ test('Favicon 打包失败后打包按钮重新可用', async () => {
   const again = findButton(view.document.body, imageText.faviconPack);
 
   expect(again?.disabled).toBe(false);
+});
+
+test('Favicon 文件列表更换后打包失败提示消失', async () => {
+  const view = await renderFaviconPanel();
+  const pack = findButton(view.document.body, imageText.faviconPack);
+  if (!pack) throw new Error('Missing pack button');
+  await act(async () => {
+    reactProps(pack).onClick?.();
+  });
+  await view.render('favicon-32.png');
+
+  expect(findAlert(view.document.body)).toBeNull();
 });
