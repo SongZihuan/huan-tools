@@ -59,3 +59,33 @@ test('_headers 不为单个哈希文件各写一条长缓存规则', () => {
   const file = headersFile({ noindex: false });
   expect(file.includes('/_h/app-a1b2c3d4.js')).toBe(false);
 });
+
+test('按页写入 CSP 时先拆掉通配规则再写入该页哈希', () => {
+  const hash = "'sha256-page'";
+  const file = headersFile({
+    noindex: false,
+    scriptHashes: ["'sha256-fallback'"],
+    pageScriptHashes: { '/wifi-qrcode/': [hash] },
+  });
+  expect(file).toContain(
+    `/wifi-qrcode/\n  ! Content-Security-Policy\n  Content-Security-Policy: ${securityHeaders([hash])['Content-Security-Policy']}`,
+  );
+});
+
+test('按页写入 CSP 时每一行不超过 2000 字符', () => {
+  const hashes = Array.from(
+    { length: 40 },
+    (_, index) => `'sha256-${String(index).padStart(44, 'a')}'`,
+  );
+  const file = headersFile({
+    noindex: false,
+    scriptHashes: hashes.slice(0, 5),
+    pageScriptHashes: {
+      '/': hashes.slice(0, 7),
+      '/wifi-qrcode/': hashes.slice(7, 13),
+    },
+  });
+  for (const line of file.split('\n')) {
+    expect(line.length).toBeLessThanOrEqual(2000);
+  }
+});

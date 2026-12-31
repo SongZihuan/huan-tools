@@ -28,12 +28,24 @@ function htmlFiles(dir: string): string[] {
   return files;
 }
 
-export function inlineScriptHashes(dir: string): string[] {
-  const found = new Set<string>();
-  for (const file of htmlFiles(dir)) {
-    for (const hash of hashesForHtml(readFileSync(file, 'utf8'))) {
-      found.add(hash);
-    }
+export function htmlPublicPath(relativePath: string): string | undefined {
+  const normalized = relativePath.replaceAll('\\', '/');
+  if (normalized === 'index.html') return '/';
+  if (normalized === '404.html') return '/404.html';
+  if (normalized.endsWith('/index.html')) {
+    return `/${normalized.slice(0, -'index.html'.length)}`;
   }
-  return [...found].sort();
+  return undefined;
+}
+
+export function inlineScriptHashesByPath(
+  dir: string,
+): Record<string, string[]> {
+  const result: Record<string, string[]> = {};
+  for (const file of htmlFiles(dir)) {
+    const path = htmlPublicPath(file.slice(dir.length + 1));
+    if (!path) continue;
+    result[path] = hashesForHtml(readFileSync(file, 'utf8')).sort();
+  }
+  return result;
 }
