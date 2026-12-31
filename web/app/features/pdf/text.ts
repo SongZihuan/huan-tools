@@ -5,7 +5,6 @@ export const pdfText = {
   description: '在浏览器里合并多个 PDF，并可调整文件顺序。',
   keywords: ['PDF', '合并', 'PDF合并', '拆分', 'PDF拆分'],
   chooseFiles: '选择 PDF',
-  chooseFile: '选择 PDF',
   replaceFile: '更换 PDF',
   addFiles: '添加 PDF',
   merge: '合并',

@@ -15,8 +15,10 @@ export function PdfSplitTool() {
   const [ranges, setRanges] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<Blob | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const loadId = useRef(0);
   const splitId = useRef(0);
   useEffect(() => track('tool_opened', { tool: 'pdf' }), []);
   return (
@@ -34,7 +36,9 @@ export function PdfSplitTool() {
           if (file)
             void loadPdf(
               file,
+              loadId,
               splitId,
+              setLoading,
               setName,
               setBytes,
               setPageCount,
@@ -48,7 +52,7 @@ export function PdfSplitTool() {
         variant="outline"
         onClick={() => input.current?.click()}
       >
-        {name ? pdfText.replaceFile : pdfText.chooseFile}
+        {name ? pdfText.replaceFile : pdfText.chooseFiles}
       </Button>
       {name ? (
         <p className="truncate">
@@ -56,36 +60,37 @@ export function PdfSplitTool() {
         </p>
       ) : null}
       {bytes ? (
-        <Input
-          aria-label={pdfText.ranges}
-          placeholder={pdfText.rangesHint}
-          value={ranges}
-          onChange={(event) => {
-            splitId.current += 1;
-            setRanges(event.currentTarget.value);
-            setResult(null);
-          }}
-        />
-      ) : null}
-      {bytes ? (
-        <Button
-          type="button"
-          variant={result ? 'outline' : 'default'}
-          disabled={busy}
-          onClick={() =>
-            void splitCurrent(
-              bytes,
-              pageCount,
-              ranges,
-              splitId,
-              setError,
-              setBusy,
-              setResult,
-            )
-          }
-        >
-          {pdfText.split}
-        </Button>
+        <>
+          <Input
+            aria-label={pdfText.ranges}
+            placeholder={pdfText.rangesHint}
+            disabled={loading}
+            value={ranges}
+            onChange={(event) => {
+              splitId.current += 1;
+              setRanges(event.currentTarget.value);
+              setResult(null);
+            }}
+          />
+          <Button
+            type="button"
+            variant={result ? 'outline' : 'default'}
+            disabled={busy || loading}
+            onClick={() =>
+              void splitCurrent(
+                bytes,
+                pageCount,
+                ranges,
+                splitId,
+                setError,
+                setBusy,
+                setResult,
+              )
+            }
+          >
+            {pdfText.split}
+          </Button>
+        </>
       ) : null}
       {result ? (
         <Button
@@ -108,7 +113,9 @@ export function PdfSplitTool() {
 
 async function loadPdf(
   file: File,
+  loadId: { current: number },
   splitId: { current: number },
+  setLoading: (loading: boolean) => void,
   setName: (name: string | null) => void,
   setBytes: (bytes: Uint8Array | null) => void,
   setPageCount: (count: number) => void,
@@ -116,23 +123,25 @@ async function loadPdf(
   setError: (message: string | null) => void,
 ) {
   const problem = pdfFileError(file);
-  if (problem) {
-    setError(pdfText.errors[problem]);
-    return;
-  }
-  const id = splitId.current + 1;
-  splitId.current = id;
+  if (problem) return setError(pdfText.errors[problem]);
+  const id = loadId.current + 1;
+  loadId.current = id;
+  splitId.current += 1;
+  setLoading(true);
   setResult(null);
   try {
     const next = new Uint8Array(await file.arrayBuffer());
     const count = await pdfLibPageCount(next);
-    if (id !== splitId.current) return;
+    if (id !== loadId.current) return;
+    splitId.current += 1;
     setName(file.name);
     setBytes(next);
     setPageCount(count);
     setError(null);
   } catch {
-    if (id === splitId.current) setError(pdfText.errors.damaged);
+    if (id === loadId.current) setError(pdfText.errors.damaged);
+  } finally {
+    if (id === loadId.current) setLoading(false);
   }
 }
 
