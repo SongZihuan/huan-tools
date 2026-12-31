@@ -2,11 +2,13 @@ import { useLocation } from 'react-router';
 import { ToolPage } from '#/components/layout/index.ts';
 import { DevformatTool } from '#/features/devformat/index.ts';
 import { ImageTool } from '#/features/image/index.ts';
+import { QrcodeTool } from '#/features/qrcode/index.ts';
 import {
   devformatPathForTab,
   devformatTabForPath,
   imagePanelForPath,
   imagePathForPanel,
+  qrcodeKindForPath,
   type ToolDefinition,
   toolByPathname,
   toolLandingPage,
@@ -77,6 +79,9 @@ function toolBody(tool: ToolDefinition, pathname: string) {
   if (tool.id === 'image') {
     const panel = imagePanelForPath(pathname);
     return <ImageTool panel={panel} panelHref={imagePathForPanel} />;
+  }
+  if (tool.id === 'qrcode') {
+    return <QrcodeTool kind={qrcodeKindForPath(pathname)} />;
   }
   const Body = tool.Component;
   return <Body />;

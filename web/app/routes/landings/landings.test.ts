@@ -12,6 +12,9 @@ const expectedPaths = {
   base64: '/base64/',
   url: '/url/',
   favicon: '/favicon/',
+  'wifi-qrcode': '/wifi-qrcode/',
+  'text-qrcode': '/text-qrcode/',
+  'logo-qrcode': '/logo-qrcode/',
 } as const;
 
 test.each(Object.entries(landingPages))(

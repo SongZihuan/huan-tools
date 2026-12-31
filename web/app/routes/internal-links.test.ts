@@ -5,11 +5,13 @@ import { expect, test } from 'vitest';
 import { ToolPage } from '#/components/layout/index.ts';
 import { DevformatTool, devformatText } from '#/features/devformat/index.ts';
 import { ImageTool } from '#/features/image/index.ts';
+import { QrcodeTool, qrcodeText } from '#/features/qrcode/index.ts';
 import {
   devformatPathForTab,
   devformatTabPaths,
   imagePanelPaths,
   imagePathForPanel,
+  qrcodeKindForPath,
   toolLandingPages,
   toolPath,
   tools,
@@ -113,6 +115,45 @@ test('ToolPage 在 /json/ 底部发现区块列出其他独立落地页且不包
   }
 });
 
+test('QrcodeTool 在 Wi-Fi 路径静态渲染时只输出 Wi-Fi 字段', () => {
+  const markup = renderInRouter(
+    createElement(QrcodeTool, {
+      kind: qrcodeKindForPath('/wifi-qrcode/'),
+    }),
+  );
+
+  expect(markup).toContain(qrcodeText.wifiSsid);
+  expect(markup).toContain('id="qr-ssid"');
+  expect(markup).not.toContain('id="qr-url"');
+  expect(markup).not.toContain('id="qr-text"');
+});
+
+test('QrcodeTool 在文本路径静态渲染时只输出文本字段', () => {
+  const markup = renderInRouter(
+    createElement(QrcodeTool, {
+      kind: qrcodeKindForPath('/text-qrcode/'),
+    }),
+  );
+
+  expect(markup).toContain(qrcodeText.textLabel);
+  expect(markup).toContain('id="qr-text"');
+  expect(markup).not.toContain('id="qr-url"');
+  expect(markup).not.toContain('id="qr-ssid"');
+});
+
+test('QrcodeTool 在带 Logo 路径静态渲染时输出网址字段和中心 Logo', () => {
+  const markup = renderInRouter(
+    createElement(QrcodeTool, {
+      kind: qrcodeKindForPath('/logo-qrcode/'),
+    }),
+  );
+
+  expect(markup).toContain(qrcodeText.urlLabel);
+  expect(markup).toContain('id="qr-url"');
+  expect(markup).toContain(qrcodeText.logo);
+  expect(markup).not.toContain('id="qr-ssid"');
+});
+
 test('ToolPage 在 /favicon/ 底部发现区块链接到 /image/ 与其他落地页且不包含自身', () => {
   const image = tools.find((tool) => tool.id === 'image');
   if (!image) throw new Error('The image tool is required.');
@@ -129,6 +170,27 @@ test('ToolPage 在 /favicon/ 底部发现区块链接到 /image/ 与其他落地
   expect(discover).toContain('href="/image/"');
   for (const page of toolLandingPages) {
     if (page.path !== '/favicon/') {
+      expect(discover).toContain(`href="${page.path}"`);
+    }
+  }
+});
+
+test('ToolPage 在 /wifi-qrcode/ 底部发现区块链接到 /qrcode/ 与其他落地页且不包含自身', () => {
+  const qrcode = tools.find((tool) => tool.id === 'qrcode');
+  if (!qrcode) throw new Error('The qrcode tool is required.');
+
+  const props = {
+    tool: qrcode,
+    currentPath: '/wifi-qrcode/',
+    children: createElement('div'),
+  };
+  const markup = renderInRouter(createElement(ToolPage, props));
+  const discover = discoverMarkup(markup);
+
+  expect(discover).not.toContain('href="/wifi-qrcode/"');
+  expect(discover).toContain('href="/qrcode/"');
+  for (const page of toolLandingPages) {
+    if (page.path !== '/wifi-qrcode/') {
       expect(discover).toContain(`href="${page.path}"`);
     }
   }

@@ -4,6 +4,7 @@ import {
   devformatTabForPath,
   imagePanelForPath,
   imagePathForPanel,
+  qrcodeKindForPath,
 } from './paths.ts';
 
 test.each([
@@ -34,4 +35,20 @@ test('图片工具页面路径决定当前面板', () => {
 
 test('Favicon 无尾斜杠路径仍识别对应面板', () => {
   expect(imagePanelForPath('/favicon')).toBe('favicon');
+});
+
+test.each([
+  ['/wifi-qrcode/', 'wifi'],
+  ['/text-qrcode/', 'text'],
+  ['/logo-qrcode/', 'url'],
+] as const)('%s 决定二维码初始选项卡为 %s', (path, kind) => {
+  expect(qrcodeKindForPath(path)).toBe(kind);
+});
+
+test('/qrcode/ 默认选择网址选项卡', () => {
+  expect(qrcodeKindForPath('/qrcode/')).toBe('url');
+});
+
+test('Wi-Fi 二维码无尾斜杠路径仍识别对应选项卡', () => {
+  expect(qrcodeKindForPath('/wifi-qrcode')).toBe('wifi');
 });

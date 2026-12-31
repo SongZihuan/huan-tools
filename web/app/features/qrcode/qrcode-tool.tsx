@@ -48,8 +48,8 @@ type Preview = {
   readonly svgBlob: Blob;
 };
 
-export function QrcodeTool() {
-  const [kind, setKind] = useState<QrKind>('url');
+export function QrcodeTool({ kind: initialKind = 'url' }: { kind?: QrKind }) {
+  const [kind, setKind] = useState<QrKind>(initialKind);
   const [url, setUrl] = useState('');
   const [text, setText] = useState('');
   const [ssid, setSsid] = useState('');
@@ -78,6 +78,10 @@ export function QrcodeTool() {
     logo,
   );
   const livePreview = preview?.key === previewKey ? preview : null;
+
+  useEffect(() => {
+    setKind(initialKind);
+  }, [initialKind]);
 
   useEffect(() => {
     track('tool_opened', { tool: 'qrcode' });

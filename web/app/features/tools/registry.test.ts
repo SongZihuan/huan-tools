@@ -23,6 +23,9 @@ test('单工具落地页路径带尾斜杠并映射到对应工具', () => {
     '/base64/',
     '/url/',
     '/favicon/',
+    '/wifi-qrcode/',
+    '/text-qrcode/',
+    '/logo-qrcode/',
   ]);
 });
 

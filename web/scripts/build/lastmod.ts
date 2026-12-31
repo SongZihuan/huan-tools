@@ -60,6 +60,19 @@ const imageSources = [
   'web/app/features/image/core/zip.ts',
 ];
 
+const qrcodeSources = [
+  'web/app/features/qrcode/qrcode-tool.tsx',
+  'web/app/features/qrcode/download.ts',
+  'web/app/features/qrcode/render.ts',
+  'web/app/features/qrcode/text.ts',
+  'web/app/features/qrcode/core/color.ts',
+  'web/app/features/qrcode/core/encode.ts',
+  'web/app/features/qrcode/core/filename.ts',
+  'web/app/features/qrcode/core/logo.ts',
+  'web/app/features/qrcode/core/payload.ts',
+  'web/app/features/qrcode/core/svg.ts',
+];
+
 const pageSources: Record<PublicPath, readonly string[]> = {
   '/': [
     ...sharedSources,
@@ -126,6 +139,21 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     ...landingSources,
     'web/app/routes/landings/favicon.ts',
     ...imageSources,
+  ],
+  '/wifi-qrcode/': [
+    ...landingSources,
+    'web/app/routes/landings/wifi-qrcode.ts',
+    ...qrcodeSources,
+  ],
+  '/text-qrcode/': [
+    ...landingSources,
+    'web/app/routes/landings/text-qrcode.ts',
+    ...qrcodeSources,
+  ],
+  '/logo-qrcode/': [
+    ...landingSources,
+    'web/app/routes/landings/logo-qrcode.ts',
+    ...qrcodeSources,
   ],
   '/privacy/': [
     ...sharedSources,

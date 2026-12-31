@@ -20,5 +20,17 @@ export const toolsText = {
       title: 'Favicon 图标生成',
       summary: '从图片生成多尺寸 PNG 与 ICO 网站图标。',
     },
+    'wifi-qrcode': {
+      title: 'Wi-Fi 二维码生成',
+      summary: '把 Wi-Fi 名称和密码生成可扫码连接的二维码。',
+    },
+    'text-qrcode': {
+      title: '文本二维码生成',
+      summary: '把一段文本生成可扫描读取的二维码。',
+    },
+    'logo-qrcode': {
+      title: '带 Logo 二维码',
+      summary: '在二维码中心放入本地图片作为 Logo。',
+    },
   },
 } as const;
