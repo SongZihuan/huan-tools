@@ -8,7 +8,7 @@ export const pdfMergeLanding = {
     path,
     heading: title,
     title: pageTitle(title),
-    description: '在线合并多个 PDF，可调整顺序后下载，本地处理。',
+    description: '按顺序把多个 PDF 合成一个文件，调整顺序后下载，本地处理。',
     ogDescription: summary,
   } satisfies PublicPage,
   usage: '加入多个 PDF，调整顺序后合并，再下载。',

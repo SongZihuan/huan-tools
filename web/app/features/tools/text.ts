@@ -33,8 +33,8 @@ export const toolsText = {
       summary: '在二维码中心放入本地图片作为 Logo。',
     },
     'pdf-merge': {
-      title: 'PDF 合并',
-      summary: '把多个 PDF 按顺序合并成一个文件。',
+      title: '在线合并 PDF',
+      summary: '按顺序把多个 PDF 合成一个文件。',
     },
   },
 } as const;
