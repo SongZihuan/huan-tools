@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '#/components/ui/button.tsx';
 import {
@@ -28,7 +28,7 @@ import {
   FaviconPanel,
   useFaviconCache,
 } from './favicon-panel.tsx';
-import { runPackDownload } from './pack-download.ts';
+import { usePackDownload } from './pack-download.ts';
 import { ResultStats } from './result-stats.tsx';
 import { type SampleKind, sampleBlob } from './samples.ts';
 import { imageText } from './text.ts';
@@ -189,9 +189,10 @@ function ControlColumn({
   onClear: () => void;
 }) {
   const idle = sources.length === 0;
-  const packingRef = useRef(false);
-  const [packing, setPacking] = useState(false);
-  const [packError, setPackError] = useState<string | null>(null);
+  const packKey = sources
+    .map((item) => `${item.id}:${results[item.id]?.status ?? ''}`)
+    .join('|');
+  const { packing, packError, pack } = usePackDownload(packKey);
   const tabs = [
     ['encode', imageText.tabEncode],
     ['favicon', imageText.tabFavicon],
@@ -255,10 +256,7 @@ function ControlColumn({
             variant="outline"
             disabled={!readyToPack(sources, results) || packing}
             onClick={() =>
-              void runPackDownload(
-                packingRef,
-                setPacking,
-                setPackError,
+              void pack(
                 () => downloadArchive(sources, results),
                 imageText.packFailed,
               )

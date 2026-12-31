@@ -6,7 +6,7 @@ import { errorCode } from './core/errors.ts';
 import { uniqueNames } from './core/filename.ts';
 import { zipStore } from './core/zip.ts';
 import { downloadBytes } from './download.ts';
-import { runPackDownload } from './pack-download.ts';
+import { usePackDownload } from './pack-download.ts';
 import { imageText } from './text.ts';
 import type { SourceImage } from './use-images.ts';
 
@@ -50,9 +50,8 @@ export function FaviconPanel({
   const files = entry?.files ?? [];
   const busy = entry?.busy ?? false;
   const error = entry?.error ?? null;
-  const packingRef = useRef(false);
-  const [packing, setPacking] = useState(false);
-  const [packError, setPackError] = useState<string | null>(null);
+  const packKey = `${source?.id ?? ''}:${files.map((file) => file.name).join('\0')}`;
+  const { packing, packError, pack } = usePackDownload(packKey);
 
   return (
     <div className="flex flex-col gap-6">
@@ -60,62 +59,86 @@ export function FaviconPanel({
       {source ? null : (
         <p className="text-muted-foreground text-sm">{imageText.needsImage}</p>
       )}
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          disabled={!source || busy}
-          onClick={() => {
-            if (!source) return;
-            void generate(source, files, onEntry);
-          }}
-        >
-          {busy ? imageText.faviconWorking : imageText.faviconGenerate}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={files.length === 0 || packing}
-          onClick={() =>
-            void runPackDownload(
-              packingRef,
-              setPacking,
-              setPackError,
-              () => downloadArchive(files),
-              imageText.packFailed,
-            )
-          }
-        >
-          {packing ? imageText.packing : imageText.faviconPack}
-        </Button>
-      </div>
+      <FaviconActions
+        source={source}
+        files={files}
+        busy={busy}
+        packing={packing}
+        onEntry={onEntry}
+        onPack={() =>
+          void pack(() => downloadArchive(files), imageText.packFailed)
+        }
+      />
       {error ? <p className="text-destructive text-sm">{error}</p> : null}
       {packError ? (
         <p role="alert" className="text-destructive text-sm">
           {packError}
         </p>
       ) : null}
-      <ul className="flex flex-col gap-2">
-        {files.map((file) => (
-          <li
-            key={file.name}
-            className="flex items-center justify-between gap-3"
-          >
-            <span className="truncate text-sm">{file.name}</span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                downloadBytes(file.bytes, file.name, file.mime);
-                track('tool_downloaded', { tool: 'image', kind: 'single' });
-              }}
-            >
-              {imageText.download}
-            </Button>
-          </li>
-        ))}
-      </ul>
+      <FaviconFileList files={files} />
     </div>
+  );
+}
+
+function FaviconActions({
+  source,
+  files,
+  busy,
+  packing,
+  onEntry,
+  onPack,
+}: {
+  source: SourceImage | null;
+  files: readonly FaviconAsset[];
+  busy: boolean;
+  packing: boolean;
+  onEntry: (id: string, entry: FaviconEntry) => void;
+  onPack: () => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button
+        type="button"
+        disabled={!source || busy}
+        onClick={() => {
+          if (!source) return;
+          void generate(source, files, onEntry);
+        }}
+      >
+        {busy ? imageText.faviconWorking : imageText.faviconGenerate}
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        disabled={files.length === 0 || packing}
+        onClick={onPack}
+      >
+        {packing ? imageText.packing : imageText.faviconPack}
+      </Button>
+    </div>
+  );
+}
+
+function FaviconFileList({ files }: { files: readonly FaviconAsset[] }) {
+  return (
+    <ul className="flex flex-col gap-2">
+      {files.map((file) => (
+        <li key={file.name} className="flex items-center justify-between gap-3">
+          <span className="truncate text-sm">{file.name}</span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              downloadBytes(file.bytes, file.name, file.mime);
+              track('tool_downloaded', { tool: 'image', kind: 'single' });
+            }}
+          >
+            {imageText.download}
+          </Button>
+        </li>
+      ))}
+    </ul>
   );
 }
 
