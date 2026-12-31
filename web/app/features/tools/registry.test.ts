@@ -13,7 +13,12 @@ test('注册表顺序与公开路径清单一致', () => {
 });
 
 test('注册表路径带尾斜杠', () => {
-  expect(tools.map(toolPath)).toEqual(['/image/', '/devformat/', '/qrcode/']);
+  expect(tools.map(toolPath)).toEqual([
+    '/image/',
+    '/devformat/',
+    '/qrcode/',
+    '/text/',
+  ]);
 });
 
 test('单工具落地页路径带尾斜杠并映射到对应工具', () => {
@@ -34,6 +39,7 @@ test('空白搜索返回全部工具', () => {
     'image',
     'devformat',
     'qrcode',
+    'text',
   ]);
 });
 
@@ -62,7 +68,16 @@ test('关键词 二维码 只匹配二维码生成器', () => {
   expect(toolsMatching('二维码').map((tool) => tool.slug)).toEqual(['qrcode']);
 });
 
-test('二维码生成器的下一个回到图片工具', () => {
+test('关键词 字数 只匹配字数统计与文本清理', () => {
+  expect(toolsMatching('字数').map((tool) => tool.slug)).toEqual(['text']);
+});
+
+test('二维码生成器的下一个是字数统计与文本清理', () => {
   const current = tools.find((tool) => tool.slug === 'qrcode');
+  expect(current ? nextTool(current)?.slug : undefined).toBe('text');
+});
+
+test('字数统计与文本清理的下一个回到图片工具', () => {
+  const current = tools.find((tool) => tool.slug === 'text');
   expect(current ? nextTool(current)?.slug : undefined).toBe('image');
 });

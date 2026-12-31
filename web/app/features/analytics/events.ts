@@ -34,7 +34,7 @@ const BLOCKED_KEYS = new Set([
   'url',
 ]);
 
-export type ToolName = 'image' | 'devformat' | 'qrcode';
+export type ToolName = 'image' | 'devformat' | 'qrcode' | 'text';
 
 export type ProcessedAction =
   | 'compress'
@@ -44,7 +44,9 @@ export type ProcessedAction =
   | 'timestamp'
   | 'base64'
   | 'url'
-  | 'qrcode';
+  | 'qrcode'
+  | 'count'
+  | 'clean';
 
 export type DownloadKind = 'single' | 'zip' | 'copy';
 

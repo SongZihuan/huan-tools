@@ -6,6 +6,7 @@ const toolDirs = [
   'web/app/features/image',
   'web/app/features/devformat',
   'web/app/features/qrcode',
+  'web/app/features/text',
 ] as const;
 
 function files(dir: string): string[] {
@@ -20,7 +21,7 @@ function files(dir: string): string[] {
   return found;
 }
 
-test('图片工具、格式工具与二维码工具的源码不包含 fetch', () => {
+test('图片工具、格式工具、二维码工具与文本工具的源码不包含 fetch', () => {
   const paths = toolDirs.flatMap((dir) => files(dir));
   const hits = paths.filter((path) =>
     /\bfetch\s*\(/.test(readFileSync(path, 'utf8')),
@@ -42,6 +43,13 @@ test('图片工具不引用二维码工具的内部文件', () => {
   expect(text).not.toContain('features/qrcode/');
 });
 
+test('图片工具不引用文本工具的内部文件', () => {
+  const text = files('web/app/features/image')
+    .map((path) => readFileSync(path, 'utf8'))
+    .join('\n');
+  expect(text).not.toContain('features/text/');
+});
+
 test('格式工具不引用图片工具的内部文件', () => {
   const text = files('web/app/features/devformat')
     .map((path) => readFileSync(path, 'utf8'))
@@ -56,6 +64,13 @@ test('格式工具不引用二维码工具的内部文件', () => {
   expect(text).not.toContain('features/qrcode/');
 });
 
+test('格式工具不引用文本工具的内部文件', () => {
+  const text = files('web/app/features/devformat')
+    .map((path) => readFileSync(path, 'utf8'))
+    .join('\n');
+  expect(text).not.toContain('features/text/');
+});
+
 test('二维码工具不引用图片工具的内部文件', () => {
   const text = files('web/app/features/qrcode')
     .map((path) => readFileSync(path, 'utf8'))
@@ -68,4 +83,32 @@ test('二维码工具不引用格式工具的内部文件', () => {
     .map((path) => readFileSync(path, 'utf8'))
     .join('\n');
   expect(text).not.toContain('features/devformat/');
+});
+
+test('二维码工具不引用文本工具的内部文件', () => {
+  const text = files('web/app/features/qrcode')
+    .map((path) => readFileSync(path, 'utf8'))
+    .join('\n');
+  expect(text).not.toContain('features/text/');
+});
+
+test('文本工具不引用图片工具的内部文件', () => {
+  const text = files('web/app/features/text')
+    .map((path) => readFileSync(path, 'utf8'))
+    .join('\n');
+  expect(text).not.toContain('features/image/');
+});
+
+test('文本工具不引用格式工具的内部文件', () => {
+  const text = files('web/app/features/text')
+    .map((path) => readFileSync(path, 'utf8'))
+    .join('\n');
+  expect(text).not.toContain('features/devformat/');
+});
+
+test('文本工具不引用二维码工具的内部文件', () => {
+  const text = files('web/app/features/text')
+    .map((path) => readFileSync(path, 'utf8'))
+    .join('\n');
+  expect(text).not.toContain('features/qrcode/');
 });
