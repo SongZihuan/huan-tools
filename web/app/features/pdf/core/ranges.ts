@@ -28,7 +28,7 @@ function formatPages(pages: readonly number[]): string {
     parts.push(start === end ? `${start}` : `${start}-${end}`);
     index += 1;
   }
-  return parts.join('-');
+  return parts.join(',');
 }
 
 export function normalizeRangeInput(input: string): string {

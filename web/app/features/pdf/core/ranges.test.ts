@@ -31,6 +31,10 @@ test('去重后的页码 1、2 下载名为 report-p1-2.pdf', () => {
   expect(splitFileName('report.pdf', [1, 2])).toBe('report-p1-2.pdf');
 });
 
+test('不相邻页码 1、3 的下载名为 report-p1,3.pdf', () => {
+  expect(splitFileName('report.pdf', [1, 3])).toBe('report-p1,3.pdf');
+});
+
 test('空页码得到 invalid', () => {
   expect(parsePageRanges('  ', 3)).toEqual({ ok: false, reason: 'invalid' });
 });
