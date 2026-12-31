@@ -2,6 +2,7 @@ import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { expect, test } from 'vitest';
+import { siteCopyright } from '#/lib/copyright.ts';
 import { SiteFooter } from './site-footer.tsx';
 
 function renderInRouter(element: ReactNode): string {
@@ -11,6 +12,12 @@ function renderInRouter(element: ReactNode): string {
 function appLaunchAnchor(markup: string): string | undefined {
   return markup.match(/<a\b[^>]*>App 官网生成器<\/a>/)?.[0];
 }
+
+test('页脚版权文案包含 siteCopyright', () => {
+  const markup = renderInRouter(createElement(SiteFooter));
+
+  expect(markup).toContain(siteCopyright);
+});
 
 test('页脚 App 官网生成器链接指向带来源标记的首页', () => {
   const markup = renderInRouter(createElement(SiteFooter));
