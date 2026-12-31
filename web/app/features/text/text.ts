@@ -17,6 +17,7 @@ export const textToolText = {
   copied: '已复制',
   copyFailed: '复制失败',
   clear: '清空',
+  undo: '撤销',
   actions: {
     spaces: '去除多余空格',
     blankLines: '去除空行',

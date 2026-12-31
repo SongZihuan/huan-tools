@@ -19,10 +19,7 @@ const CLEANERS: Record<CleanAction, (text: string) => string> = {
         line.replace(/[^\S\n]{2,}/g, ' ').replace(/^[ \t]+|[ \t]+$/g, ''),
       )
       .join('\n'),
-  blankLines: (text) =>
-    lines(text)
-      .filter((line) => line.trim().length > 0)
-      .join('\n'),
+  blankLines: (text) => compressBlankLines(text),
   newlines: (text) => normalizeNewlines(text).replace(/\n{3,}/g, '\n\n'),
   toHalf: (text) => mapWidth(text, true),
   toFull: (text) => mapWidth(text, false),
@@ -37,6 +34,22 @@ export function cleanText(text: string, action: CleanAction): string {
 
 function lines(text: string): string[] {
   return normalizeNewlines(text).split('\n');
+}
+
+function compressBlankLines(text: string): string {
+  const kept: string[] = [];
+  let previousBlank = false;
+  for (const line of lines(text)) {
+    const blank = line.trim().length === 0;
+    if (blank) {
+      if (!previousBlank) kept.push('');
+      previousBlank = true;
+      continue;
+    }
+    kept.push(line);
+    previousBlank = false;
+  }
+  return kept.join('\n');
 }
 
 function mapWidth(text: string, toHalf: boolean): string {

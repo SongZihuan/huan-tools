@@ -17,8 +17,16 @@ test('连续全角空格收成一个半角空格', () => {
   expect(cleanText('你\u3000\u3000好', 'spaces')).toBe('你 好');
 });
 
-test('去除空行后只留下有内容的行', () => {
-  expect(cleanText('a\n\nb', 'blankLines')).toBe('a\nb');
+test('去除空行后段落之间的单个空行仍保留', () => {
+  expect(cleanText('a\n\nb', 'blankLines')).toBe('a\n\nb');
+});
+
+test('连续两个空行压缩成一个空行', () => {
+  expect(cleanText('a\n\n\nb', 'blankLines')).toBe('a\n\nb');
+});
+
+test('只含空白的连续空行压缩成一个空行', () => {
+  expect(cleanText('a\n  \n\t\nb', 'blankLines')).toBe('a\n\nb');
 });
 
 test('CRLF 整理成 LF', () => {
