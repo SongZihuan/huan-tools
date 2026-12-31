@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '#/components/ui/button.tsx';
 import { Input } from '#/components/ui/input.tsx';
 import { track } from '#/features/analytics/index.ts';
+import { releaseSavedFiles, saveFile } from '#/lib/save-file.ts';
 import { pdfFileError } from './core/accept.ts';
 import { pdfLibPageCount } from './core/pdf-lib.ts';
 import { parsePageRanges } from './core/ranges.ts';
@@ -20,7 +21,10 @@ export function PdfSplitTool() {
   const input = useRef<HTMLInputElement>(null);
   const loadId = useRef(0);
   const splitId = useRef(0);
-  useEffect(() => track('tool_opened', { tool: 'pdf' }), []);
+  useEffect(() => {
+    track('tool_opened', { tool: 'pdf' });
+    return () => releaseSavedFiles();
+  }, []);
   return (
     <div className="flex flex-col gap-4">
       <input
@@ -96,7 +100,7 @@ export function PdfSplitTool() {
         <Button
           type="button"
           onClick={() =>
-            void savePdf(result).then(
+            void saveFile(result, 'split.pdf').then(
               (saved) =>
                 saved &&
                 track('tool_downloaded', { tool: 'pdf', kind: 'single' }),
@@ -169,23 +173,4 @@ async function splitCurrent(
   } finally {
     setBusy(false);
   }
-}
-
-async function savePdf(blob: Blob): Promise<boolean> {
-  const file = new File([blob], 'split.pdf', { type: 'application/pdf' });
-  if (navigator.canShare?.({ files: [file] }) && navigator.share) {
-    try {
-      await navigator.share({ files: [file] });
-      return true;
-    } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') return false;
-    }
-  }
-  const url = URL.createObjectURL(blob);
-  Object.assign(document.createElement('a'), {
-    href: url,
-    download: 'split.pdf',
-  }).click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
-  return true;
 }
