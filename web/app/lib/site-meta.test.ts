@@ -107,6 +107,22 @@ describe('公开页文案', () => {
     );
   });
 
+  test('字数统计与文本清理标题', () => {
+    expect(publicPage('/text/').title).toBe('字数统计与文本清理 - 小桓工具箱');
+  });
+
+  test('字数统计与文本清理描述', () => {
+    expect(publicPage('/text/').description).toBe(
+      '在线统计字数、字符数、行数、段落数和阅读时长，并清理多余空格、空行、换行与全角半角，全部在浏览器本地完成。',
+    );
+  });
+
+  test('字数统计与文本清理短 OG 描述', () => {
+    expect(publicPage('/text/').ogDescription).toBe(
+      '本地统计字数并清理文本，不上传。',
+    );
+  });
+
   test('隐私政策标题', () => {
     expect(publicPage('/privacy/').title).toBe('隐私政策 - 小桓工具箱');
   });

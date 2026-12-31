@@ -6,6 +6,7 @@ import { ToolPage } from '#/components/layout/index.ts';
 import { DevformatTool, devformatText } from '#/features/devformat/index.ts';
 import { ImageTool } from '#/features/image/index.ts';
 import { QrcodeTool, qrcodeText } from '#/features/qrcode/index.ts';
+import { TextTool, textToolText } from '#/features/text/index.ts';
 import {
   devformatPathForTab,
   devformatTabPaths,
@@ -80,6 +81,7 @@ test('二维码工具页底部发现区块列出其他主工具且不包含自�
 
   expect(discover).not.toContain('href="/qrcode/"');
   expect(discover).toContain('href="/devformat/"');
+  expect(discover).toContain('href="/text/"');
 });
 
 test('ImageTool 传入 panelHref 时压缩与 Favicon 标签互相渲染 a href 链接', () => {
@@ -113,6 +115,14 @@ test('ToolPage 在 /json/ 底部发现区块列出其他独立落地页且不包
       expect(discover).toContain(`href="${page.path}"`);
     }
   }
+});
+
+test('TextTool 静态渲染时输出文本输入框和字数标签', () => {
+  const markup = renderInRouter(createElement(TextTool));
+
+  expect(markup).toContain(textToolText.input);
+  expect(markup).toContain('id="text-input"');
+  expect(markup).toContain(textToolText.words);
 });
 
 test('QrcodeTool 在 Wi-Fi 路径静态渲染时只输出 Wi-Fi 字段', () => {

@@ -1,9 +1,10 @@
 import type { LucideIcon } from 'lucide-react';
-import { Braces, Image, QrCode } from 'lucide-react';
+import { Braces, Image, QrCode, Type } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { DevformatTool, devformatText } from '#/features/devformat/index.ts';
 import { ImageTool, imageText } from '#/features/image/index.ts';
 import { QrcodeTool, qrcodeText } from '#/features/qrcode/index.ts';
+import { TextTool, textToolText } from '#/features/text/index.ts';
 import { type ToolSlug, toolLandingPages } from './paths.ts';
 
 export type ToolLink = {
@@ -49,6 +50,15 @@ export const tools: readonly ToolDefinition[] = [
     keywords: qrcodeText.keywords,
     icon: QrCode,
     Component: QrcodeTool,
+  },
+  {
+    id: 'text',
+    slug: 'text',
+    title: textToolText.title,
+    description: textToolText.description,
+    keywords: textToolText.keywords,
+    icon: Type,
+    Component: TextTool,
   },
 ];
 

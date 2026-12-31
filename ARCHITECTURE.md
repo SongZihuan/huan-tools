@@ -112,6 +112,16 @@ SEO、用法和常见问题文案各自存放，首页文案单独存放；站�
 - URL：组件编码与完整链接编码。非法百分号序列和无法编码的字符会分别提示，并列出查询参数。
 - 纯逻辑在 `core/`。界面只做输入、展示和剪贴板复制。
 
+#### 字数统计与文本清理（`text`）
+
+统计文本并做常用清理。路径为 `/text/`。
+
+- 统计字数、字符数、行数、段落数和预估阅读时长。汉字各计一字，连续拉丁字母或数字计一词。阅读时长按每分钟
+  400 字估算。
+- 清理：去除多余空格、去除空行、换行整理、全角与半角互转、大小写转换。
+- 可一键复制当前文本。
+- 纯逻辑（统计与清理）在 `core/`。界面只做输入、展示和剪贴板复制。
+
 #### 二维码生成器（`qrcode`）
 
 把网址、文本或 Wi-Fi 在浏览器里生成二维码。
@@ -240,7 +250,7 @@ Analytics 由 `song-zh.com` 区域自动注入，代码里不重复加脚本。�
 │  ├─ app/
 │  │  ├─ root.tsx、routes.ts、entry.server.tsx、vite-env.d.ts
 │  │  ├─ routes/                # 首页、工具页、隐私政策、服务条款、404
-│  │  ├─ features/              # tools、header、image、devformat、qrcode、analytics、legal、client
+│  │  ├─ features/              # tools、header、image、devformat、qrcode、text、analytics、legal、client
 │  │  ├─ components/            # ui、layout
 │  │  ├─ lib/                   # api.ts 等；只有这里可以 fetch
 │  │  └─ app.css、styles/

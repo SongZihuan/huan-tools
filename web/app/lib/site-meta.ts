@@ -32,6 +32,7 @@ export type PublicPath =
   | '/image/'
   | '/devformat/'
   | '/qrcode/'
+  | '/text/'
   | '/json/'
   | '/timestamp/'
   | '/base64/'
@@ -59,6 +60,7 @@ export type ToolPagePath =
   | '/image/'
   | '/devformat/'
   | '/qrcode/'
+  | '/text/'
   | '/json/'
   | '/timestamp/'
   | '/base64/'
@@ -121,6 +123,14 @@ const pages: Record<CorePublicPath, PublicPage> = {
     description:
       '在线把网址、文本和 Wi-Fi 生成二维码，可自定义颜色和中心 Logo，并导出 PNG 或 SVG，全部在浏览器本地完成。',
     ogDescription: '本地生成网址、文本和 Wi-Fi 二维码，可导出 PNG 与 SVG。',
+  },
+  '/text/': {
+    path: '/text/',
+    heading: '字数统计与文本清理',
+    title: pageTitle('字数统计与文本清理'),
+    description:
+      '在线统计字数、字符数、行数、段落数和阅读时长，并清理多余空格、空行、换行与全角半角，全部在浏览器本地完成。',
+    ogDescription: '本地统计字数并清理文本，不上传。',
   },
   '/privacy/': {
     path: '/privacy/',

@@ -47,5 +47,10 @@ test('toolLandingsFor 只返回属于目标工具的独立落地页', () => {
     '/text-qrcode/',
     '/logo-qrcode/',
   ]);
-  expect(tools.map(toolPath)).toEqual(['/image/', '/devformat/', '/qrcode/']);
+  expect(tools.map(toolPath)).toEqual([
+    '/image/',
+    '/devformat/',
+    '/qrcode/',
+    '/text/',
+  ]);
 });

@@ -98,13 +98,19 @@ function toolPagePath(
   if (id === 'image') return '/image/';
   if (id === 'devformat') return '/devformat/';
   if (id === 'qrcode') return '/qrcode/';
+  if (id === 'text') return '/text/';
   return null;
 }
 
 function toolPublicPage(path: ToolPagePath): PublicPage | null {
   const landing = toolLandingPage(path);
   if (landing) return landingPages[landing.slug].page;
-  if (path === '/image/' || path === '/devformat/' || path === '/qrcode/') {
+  if (
+    path === '/image/' ||
+    path === '/devformat/' ||
+    path === '/qrcode/' ||
+    path === '/text/'
+  ) {
     return publicPage(path);
   }
   return null;
