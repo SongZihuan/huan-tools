@@ -11,11 +11,11 @@ export const pdfMergeLanding = {
     description: '在线合并多个 PDF，可调整顺序后下载，本地处理。',
     ogDescription: summary,
   } satisfies PublicPage,
-  usage: '加入多个 PDF，调整顺序后合并并下载。',
+  usage: '加入多个 PDF，调整顺序后合并，再下载。',
   faqs: [
     {
       question: '如何合并多个 PDF？',
-      answer: '加入至少两个 PDF 后合并并下载。',
+      answer: '加入至少两个 PDF 后合并，再下载。',
     },
     { question: '可以调整顺序吗？', answer: '可以，使用上移和下移。' },
     { question: '文件会上传吗？', answer: '不会，只在当前浏览器中处理。' },

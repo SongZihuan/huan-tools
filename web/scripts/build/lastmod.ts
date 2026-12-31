@@ -181,6 +181,7 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     ...landingSources,
     'web/app/routes/landings/pdf-merge.ts',
     'web/app/features/pdf',
+    ':(exclude,glob)web/app/features/pdf/**/*.test.ts',
   ],
   '/privacy/': [
     ...sharedSources,
