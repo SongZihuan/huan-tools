@@ -203,7 +203,8 @@ Analytics 由 `song-zh.com` 区域自动注入，代码里不重复加脚本。�
   入口（`api/src/node.ts`，供 `pnpm run dev:api` 调试）对 `app.ts`
   做无状态封装。`app.ts` 组装中间件、转发路由与探活路由。
 - 响应头与 CSP 由构建期生成的 `_headers` 提供。`style-src` 为
-  `'self' 'unsafe-inline'`，`script-src` 保持 `'self'`。`connect-src`
+  `'self' 'unsafe-inline'`，`script-src` 保持
+  `'self'`，并按页写入该页内联脚本的哈希。`connect-src`
   只放行本站和统计服务，不放行其他域名。`/_h/*` 使用一年 `immutable`
   长缓存，其余路径为 `no-cache`。
 

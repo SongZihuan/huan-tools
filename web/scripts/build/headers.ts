@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { siteNoindex } from '../../app/lib/site-url.ts';
 import { assertHashedAssetLayout, HASHED_ASSETS_DIR } from './hashed-assets.ts';
-import { inlineScriptHashes } from './inline-scripts.ts';
+import { inlineScriptHashesByPath } from './inline-scripts.ts';
 
 export const IMMUTABLE_CACHE = 'public, max-age=31536000, immutable';
 
@@ -40,14 +40,25 @@ function headerBlock(path: string, lines: readonly string[]): string[] {
 export function headersFile(options?: {
   noindex?: boolean;
   scriptHashes?: readonly string[];
+  pageScriptHashes?: Readonly<Record<string, readonly string[]>>;
 }): string {
   const noindex = options?.noindex ?? siteNoindex;
   const headers = securityHeaders(options?.scriptHashes ?? []);
+  const pageRules = Object.entries(options?.pageScriptHashes ?? {})
+    .filter(([path]) => path !== '/404.html')
+    .sort(([left], [right]) => left.localeCompare(right))
+    .flatMap(([path, hashes]) =>
+      headerBlock(path, [
+        '! Content-Security-Policy',
+        `Content-Security-Policy: ${securityHeaders(hashes)['Content-Security-Policy']}`,
+      ]),
+    );
   return [
     '/*',
     '  Cache-Control: no-cache',
     ...Object.entries(headers).map(([key, value]) => `  ${key}: ${value}`),
     ...(noindex ? ['  X-Robots-Tag: noindex, nofollow'] : []),
+    ...pageRules,
     ...headerBlock('/robots.txt', ['Content-Type: text/plain; charset=utf-8']),
     ...headerBlock('/llms.txt', ['Content-Type: text/plain; charset=utf-8']),
     ...headerBlock('/sitemap.xml', [
@@ -63,10 +74,12 @@ export function headersFile(options?: {
 
 export function writeHeaders(dir: string): void {
   assertHashedAssetLayout(dir);
+  const pageScriptHashes = inlineScriptHashesByPath(dir);
   writeFileSync(
     join(dir, '_headers'),
     headersFile({
-      scriptHashes: inlineScriptHashes(dir),
+      scriptHashes: pageScriptHashes['/404.html'] ?? [],
+      pageScriptHashes,
     }),
   );
 }
