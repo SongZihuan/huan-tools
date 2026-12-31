@@ -3,13 +3,32 @@ export type PageRangeResult =
       readonly ok: true;
       readonly pages: readonly number[];
       readonly repeated: boolean;
-      readonly token: string;
     }
   | { readonly ok: false; readonly reason: 'invalid' | 'out-of-range' };
 
-export function splitFileName(sourceName: string, token: string): string {
+export function splitFileName(
+  sourceName: string,
+  pages: readonly number[],
+): string {
   const stem = sourceName.replace(/\.pdf$/i, '') || 'split';
-  return `${stem}-p${token.replace(/,/g, '-')}.pdf`;
+  return `${stem}-p${formatPages(pages)}.pdf`;
+}
+
+function formatPages(pages: readonly number[]): string {
+  const parts: string[] = [];
+  let index = 0;
+  while (index < pages.length) {
+    const start = pages[index];
+    if (start === undefined) break;
+    let end = start;
+    while (pages[index + 1] === end + 1) {
+      index += 1;
+      end += 1;
+    }
+    parts.push(start === end ? `${start}` : `${start}-${end}`);
+    index += 1;
+  }
+  return parts.join('-');
 }
 
 export function normalizeRangeInput(input: string): string {
@@ -23,8 +42,7 @@ export function parsePageRanges(
   input: string,
   pageCount: number,
 ): PageRangeResult {
-  const token = normalizeRangeInput(input);
-  const parts = token.split(',').filter(Boolean);
+  const parts = normalizeRangeInput(input).split(',').filter(Boolean);
   if (parts.length === 0) return { ok: false, reason: 'invalid' };
   const pages: number[] = [];
   const seen = new Set<number>();
@@ -40,7 +58,7 @@ export function parsePageRanges(
       }
     }
   }
-  return { ok: true, pages, repeated, token };
+  return { ok: true, pages, repeated };
 }
 
 function parsePart(
