@@ -80,8 +80,8 @@
 
 所有工具页共用同一套布局：标题与简介、工具主体插槽、「文件在本地处理」的提示，以及底部一块收尾。收尾的主按钮去下一个工具，次按钮自动列出其余工具与独立落地页（排除当前页自身）、全部工具和站外链接。工具模块只提供主体和文案。
 工具页在使用说明和常见问题之后展示作者卡片，链接到主站、X 和 App 官网生成器。
-JSON、时间戳、Base64、URL 与 Favicon
-另有独立落地页，复用对应工具模块并默认打开相关功能；每页的
+JSON、时间戳、Base64、URL、Favicon、Wi-Fi 二维码、文本二维码与带 Logo
+二维码另有独立落地页，复用对应工具模块并默认打开相关功能；每页的
 SEO、用法和常见问题文案各自存放，首页文案单独存放；站点地图的 `<lastmod>`
 只追踪各页相关源码与自己的文案文件。
 
@@ -121,6 +121,8 @@ SEO、用法和常见问题文案各自存放，首页文案单独存放；站�
 - 可改前景色、背景色，并可选择仅在本地读取的中心 Logo。带 Logo 时使用纠错等级
   H。
 - 导出 PNG 和 SVG。iOS 上若支持文件分享则走 Web Share，否则下载文件。
+- Wi-Fi、文本与带 Logo 二维码分别对应 `/wifi-qrcode/`、`/text-qrcode/` 和
+  `/logo-qrcode/`。路由按路径决定初始选项卡，`/qrcode/` 仍默认打开网址。
 - 纯逻辑（载荷、矩阵、SVG、文件名、颜色和 Logo 校验）在 `core/`。Canvas 绘制和
   文件读取放在模块根目录。
 
@@ -215,7 +217,7 @@ Analytics 由 `song-zh.com` 区域自动注入，代码里不重复加脚本。�
   `pnpm run og`）用 `web/scripts/og/template.html` 和随仓库附带的 Noto Sans SC
   渲染。画面左侧是「打开即用的免费工具」，右侧是工具箱总览窗口。404 页
   `noindex, nofollow`，且不输出 canonical 和 `og:url`。
-- 图片工具、开发者格式工具、二维码生成器页和五个单工具落地页输出含免费 Offer 与
+- 图片工具、开发者格式工具、二维码生成器页和八个单工具落地页输出含免费 Offer 与
   `zh-CN` 语言的 `WebApplication` JSON-LD。
 - 构建期生成 `sitemap.xml`、`robots.txt`、`llms.txt`、`_headers` 与
   `_redirects`。站点地图和 `llms.txt`

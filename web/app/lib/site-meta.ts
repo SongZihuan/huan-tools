@@ -37,12 +37,22 @@ export type PublicPath =
   | '/base64/'
   | '/url/'
   | '/favicon/'
+  | '/wifi-qrcode/'
+  | '/text-qrcode/'
+  | '/logo-qrcode/'
   | '/privacy/'
   | '/terms/';
 
 type CorePublicPath = Exclude<
   PublicPath,
-  '/json/' | '/timestamp/' | '/base64/' | '/url/' | '/favicon/'
+  | '/json/'
+  | '/timestamp/'
+  | '/base64/'
+  | '/url/'
+  | '/favicon/'
+  | '/wifi-qrcode/'
+  | '/text-qrcode/'
+  | '/logo-qrcode/'
 >;
 
 export type ToolPagePath =
@@ -53,7 +63,10 @@ export type ToolPagePath =
   | '/timestamp/'
   | '/base64/'
   | '/url/'
-  | '/favicon/';
+  | '/favicon/'
+  | '/wifi-qrcode/'
+  | '/text-qrcode/'
+  | '/logo-qrcode/';
 
 export type PublicPage = {
   readonly path: PublicPath;

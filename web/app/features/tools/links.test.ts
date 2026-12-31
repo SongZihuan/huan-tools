@@ -33,6 +33,7 @@ test('toolLandingsFor 只返回属于目标工具的独立落地页', () => {
   const devformatLandings = toolLandingsFor('devformat').map(
     (page) => page.path,
   );
+  const qrcodeLandings = toolLandingsFor('qrcode').map((page) => page.path);
 
   expect(imageLandings).toEqual(['/favicon/']);
   expect(devformatLandings).toEqual([
@@ -40,6 +41,11 @@ test('toolLandingsFor 只返回属于目标工具的独立落地页', () => {
     '/timestamp/',
     '/base64/',
     '/url/',
+  ]);
+  expect(qrcodeLandings).toEqual([
+    '/wifi-qrcode/',
+    '/text-qrcode/',
+    '/logo-qrcode/',
   ]);
   expect(tools.map(toolPath)).toEqual(['/image/', '/devformat/', '/qrcode/']);
 });

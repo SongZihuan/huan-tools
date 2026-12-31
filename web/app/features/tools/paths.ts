@@ -21,6 +21,14 @@ export const imagePanelPaths = {
 
 export type ImagePanelPath = keyof typeof imagePanelPaths;
 
+export const qrcodeKindPaths = {
+  wifi: '/wifi-qrcode/',
+  text: '/text-qrcode/',
+  logo: '/logo-qrcode/',
+} as const;
+
+export type QrcodeKindPath = keyof typeof qrcodeKindPaths;
+
 export const toolLandingPages = [
   {
     slug: 'json',
@@ -56,6 +64,27 @@ export const toolLandingPages = [
     toolId: 'image',
     tab: 'favicon',
     ...toolsText.landings.favicon,
+  },
+  {
+    slug: 'wifi-qrcode',
+    path: qrcodeKindPaths.wifi,
+    toolId: 'qrcode',
+    tab: 'wifi',
+    ...toolsText.landings['wifi-qrcode'],
+  },
+  {
+    slug: 'text-qrcode',
+    path: qrcodeKindPaths.text,
+    toolId: 'qrcode',
+    tab: 'text',
+    ...toolsText.landings['text-qrcode'],
+  },
+  {
+    slug: 'logo-qrcode',
+    path: qrcodeKindPaths.logo,
+    toolId: 'qrcode',
+    tab: 'url',
+    ...toolsText.landings['logo-qrcode'],
   },
 ] as const;
 
@@ -110,4 +139,12 @@ export function imagePathForPanel(panel: ImagePanelPath): string {
 export function imagePanelForPath(pathname: string): ImagePanelPath {
   const normalized = pathname.endsWith('/') ? pathname : `${pathname}/`;
   return normalized === imagePanelPaths.favicon ? 'favicon' : 'encode';
+}
+
+export function qrcodeKindForPath(pathname: string): 'url' | 'text' | 'wifi' {
+  const landing = toolLandingPage(pathname);
+  if (landing?.toolId === 'qrcode' && landing.tab !== 'url') {
+    return landing.tab;
+  }
+  return 'url';
 }
