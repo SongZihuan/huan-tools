@@ -20,6 +20,7 @@ const expectedPaths = {
   'word-count': '/word-count/',
   'clean-spaces': '/clean-spaces/',
   'width-convert': '/width-convert/',
+  'pdf-split': '/pdf-split/',
 } as const;
 
 test.each(Object.entries(landingPages))(

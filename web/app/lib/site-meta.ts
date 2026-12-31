@@ -46,6 +46,7 @@ export type PublicPath =
   | '/word-count/'
   | '/clean-spaces/'
   | '/width-convert/'
+  | '/pdf-split/'
   | '/privacy/'
   | '/terms/';
 
@@ -63,6 +64,7 @@ type CorePublicPath = Exclude<
   | '/word-count/'
   | '/clean-spaces/'
   | '/width-convert/'
+  | '/pdf-split/'
 >;
 
 export type ToolPagePath =
@@ -82,7 +84,8 @@ export type ToolPagePath =
   | '/pdf-merge/'
   | '/word-count/'
   | '/clean-spaces/'
-  | '/width-convert/';
+  | '/width-convert/'
+  | '/pdf-split/';
 
 export type PublicPage = {
   readonly path: PublicPath;
