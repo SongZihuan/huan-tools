@@ -32,6 +32,7 @@ test('单工具落地页路径带尾斜杠并映射到对应工具', () => {
     '/wifi-qrcode/',
     '/text-qrcode/',
     '/logo-qrcode/',
+    '/pdf-merge/',
   ]);
 });
 

@@ -19,6 +19,7 @@ test('默认站点地图包含首页、已登记工具和两份法务页', () =>
   expect(xml).toContain('<loc>https://tools.song-zh.com/wifi-qrcode/</loc>');
   expect(xml).toContain('<loc>https://tools.song-zh.com/text-qrcode/</loc>');
   expect(xml).toContain('<loc>https://tools.song-zh.com/logo-qrcode/</loc>');
+  expect(xml).toContain('<loc>https://tools.song-zh.com/pdf-merge/</loc>');
 });
 
 test('站点地图不含 404', () => {

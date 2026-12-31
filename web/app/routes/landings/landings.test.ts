@@ -15,6 +15,7 @@ const expectedPaths = {
   'wifi-qrcode': '/wifi-qrcode/',
   'text-qrcode': '/text-qrcode/',
   'logo-qrcode': '/logo-qrcode/',
+  'pdf-merge': '/pdf-merge/',
 } as const;
 
 test.each(Object.entries(landingPages))(

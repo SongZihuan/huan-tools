@@ -177,6 +177,12 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     'web/app/routes/landings/logo-qrcode.ts',
     ...qrcodeSources,
   ],
+  '/pdf-merge/': [
+    ...landingSources,
+    'web/app/routes/landings/pdf-merge.ts',
+    'web/app/features/pdf',
+    ':(exclude,glob)web/app/features/pdf/**/*.test.ts',
+  ],
   '/privacy/': [
     ...sharedSources,
     'web/app/routes/privacy.tsx',
