@@ -81,7 +81,9 @@ function toolBody(tool: ToolDefinition, pathname: string) {
     return <ImageTool panel={panel} panelHref={imagePathForPanel} />;
   }
   if (tool.id === 'qrcode') {
-    return <QrcodeTool key={pathname} kind={qrcodeKindForPath(pathname)} />;
+    return (
+      <QrcodeTool kind={qrcodeKindForPath(pathname)} routePath={pathname} />
+    );
   }
   const Body = tool.Component;
   return <Body />;
