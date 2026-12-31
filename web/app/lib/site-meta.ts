@@ -42,7 +42,6 @@ export type PublicPath =
   | '/wifi-qrcode/'
   | '/text-qrcode/'
   | '/logo-qrcode/'
-  | '/pdf-merge/'
   | '/privacy/'
   | '/terms/';
 
@@ -56,7 +55,6 @@ type CorePublicPath = Exclude<
   | '/wifi-qrcode/'
   | '/text-qrcode/'
   | '/logo-qrcode/'
-  | '/pdf-merge/'
 >;
 
 export type ToolPagePath =
@@ -72,8 +70,7 @@ export type ToolPagePath =
   | '/favicon/'
   | '/wifi-qrcode/'
   | '/text-qrcode/'
-  | '/logo-qrcode/'
-  | '/pdf-merge/';
+  | '/logo-qrcode/';
 
 export type PublicPage = {
   readonly path: PublicPath;

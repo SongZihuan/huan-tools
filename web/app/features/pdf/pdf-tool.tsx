@@ -1,10 +1,4 @@
-import {
-  type Dispatch,
-  type SetStateAction,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type SetStateAction, useEffect, useRef, useState } from 'react';
 import { Button } from '#/components/ui/button.tsx';
 import { track } from '#/features/analytics/index.ts';
 import { pdfFileError } from './core/accept.ts';
@@ -25,11 +19,11 @@ export function PdfTool() {
   const input = useRef<HTMLInputElement>(null);
   const mergeId = useRef(0);
   useEffect(() => track('tool_opened', { tool: 'pdf' }), []);
-  const replaceItems: Dispatch<SetStateAction<PdfItem[]>> = (update) => {
+  function replaceItems(update: SetStateAction<PdfItem[]>) {
     mergeId.current += 1;
     setItems(update);
     setMerged(null);
-  };
+  }
   return (
     <div className="flex flex-col gap-4">
       <input
@@ -109,12 +103,13 @@ export function PdfTool() {
       {merged ? (
         <Button
           type="button"
-          onClick={() => {
-            void savePdf(merged).then((saved) => {
-              if (saved)
-                track('tool_downloaded', { tool: 'pdf', kind: 'single' });
-            });
-          }}
+          onClick={() =>
+            void savePdf(merged).then(
+              (saved) =>
+                saved &&
+                track('tool_downloaded', { tool: 'pdf', kind: 'single' }),
+            )
+          }
         >
           {pdfText.download}
         </Button>
@@ -126,7 +121,7 @@ export function PdfTool() {
 
 async function addPdfFiles(
   files: readonly File[],
-  setItems: Dispatch<SetStateAction<PdfItem[]>>,
+  setItems: (update: SetStateAction<PdfItem[]>) => void,
   setError: (message: string | null) => void,
 ) {
   const added: PdfItem[] = [];
@@ -158,10 +153,7 @@ async function mergeItems(
   setMerged: (blob: Blob | null) => void,
   mergeId: { current: number },
 ) {
-  if (items.length < 2) {
-    setError(pdfText.errors['need-more']);
-    return;
-  }
+  if (items.length < 2) return setError(pdfText.errors['need-more']);
   const id = mergeId.current;
   setBusy(true);
   try {
@@ -204,11 +196,10 @@ async function savePdf(blob: Blob): Promise<boolean> {
     }
   }
   const url = URL.createObjectURL(blob);
-  const anchor = Object.assign(document.createElement('a'), {
+  Object.assign(document.createElement('a'), {
     href: url,
     download: 'merged.pdf',
-  });
-  anchor.click();
+  }).click();
   window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
   return true;
 }

@@ -48,9 +48,7 @@ test('toolLandingsFor 只返回属于目标工具的独立落地页', () => {
     '/text-qrcode/',
     '/logo-qrcode/',
   ]);
-  expect(toolLandingsFor('pdf').map((page) => page.path)).toEqual([
-    '/pdf-merge/',
-  ]);
+  expect(toolLandingsFor('pdf').map((page) => page.path)).toEqual([]);
   expect(tools.map(toolPath)).toEqual([
     '/image/',
     '/devformat/',
