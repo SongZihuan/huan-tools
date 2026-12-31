@@ -5,6 +5,7 @@ import {
   imagePanelForPath,
   imagePathForPanel,
   qrcodeKindForPath,
+  textFocusForPath,
 } from './paths.ts';
 
 test.each([
@@ -51,4 +52,20 @@ test('/qrcode/ 默认选择网址选项卡', () => {
 
 test('Wi-Fi 二维码无尾斜杠路径仍识别对应选项卡', () => {
   expect(qrcodeKindForPath('/wifi-qrcode')).toBe('wifi');
+});
+
+test.each([
+  ['/word-count/', 'count'],
+  ['/clean-spaces/', 'spaces'],
+  ['/width-convert/', 'width'],
+] as const)('%s 决定文本工具默认打开 %s', (path, focus) => {
+  expect(textFocusForPath(path)).toBe(focus);
+});
+
+test('/text/ 默认打开全部功能', () => {
+  expect(textFocusForPath('/text/')).toBe('all');
+});
+
+test('字数统计无尾斜杠路径仍识别对应功能', () => {
+  expect(textFocusForPath('/word-count')).toBe('count');
 });

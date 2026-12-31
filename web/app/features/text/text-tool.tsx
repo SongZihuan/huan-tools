@@ -9,8 +9,19 @@ import { textToolText } from './text.ts';
 const PROCESS_GAP_MS = 800;
 const COPY_FEEDBACK_MS = 2000;
 
-export function TextTool() {
+const focusActions = {
+  count: [],
+  spaces: ['spaces', 'blankLines', 'newlines'],
+  width: ['toHalf', 'toFull'],
+} as const;
+
+export function TextTool({
+  focus = 'all',
+}: {
+  focus?: 'all' | 'count' | 'spaces' | 'width';
+}) {
   const [text, setText] = useState('');
+  const visibleActions = focus === 'all' ? cleanActions : focusActions[focus];
   const stats = countText(text);
   const processed = useRef(false);
   const [copyNotice, setCopyNotice] = useState<string | null>(null);
@@ -78,7 +89,7 @@ export function TextTool() {
         />
       </Field>
       <div className="flex flex-wrap gap-2">
-        {cleanActions.map((action) => (
+        {visibleActions.map((action) => (
           <Button
             key={action}
             type="button"

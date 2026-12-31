@@ -35,6 +35,14 @@ export const qrcodeKindPaths = {
 
 export type QrcodeKindPath = keyof typeof qrcodeKindPaths;
 
+export const textFocusPaths = {
+  count: '/word-count/',
+  spaces: '/clean-spaces/',
+  width: '/width-convert/',
+} as const;
+
+export type TextFocusPath = keyof typeof textFocusPaths;
+
 export const toolLandingPages = [
   {
     slug: 'json',
@@ -99,6 +107,27 @@ export const toolLandingPages = [
     tab: 'merge',
     ...toolsText.landings['pdf-merge'],
   },
+  {
+    slug: 'word-count',
+    path: textFocusPaths.count,
+    toolId: 'text',
+    tab: 'count',
+    ...toolsText.landings['word-count'],
+  },
+  {
+    slug: 'clean-spaces',
+    path: textFocusPaths.spaces,
+    toolId: 'text',
+    tab: 'spaces',
+    ...toolsText.landings['clean-spaces'],
+  },
+  {
+    slug: 'width-convert',
+    path: textFocusPaths.width,
+    toolId: 'text',
+    tab: 'width',
+    ...toolsText.landings['width-convert'],
+  },
 ] as const;
 
 type ToolLanding = (typeof toolLandingPages)[number];
@@ -160,4 +189,12 @@ export function qrcodeKindForPath(pathname: string): 'url' | 'text' | 'wifi' {
     return landing.tab;
   }
   return 'url';
+}
+
+export function textFocusForPath(pathname: string): 'all' | TextFocusPath {
+  const landing = toolLandingPage(pathname);
+  if (landing?.toolId === 'text') {
+    return landing.tab;
+  }
+  return 'all';
 }

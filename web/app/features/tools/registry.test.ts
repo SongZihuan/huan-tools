@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { toolLandingPages, toolSlugs } from './paths.ts';
+import { toolLandingPages, toolLandingsFor, toolSlugs } from './paths.ts';
 import {
   nextAfter,
   nextTool,
@@ -33,7 +33,14 @@ test('单工具落地页路径带尾斜杠并映射到对应工具', () => {
     '/text-qrcode/',
     '/logo-qrcode/',
     '/pdf-merge/',
+    '/word-count/',
+    '/clean-spaces/',
+    '/width-convert/',
   ]);
+});
+
+test.each(tools)('工具 %s 至少有一个落地页', (tool) => {
+  expect(toolLandingsFor(tool.id).length).toBeGreaterThan(0);
 });
 
 test('空白搜索返回全部工具', () => {

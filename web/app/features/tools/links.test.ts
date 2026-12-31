@@ -48,6 +48,11 @@ test('toolLandingsFor 只返回属于目标工具的独立落地页', () => {
     '/text-qrcode/',
     '/logo-qrcode/',
   ]);
+  expect(toolLandingsFor('text').map((page) => page.path)).toEqual([
+    '/word-count/',
+    '/clean-spaces/',
+    '/width-convert/',
+  ]);
   expect(toolLandingsFor('pdf').map((page) => page.path)).toEqual([
     '/pdf-merge/',
   ]);
