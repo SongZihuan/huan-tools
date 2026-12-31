@@ -1,6 +1,7 @@
 import { type SetStateAction, useEffect, useRef, useState } from 'react';
 import { Button } from '#/components/ui/button.tsx';
 import { track } from '#/features/analytics/index.ts';
+import { releaseSavedFiles, saveFile } from '#/lib/save-file.ts';
 import { pdfFileError } from './core/accept.ts';
 import { mergePdfBytes } from './core/merge.ts';
 import { moveItem } from './core/order.ts';
@@ -19,7 +20,12 @@ export function PdfTool() {
   const [merged, setMerged] = useState<Blob | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const mergeId = useRef(0);
-  useEffect(() => track('tool_opened', { tool: 'pdf' }), []);
+  useEffect(() => {
+    track('tool_opened', { tool: 'pdf' });
+    return () => {
+      releaseSavedFiles();
+    };
+  }, []);
   function replaceItems(update: SetStateAction<PdfItem[]>) {
     mergeId.current += 1;
     setItems(update);
@@ -105,7 +111,7 @@ export function PdfTool() {
         <Button
           type="button"
           onClick={() =>
-            void savePdf(merged).then(
+            void saveFile(merged, 'merged.pdf').then(
               (saved) =>
                 saved &&
                 track('tool_downloaded', { tool: 'pdf', kind: 'single' }),
@@ -170,23 +176,4 @@ async function mergeItems(
   } finally {
     setBusy(false);
   }
-}
-
-async function savePdf(blob: Blob): Promise<boolean> {
-  const file = new File([blob], 'merged.pdf', { type: 'application/pdf' });
-  if (navigator.canShare?.({ files: [file] }) && navigator.share) {
-    try {
-      await navigator.share({ files: [file] });
-      return true;
-    } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') return false;
-    }
-  }
-  const url = URL.createObjectURL(blob);
-  Object.assign(document.createElement('a'), {
-    href: url,
-    download: 'merged.pdf',
-  }).click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
-  return true;
 }
