@@ -123,20 +123,18 @@ describe('公开页文案', () => {
     );
   });
 
-  test('PDF 合并标题', () => {
-    expect(publicPage('/pdf/').title).toBe('PDF 合并 - 小桓工具箱');
+  test('PDF 合并与拆分标题', () => {
+    expect(publicPage('/pdf/').title).toBe('PDF 合并与拆分 - 小桓工具箱');
   });
 
-  test('PDF 合并描述', () => {
+  test('PDF 合并与拆分描述', () => {
     expect(publicPage('/pdf/').description).toBe(
-      '在线合并多个 PDF，可调整顺序后下载，本地处理不上传。',
+      '在线合并多个 PDF，或按页码范围拆分 PDF，全部在浏览器本地处理，不上传。',
     );
   });
 
-  test('PDF 合并短 OG 描述', () => {
-    expect(publicPage('/pdf/').ogDescription).toBe(
-      '本地合并多个 PDF，可调整顺序后下载。',
-    );
+  test('PDF 合并与拆分短 OG 描述', () => {
+    expect(publicPage('/pdf/').ogDescription).toBe('本地合并或拆分 PDF。');
   });
 
   test('隐私政策标题', () => {

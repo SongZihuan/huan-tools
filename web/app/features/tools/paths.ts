@@ -43,6 +43,13 @@ export const textFocusPaths = {
 
 export type TextFocusPath = keyof typeof textFocusPaths;
 
+export const pdfModePaths = {
+  merge: '/pdf-merge/',
+  split: '/pdf-split/',
+} as const;
+
+export type PdfModePath = keyof typeof pdfModePaths;
+
 export const toolLandingPages = [
   {
     slug: 'json',
@@ -102,7 +109,7 @@ export const toolLandingPages = [
   },
   {
     slug: 'pdf-merge',
-    path: '/pdf-merge/',
+    path: pdfModePaths.merge,
     toolId: 'pdf',
     tab: 'merge',
     ...toolsText.landings['pdf-merge'],
@@ -130,7 +137,7 @@ export const toolLandingPages = [
   },
   {
     slug: 'pdf-split',
-    path: '/pdf-split/',
+    path: pdfModePaths.split,
     toolId: 'pdf',
     tab: 'split',
     ...toolsText.landings['pdf-split'],
@@ -204,4 +211,13 @@ export function textFocusForPath(pathname: string): 'all' | TextFocusPath {
     return landing.tab;
   }
   return 'all';
+}
+
+export function pdfPathForMode(mode: PdfModePath): string {
+  return pdfModePaths[mode];
+}
+
+export function pdfModeForPath(pathname: string): PdfModePath {
+  const normalized = pathname.endsWith('/') ? pathname : `${pathname}/`;
+  return normalized === pdfModePaths.split ? 'split' : 'merge';
 }

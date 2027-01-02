@@ -5,6 +5,7 @@ import { expect, test } from 'vitest';
 import { ToolPage } from '#/components/layout/index.ts';
 import { DevformatTool, devformatText } from '#/features/devformat/index.ts';
 import { ImageTool } from '#/features/image/index.ts';
+import { PdfWorkbench, pdfText } from '#/features/pdf/index.ts';
 import { QrcodeTool, qrcodeText } from '#/features/qrcode/index.ts';
 import { TextTool, textToolText } from '#/features/text/index.ts';
 import {
@@ -12,9 +13,13 @@ import {
   devformatTabPaths,
   imagePanelPaths,
   imagePathForPanel,
+  pdfModeForPath,
+  pdfModePaths,
+  pdfPathForMode,
   qrcodeKindForPath,
   textFocusForPath,
   toolLandingPages,
+  toolLandingsFor,
   toolPath,
   tools,
 } from '#/features/tools/index.ts';
@@ -39,6 +44,18 @@ test('首页输出指向所有主工具与独立落地页的 a href 链接', () 
   for (const page of toolLandingPages) {
     expect(markup).toContain(`href="${page.path}"`);
   }
+});
+
+test('首页 PDF 卡片标签链接到合并与拆分功能 path', () => {
+  const markup = renderInRouter(createElement(Home));
+
+  expect(toolLandingsFor('pdf').map((page) => page.path)).toEqual([
+    '/pdf-merge/',
+    '/pdf-split/',
+  ]);
+  expect(markup).toContain('href="/pdf/"');
+  expect(markup).toContain('href="/pdf-merge/"');
+  expect(markup).toContain('href="/pdf-split/"');
 });
 
 test('DevformatTool 传入 tabHref 时每个标签渲染为对应落地页的 a href 链接', () => {
@@ -83,6 +100,31 @@ test('二维码工具页底部发现区块列出其他主工具且不包含自�
   expect(discover).not.toContain('href="/qrcode/"');
   expect(discover).toContain('href="/devformat/"');
   expect(discover).toContain('href="/text/"');
+});
+
+test('PdfWorkbench 传入 modeHref 时合并与拆分标签互相渲染 a href 链接', () => {
+  const markup = renderInRouter(
+    createElement(PdfWorkbench, {
+      mode: 'merge',
+      modeHref: pdfPathForMode,
+    }),
+  );
+
+  expect(markup).toContain(`href="${pdfModePaths.merge}"`);
+  expect(markup).toContain(`href="${pdfModePaths.split}"`);
+});
+
+test('PdfWorkbench 在拆分路径静态渲染时输出完整工具的合并与拆分标签', () => {
+  const markup = renderInRouter(
+    createElement(PdfWorkbench, {
+      mode: pdfModeForPath('/pdf-split/'),
+      modeHref: pdfPathForMode,
+    }),
+  );
+
+  expect(markup).toContain(pdfText.merge);
+  expect(markup).toContain(pdfText.split);
+  expect(markup).toContain(pdfText.chooseFiles);
 });
 
 test('ImageTool 传入 panelHref 时压缩与 Favicon 标签互相渲染 a href 链接', () => {

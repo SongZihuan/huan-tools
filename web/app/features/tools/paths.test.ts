@@ -4,6 +4,8 @@ import {
   devformatTabForPath,
   imagePanelForPath,
   imagePathForPanel,
+  pdfModeForPath,
+  pdfPathForMode,
   qrcodeKindForPath,
   textFocusForPath,
 } from './paths.ts';
@@ -68,4 +70,20 @@ test('/text/ 默认打开全部功能', () => {
 
 test('字数统计无尾斜杠路径仍识别对应功能', () => {
   expect(textFocusForPath('/word-count')).toBe('count');
+});
+
+test.each([
+  ['merge', '/pdf-merge/'],
+  ['split', '/pdf-split/'],
+] as const)('切换到 PDF %s 功能导航到规范路径', (mode, path) => {
+  expect(pdfPathForMode(mode)).toBe(path);
+  expect(pdfModeForPath(path)).toBe(mode);
+});
+
+test('/pdf/ 默认选择合并功能', () => {
+  expect(pdfModeForPath('/pdf/')).toBe('merge');
+});
+
+test('PDF 拆分无尾斜杠路径仍识别对应功能', () => {
+  expect(pdfModeForPath('/pdf-split')).toBe('split');
 });
