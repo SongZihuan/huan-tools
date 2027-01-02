@@ -3,7 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { expect, test } from 'vitest';
 import { pdfText } from '#/features/pdf/index.ts';
-import ToolRoute from './tool.tsx';
+import PdfPage from './pdf-page.tsx';
+import PdfShell from './pdf-shell.tsx';
 
 type FakeEvent = {
   type: string;
@@ -104,6 +105,7 @@ class FakeText extends FakeNode {
 class FakeElement extends FakeNode {
   tagName: string;
   localName: string;
+  multiple = false;
   attributes = new Map<string, string>();
   style = { setProperty() {}, removeProperty() {} };
   namespaceURI = 'http://www.w3.org/1999/xhtml';
@@ -248,6 +250,21 @@ function installDom(): FakeDocument {
   return document;
 }
 
+function findFileInput(root: FakeNode, multiple: boolean): FakeElement | null {
+  let found: FakeElement | null = null;
+  walk(root, (node) => {
+    if (
+      !found &&
+      node instanceof FakeElement &&
+      node.tagName === 'INPUT' &&
+      node.multiple === multiple
+    ) {
+      found = node;
+    }
+  });
+  return found;
+}
+
 function findLink(root: FakeNode, href: string): FakeElement {
   let found: FakeElement | null = null;
   walk(root, (node) => {
@@ -270,9 +287,14 @@ async function renderPdfRoute(initialPath: string) {
   document.body.appendChild(container);
   const router = createMemoryRouter(
     [
-      { path: '/pdf/', Component: ToolRoute },
-      { path: '/pdf-merge/', Component: ToolRoute },
-      { path: '/pdf-split/', Component: ToolRoute },
+      {
+        Component: PdfShell,
+        children: [
+          { path: '/pdf/', Component: PdfPage },
+          { path: '/pdf-merge/', Component: PdfPage },
+          { path: '/pdf-split/', Component: PdfPage },
+        ],
+      },
     ],
     { initialEntries: [initialPath] },
   );
@@ -308,5 +330,14 @@ test('从 /pdf-split/ 点击合并标签后地址变为 /pdf-merge/', async () =
     findLink(view.document.body, '/pdf-merge/').click();
   });
   expect(view.router.state.location.pathname).toBe('/pdf-merge/');
+  view.root.unmount();
+});
+
+test('从 /pdf-merge/ 切到 /pdf-split/ 后合并面板仍挂在文档中', async () => {
+  const view = await renderPdfRoute('/pdf-merge/');
+  await act(async () => {
+    findLink(view.document.body, '/pdf-split/').click();
+  });
+  expect(findFileInput(view.document.body, true)).not.toBeNull();
   view.root.unmount();
 });
