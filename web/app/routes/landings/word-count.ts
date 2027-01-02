@@ -13,7 +13,7 @@ export const wordCountLanding = {
     ogDescription: summary,
   } satisfies PublicPage,
   usage:
-    '打开后即可统计。把文本粘贴到输入框，字数、字符数、行数、段落数和阅读时长会即时更新。',
+    '打开后默认选中字数统计。把文本粘贴到输入框，字数、字符数、行数、段落数和阅读时长会即时更新。',
   faqs: [
     {
       question: '如何统计一段文本的字数？',

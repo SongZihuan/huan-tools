@@ -16,9 +16,9 @@ test('注册表路径带尾斜杠', () => {
   expect(tools.map(toolPath)).toEqual([
     '/image/',
     '/devformat/',
-    '/qrcode/',
-    '/text/',
-    '/pdf/',
+    '/url-qrcode/',
+    '/word-count/',
+    '/pdf-merge/',
   ]);
 });
 
@@ -43,6 +43,14 @@ test('单工具落地页路径带尾斜杠并映射到对应工具', () => {
 
 test.each(tools)('工具 %s 至少有一个落地页', (tool) => {
   expect(toolLandingsFor(tool.id).length).toBeGreaterThan(0);
+});
+
+test('文本标签集合等于全部功能', () => {
+  expect(toolLandingsFor('text').map((page) => page.path)).toEqual([
+    '/word-count/',
+    '/clean-spaces/',
+    '/width-convert/',
+  ]);
 });
 
 test('二维码标签集合等于全部功能', () => {

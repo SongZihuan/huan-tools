@@ -13,7 +13,7 @@ export const cleanSpacesLanding = {
     ogDescription: summary,
   } satisfies PublicPage,
   usage:
-    '打开后显示去除多余空格、去除空行和换行整理。粘贴文本后选择对应操作，结果写回输入框，可再复制。',
+    '打开后默认选中去除空格空行。粘贴文本后可去除多余空格、去除空行或整理换行，结果写回输入框，可再复制。',
   faqs: [
     {
       question: '如何去掉多余空格？',

@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import {
   toolLandingPages,
   toolPublicPath,
+  toolPublicPaths,
   toolSlugs,
 } from '../../app/features/tools/paths.ts';
 import { canonicalUrl, publicPage } from '../../app/lib/site-meta.ts';
@@ -15,14 +16,20 @@ test('llms.txt 页面与工具区包含首页链接与首页标题', () => {
   );
 });
 
-test.each(toolSlugs)(
-  'llms.txt 页面与工具区包含已登记工具 %s 的链接与说明',
-  (slug) => {
-    const page = publicPage(toolPublicPath(slug));
-    const content = llmsTxt();
-    expect(content).toContain(
-      `- [${page.heading}](${canonicalUrl(page.path)})：${page.ogDescription}`,
-    );
+test.each(
+  toolSlugs.filter((slug) => toolPublicPaths().includes(toolPublicPath(slug))),
+)('llms.txt 页面与工具区包含仍公开的工具级 path %s 的链接与说明', (slug) => {
+  const page = publicPage(toolPublicPath(slug) as '/image/' | '/devformat/');
+  const content = llmsTxt();
+  expect(content).toContain(
+    `- [${page.heading}](${canonicalUrl(page.path)})：${page.ogDescription}`,
+  );
+});
+
+test.each(['/qrcode/', '/text/', '/pdf/'] as const)(
+  'llms.txt 不含已撤掉的工具级 path %s',
+  (path) => {
+    expect(llmsTxt()).not.toContain(canonicalUrl(path));
   },
 );
 

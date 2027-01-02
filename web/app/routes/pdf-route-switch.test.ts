@@ -290,7 +290,6 @@ async function renderPdfRoute(initialPath: string) {
       {
         Component: PdfShell,
         children: [
-          { path: '/pdf/', Component: PdfPage },
           { path: '/pdf-merge/', Component: PdfPage },
           { path: '/pdf-split/', Component: PdfPage },
         ],
@@ -304,15 +303,6 @@ async function renderPdfRoute(initialPath: string) {
   });
   return { document, root, router };
 }
-
-test('从 /pdf/ 点击拆分标签后地址变为 /pdf-split/', async () => {
-  const view = await renderPdfRoute('/pdf/');
-  await act(async () => {
-    findLink(view.document.body, '/pdf-split/').click();
-  });
-  expect(view.router.state.location.pathname).toBe('/pdf-split/');
-  view.root.unmount();
-});
 
 test('从 /pdf-merge/ 点击拆分标签后地址变为 /pdf-split/', async () => {
   const view = await renderPdfRoute('/pdf-merge/');

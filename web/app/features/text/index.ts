@@ -4,5 +4,5 @@
  * 任务边界：只在浏览器内统计和清理。清理或清空后可撤销。不上传内容，不发网络请求。
  */
 
-export { textToolText } from './text.ts';
+export { type TextFocus, textToolText } from './text.ts';
 export { TextTool } from './text-tool.tsx';

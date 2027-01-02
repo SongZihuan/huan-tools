@@ -16,6 +16,7 @@ import {
   qrcodePathForKind,
   type ToolDefinition,
   textFocusForPath,
+  textPathForFocus,
   toolByPathname,
   toolLandingPage,
   tools,
@@ -96,7 +97,12 @@ function toolBody(tool: ToolDefinition, pathname: string) {
     );
   }
   if (tool.id === 'text') {
-    return <TextTool focus={textFocusForPath(pathname)} />;
+    return (
+      <TextTool
+        focus={textFocusForPath(pathname)}
+        focusHref={textPathForFocus}
+      />
+    );
   }
   if (tool.id === 'pdf') {
     return (

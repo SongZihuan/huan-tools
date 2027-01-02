@@ -50,7 +50,7 @@ test('首页 lastmod 追踪首页文案且不追踪落地页文案', () => {
   expect(landingCopyPaths.some((path) => sources.includes(path))).toBe(false);
 });
 
-test.each(['/image/', '/devformat/', '/qrcode/', '/text/', '/pdf/'] as const)(
+test.each(['/image/', '/devformat/'] as const)(
   '%s lastmod 追踪工具路径映射',
   (path) => {
     expect(pageLastmodSources(path)).toContain(

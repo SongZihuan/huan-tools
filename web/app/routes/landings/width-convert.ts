@@ -13,7 +13,7 @@ export const widthConvertLanding = {
     ogDescription: summary,
   } satisfies PublicPage,
   usage:
-    '打开后显示转半角和转全角。粘贴文本后选择转换方向，结果写回输入框，可再复制。',
+    '打开后默认选中全角半角转换。粘贴文本后选择转换方向，结果写回输入框，可再复制。',
   faqs: [
     {
       question: '如何把全角字符转成半角？',

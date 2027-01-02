@@ -20,6 +20,8 @@ import {
   qrcodeKindPaths,
   qrcodePathForKind,
   textFocusForPath,
+  textFocusPaths,
+  textPathForFocus,
   toolLandingPages,
   toolLandingsFor,
   toolPath,
@@ -48,6 +50,27 @@ test('首页输出指向所有主工具与独立落地页的 a href 链接', () 
   }
 });
 
+test.each([
+  ['qrcode', '/url-qrcode/'],
+  ['text', '/word-count/'],
+  ['pdf', '/pdf-merge/'],
+] as const)('首页 %s 卡片链接等于默认功能 path %s', (toolId, path) => {
+  const tool = tools.find((item) => item.id === toolId);
+  if (!tool) throw new Error(`The ${toolId} tool is required.`);
+  const markup = renderInRouter(createElement(Home));
+
+  expect(toolPath(tool)).toBe(path);
+  expect(markup).toContain(`href="${path}"`);
+});
+
+test('首页不含已撤掉的工具级 path', () => {
+  const markup = renderInRouter(createElement(Home));
+
+  expect(markup).not.toContain('href="/qrcode/"');
+  expect(markup).not.toContain('href="/text/"');
+  expect(markup).not.toContain('href="/pdf/"');
+});
+
 test('首页二维码卡片标签链接到全部功能 path', () => {
   const markup = renderInRouter(createElement(Home));
 
@@ -57,7 +80,6 @@ test('首页二维码卡片标签链接到全部功能 path', () => {
     '/text-qrcode/',
     '/logo-qrcode/',
   ]);
-  expect(markup).toContain('href="/qrcode/"');
   expect(markup).toContain('href="/url-qrcode/"');
   expect(markup).toContain('href="/wifi-qrcode/"');
   expect(markup).toContain('href="/text-qrcode/"');
@@ -77,6 +99,32 @@ test('QrcodeTool 传入 kindHref 时每个选项卡渲染为对应功能 path �
   expect(markup).toContain(`href="${qrcodeKindPaths.wifi}"`);
 });
 
+test('首页文本卡片标签链接到全部功能 path', () => {
+  const markup = renderInRouter(createElement(Home));
+
+  expect(toolLandingsFor('text').map((page) => page.path)).toEqual([
+    '/word-count/',
+    '/clean-spaces/',
+    '/width-convert/',
+  ]);
+  expect(markup).toContain('href="/word-count/"');
+  expect(markup).toContain('href="/clean-spaces/"');
+  expect(markup).toContain('href="/width-convert/"');
+});
+
+test('TextTool 传入 focusHref 时每个功能渲染为对应功能 path 的 a href 链接', () => {
+  const markup = renderInRouter(
+    createElement(TextTool, {
+      focus: 'count',
+      focusHref: textPathForFocus,
+    }),
+  );
+
+  for (const path of Object.values(textFocusPaths)) {
+    expect(markup).toContain(`href="${path}"`);
+  }
+});
+
 test('首页 PDF 卡片标签链接到合并与拆分功能 path', () => {
   const markup = renderInRouter(createElement(Home));
 
@@ -84,7 +132,6 @@ test('首页 PDF 卡片标签链接到合并与拆分功能 path', () => {
     '/pdf-merge/',
     '/pdf-split/',
   ]);
-  expect(markup).toContain('href="/pdf/"');
   expect(markup).toContain('href="/pdf-merge/"');
   expect(markup).toContain('href="/pdf-split/"');
 });
@@ -122,15 +169,15 @@ test('二维码工具页底部发现区块列出其他主工具且不包含自�
 
   const props = {
     tool: qrcode,
-    currentPath: '/qrcode/',
+    currentPath: '/url-qrcode/',
     children: createElement('div'),
   };
   const markup = renderInRouter(createElement(ToolPage, props));
   const discover = discoverMarkup(markup);
 
-  expect(discover).not.toContain('href="/qrcode/"');
+  expect(discover).not.toContain('href="/url-qrcode/"');
   expect(discover).toContain('href="/devformat/"');
-  expect(discover).toContain('href="/text/"');
+  expect(discover).toContain('href="/word-count/"');
 });
 
 test('PdfWorkbench 传入 modeHref 时合并与拆分标签互相渲染 a href 链接', () => {
@@ -199,41 +246,24 @@ test('TextTool 静态渲染时输出文本输入框和字数标签', () => {
   expect(markup).toContain(textToolText.words);
 });
 
-test('TextTool 在字数统计路径静态渲染时不输出清理按钮', () => {
-  const markup = renderInRouter(
-    createElement(TextTool, {
-      focus: textFocusForPath('/word-count/'),
-    }),
-  );
+test.each(['/word-count/', '/clean-spaces/', '/width-convert/'] as const)(
+  'TextTool 在 %s 静态渲染时输出完整清理与转换按钮',
+  (path) => {
+    const markup = renderInRouter(
+      createElement(TextTool, {
+        focus: textFocusForPath(path),
+        focusHref: textPathForFocus,
+      }),
+    );
 
-  expect(markup).toContain(textToolText.words);
-  expect(markup).not.toContain(textToolText.actions.spaces);
-  expect(markup).not.toContain(textToolText.actions.toHalf);
-});
-
-test('TextTool 在去除空格空行路径静态渲染时输出空格与空行按钮', () => {
-  const markup = renderInRouter(
-    createElement(TextTool, {
-      focus: textFocusForPath('/clean-spaces/'),
-    }),
-  );
-
-  expect(markup).toContain(textToolText.actions.spaces);
-  expect(markup).toContain(textToolText.actions.blankLines);
-  expect(markup).not.toContain(textToolText.actions.toHalf);
-});
-
-test('TextTool 在全角半角路径静态渲染时输出全角半角按钮', () => {
-  const markup = renderInRouter(
-    createElement(TextTool, {
-      focus: textFocusForPath('/width-convert/'),
-    }),
-  );
-
-  expect(markup).toContain(textToolText.actions.toHalf);
-  expect(markup).toContain(textToolText.actions.toFull);
-  expect(markup).not.toContain(textToolText.actions.spaces);
-});
+    expect(markup).toContain(textToolText.words);
+    expect(markup).toContain(textToolText.actions.spaces);
+    expect(markup).toContain(textToolText.actions.blankLines);
+    expect(markup).toContain(textToolText.actions.toHalf);
+    expect(markup).toContain(textToolText.actions.toFull);
+    expect(markup).toContain('id="text-input"');
+  },
+);
 
 test('QrcodeTool 在 Wi-Fi 路径静态渲染时只输出 Wi-Fi 字段', () => {
   const markup = renderInRouter(
@@ -295,7 +325,7 @@ test('ToolPage 在 /favicon/ 底部发现区块链接到 /image/ 与其他落地
   }
 });
 
-test('ToolPage 在 /wifi-qrcode/ 底部发现区块链接到 /qrcode/ 与其他落地页且不包含自身', () => {
+test('ToolPage 在 /wifi-qrcode/ 底部发现区块链接到其他功能 path 且不包含自身', () => {
   const qrcode = tools.find((tool) => tool.id === 'qrcode');
   if (!qrcode) throw new Error('The qrcode tool is required.');
 
@@ -308,7 +338,7 @@ test('ToolPage 在 /wifi-qrcode/ 底部发现区块链接到 /qrcode/ 与其他�
   const discover = discoverMarkup(markup);
 
   expect(discover).not.toContain('href="/wifi-qrcode/"');
-  expect(discover).toContain('href="/qrcode/"');
+  expect(discover).toContain('href="/url-qrcode/"');
   for (const page of toolLandingPages) {
     if (page.path !== '/wifi-qrcode/') {
       expect(discover).toContain(`href="${page.path}"`);

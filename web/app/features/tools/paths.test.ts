@@ -9,6 +9,7 @@ import {
   qrcodeKindForPath,
   qrcodePathForKind,
   textFocusForPath,
+  textPathForFocus,
 } from './paths.ts';
 
 test.each([
@@ -59,12 +60,21 @@ test.each([
   expect(qrcodeKindForPath(path)).toBe(kind);
 });
 
-test('/qrcode/ 默认选择网址选项卡', () => {
-  expect(qrcodeKindForPath('/qrcode/')).toBe('url');
+test('/url-qrcode/ 默认选择网址选项卡', () => {
+  expect(qrcodeKindForPath('/url-qrcode/')).toBe('url');
 });
 
 test('Wi-Fi 二维码无尾斜杠路径仍识别对应选项卡', () => {
   expect(qrcodeKindForPath('/wifi-qrcode')).toBe('wifi');
+});
+
+test.each([
+  ['count', '/word-count/'],
+  ['spaces', '/clean-spaces/'],
+  ['width', '/width-convert/'],
+] as const)('切换到文本 %s 功能导航到规范路径', (focus, path) => {
+  expect(textPathForFocus(focus)).toBe(path);
+  expect(textFocusForPath(path)).toBe(focus);
 });
 
 test.each([
@@ -75,8 +85,8 @@ test.each([
   expect(textFocusForPath(path)).toBe(focus);
 });
 
-test('/text/ 默认打开全部功能', () => {
-  expect(textFocusForPath('/text/')).toBe('all');
+test('/word-count/ 默认选择字数统计', () => {
+  expect(textFocusForPath('/word-count/')).toBe('count');
 });
 
 test('字数统计无尾斜杠路径仍识别对应功能', () => {
@@ -91,8 +101,8 @@ test.each([
   expect(pdfModeForPath(path)).toBe(mode);
 });
 
-test('/pdf/ 默认选择合并功能', () => {
-  expect(pdfModeForPath('/pdf/')).toBe('merge');
+test('/pdf-merge/ 默认选择合并功能', () => {
+  expect(pdfModeForPath('/pdf-merge/')).toBe('merge');
 });
 
 test('PDF 拆分无尾斜杠路径仍识别对应功能', () => {

@@ -2,7 +2,6 @@ import { expect, test } from 'vitest';
 import {
   canonicalUrl,
   pageMeta,
-  publicPage,
   webApplicationJsonLd,
 } from '#/lib/site-meta.ts';
 import { landingPages } from './index.ts';
@@ -37,23 +36,25 @@ test.each(Object.entries(landingPages))(
   },
 );
 
-test.each(['word-count', 'clean-spaces', 'width-convert'] as const)(
-  '%s 的标题与 /text/ 不同',
-  (slug) => {
-    expect(landingPages[slug].page.heading).not.toBe(
-      publicPage('/text/').heading,
-    );
-  },
-);
+test.each([
+  ['word-count', 'clean-spaces'],
+  ['word-count', 'width-convert'],
+  ['clean-spaces', 'width-convert'],
+] as const)('%s 的标题与 %s 不同', (left, right) => {
+  expect(landingPages[left].page.heading).not.toBe(
+    landingPages[right].page.heading,
+  );
+});
 
-test.each(['word-count', 'clean-spaces', 'width-convert'] as const)(
-  '%s 的描述与 /text/ 不同',
-  (slug) => {
-    expect(landingPages[slug].page.description).not.toBe(
-      publicPage('/text/').description,
-    );
-  },
-);
+test.each([
+  ['word-count', 'clean-spaces'],
+  ['word-count', 'width-convert'],
+  ['clean-spaces', 'width-convert'],
+] as const)('%s 的描述与 %s 不同', (left, right) => {
+  expect(landingPages[left].page.description).not.toBe(
+    landingPages[right].page.description,
+  );
+});
 
 test.each(Object.entries(landingPages))(
   '%s 的 canonical 与 WebApplication URL 自指向',

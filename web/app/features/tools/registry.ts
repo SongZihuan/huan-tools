@@ -6,7 +6,7 @@ import { ImageTool, imageText } from '#/features/image/index.ts';
 import { PdfWorkbench, pdfText } from '#/features/pdf/index.ts';
 import { QrcodeTool, qrcodeText } from '#/features/qrcode/index.ts';
 import { TextTool, textToolText } from '#/features/text/index.ts';
-import { type ToolSlug, toolLandingPages } from './paths.ts';
+import { type ToolSlug, toolDefaultPath, toolLandingPages } from './paths.ts';
 
 export type ToolLink = {
   readonly path: string;
@@ -73,7 +73,7 @@ export const tools: readonly ToolDefinition[] = [
 ];
 
 export function toolPath(tool: ToolDefinition): string {
-  return `/${tool.slug}/`;
+  return toolDefaultPath(tool.id);
 }
 
 export function toolByPathname(pathname: string): ToolDefinition | undefined {
@@ -102,8 +102,13 @@ export function otherToolLinks(
   const excluded = new Set(
     excludePaths.map((path) => (path.endsWith('/') ? path : `${path}/`)),
   );
+  const landingPaths = new Set<string>(
+    toolLandingPages.map((page) => page.path),
+  );
   const all: ToolLink[] = [
-    ...tools.map((tool) => ({ path: toolPath(tool), title: tool.title })),
+    ...tools
+      .filter((tool) => !landingPaths.has(toolPath(tool)))
+      .map((tool) => ({ path: toolPath(tool), title: tool.title })),
     ...toolLandingPages.map((page) => ({ path: page.path, title: page.title })),
   ];
   return all.filter((item) => !excluded.has(item.path));

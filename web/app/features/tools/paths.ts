@@ -171,9 +171,26 @@ export function toolPublicPath<T extends string>(slug: T): `/${T}/` {
   return `/${slug}/`;
 }
 
+/** 已撤掉的工具级 path，301 到该工具的默认功能 path。 */
+export const retiredToolRedirects = [
+  { from: '/qrcode/', to: qrcodeKindPaths.url },
+  { from: '/text/', to: textFocusPaths.count },
+  { from: '/pdf/', to: pdfModePaths.merge },
+] as const;
+
+export function toolDefaultPath(toolId: ToolSlug): string {
+  const retired = retiredToolRedirects.find(
+    (item) => item.from === toolPublicPath(toolId),
+  );
+  return retired?.to ?? toolPublicPath(toolId);
+}
+
 export function toolPublicPaths(): readonly string[] {
+  const retired = new Set<string>(
+    retiredToolRedirects.map((item) => item.from),
+  );
   return [
-    ...toolSlugs.map(toolPublicPath),
+    ...toolSlugs.map(toolPublicPath).filter((path) => !retired.has(path)),
     ...toolLandingPages.map((page) => page.path),
   ];
 }
@@ -217,12 +234,16 @@ export function qrcodeKindForPath(pathname: string): 'url' | 'text' | 'wifi' {
   return 'url';
 }
 
-export function textFocusForPath(pathname: string): 'all' | TextFocusPath {
+export function textPathForFocus(focus: TextFocusPath): string {
+  return textFocusPaths[focus];
+}
+
+export function textFocusForPath(pathname: string): TextFocusPath {
   const landing = toolLandingPage(pathname);
   if (landing?.toolId === 'text') {
     return landing.tab;
   }
-  return 'all';
+  return 'count';
 }
 
 export function pdfPathForMode(mode: PdfModePath): string {

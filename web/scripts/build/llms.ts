@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import {
   toolLandingPages,
   toolPublicPath,
+  toolPublicPaths,
   toolSlugs,
 } from '../../app/features/tools/paths.ts';
 import {
@@ -29,9 +30,13 @@ export function llmsTxt(origin?: string): string {
     '## 页面与工具',
     '',
     `- [首页](${linkUrl('/', origin)})：${homeText.title}。`,
-    ...toolSlugs.map((slug) => {
-      const page = publicPage(toolPublicPath(slug));
-      return `- [${page.heading}](${linkUrl(page.path, origin)})：${page.ogDescription}`;
+    ...toolSlugs.flatMap((slug) => {
+      const path = toolPublicPath(slug);
+      if (!toolPublicPaths().includes(path)) return [];
+      const page = publicPage(path as '/image/' | '/devformat/');
+      return [
+        `- [${page.heading}](${linkUrl(page.path, origin)})：${page.ogDescription}`,
+      ];
     }),
     ...toolLandingPages.map(
       (page) =>

@@ -117,7 +117,7 @@ SEO、用法和常见问题文案各自存放，首页文案单独存放；站�
 
 #### 字数统计与文本清理（`text`）
 
-统计文本并做常用清理。路径为 `/text/`。
+统计文本并做常用清理。
 
 - 统计字数、字符数、行数、段落数和预估阅读时长。汉字各计一字，连续字母或数字计一词，含全角和带重音字母。阅读时长按每分钟
   400 字估算。
@@ -125,7 +125,9 @@ SEO、用法和常见问题文案各自存放，首页文案单独存放；站�
 - 清理或清空前保存原文，可用「撤销」恢复。
 - 可一键复制当前文本。
 - 字数统计、去除空格空行与全角半角转换分别对应 `/word-count/`、`/clean-spaces/`
-  和 `/width-convert/`。路由按路径决定默认打开的功能，`/text/` 仍显示全部功能。
+  和 `/width-convert/`。各功能 path
+  渲染完整工具并默认选中对应功能。切换功能时走客户端路由。首页卡片进入
+  `/word-count/`。`/text/` 301 到 `/word-count/`。
 - 纯逻辑（统计、清理与撤销快照）分别在 `core/` 和
   `edit.ts`。界面只做输入、展示、撤销和剪贴板复制。
 
@@ -141,16 +143,16 @@ SEO、用法和常见问题文案各自存放，首页文案单独存放；站�
   Share，桌面直接下载文件。
 - 网址、Wi-Fi、文本与带 Logo 二维码分别对应
   `/url-qrcode/`、`/wifi-qrcode/`、`/text-qrcode/` 和 `/logo-qrcode/`。各功能
-  path 渲染完整工具并默认选中对应功能。切换选项卡时走客户端路由，`/qrcode/`
-  仍默认打开网址。
+  path 渲染完整工具并默认选中对应功能。切换选项卡时走客户端路由。首页卡片进入
+  `/url-qrcode/`。`/qrcode/` 301 到 `/url-qrcode/`。
 - 纯逻辑（载荷、矩阵、SVG、文件名、颜色和 Logo 校验）在 `core/`。Canvas 绘制和
   文件读取放在模块根目录。
 
 #### PDF 工具（`pdf`）
 
 在浏览器里合并或拆分
-PDF。页顶标签切换两个功能，各自使用独立规范路径：`/pdf-merge/`、`/pdf-split/`。`/pdf/`
-保留为默认打开合并的总入口。
+PDF。页顶标签切换两个功能，各自使用独立规范路径：`/pdf-merge/`、`/pdf-split/`。首页卡片进入
+`/pdf-merge/`。`/pdf/` 301 到 `/pdf-merge/`。
 
 - 选择多个
   PDF，可上移、下移调整顺序，合并后再下载。触屏移动设备优先系统分享，桌面直接下载。共用保存函数在
@@ -258,10 +260,10 @@ Analytics 由 `song-zh.com` 区域自动注入，代码里不重复加脚本。�
   合并页和十三个单工具落地页输出含免费 Offer 与 `zh-CN` 语言的 `WebApplication`
   JSON-LD。
 - 构建期生成 `sitemap.xml`、`robots.txt`、`llms.txt`、`_headers` 与
-  `_redirects`。站点地图和 `llms.txt`
-  只含公开页，工具页与单工具落地页由公开路径清单自动派生；每个 URL 的
-  `<lastmod>` 取相关页面源码的最新 Git 提交时间。无尾斜杠的路径 301
-  到带尾斜杠的地址。
+  `_redirects`。站点地图和 `llms.txt` 只含公开页，功能 path
+  由公开路径清单自动派生；每个 URL 的 `<lastmod>` 取相关页面源码的最新 Git
+  提交时间。无尾斜杠的路径 301 到带尾斜杠的地址。已撤掉的
+  `/qrcode/`、`/text/`、`/pdf/` 分别 301 到默认功能 path。
 - 站点地址默认取 `web/config.json` 的正式地址。构建时传入 `SITE_URL` 与
   `SITE_NOINDEX=1` 时，规范网址、OG 链接、`sitemap.xml` 与 `robots.txt`
   指向该地址，页面保持 `noindex, nofollow` 与 `X-Robots-Tag`。
