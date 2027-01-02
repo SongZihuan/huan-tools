@@ -38,14 +38,16 @@ import {
   useImageBatch,
 } from './use-images.ts';
 
+export type ImagePanel = 'compress' | 'convert' | 'favicon';
+
 export function ImageTool({
-  panel = 'encode',
+  panel = 'compress',
   panelHref,
   onPanelChange = () => {},
 }: {
-  panel?: 'encode' | 'favicon';
-  panelHref?: (panel: 'encode' | 'favicon') => string;
-  onPanelChange?: (panel: 'encode' | 'favicon') => void;
+  panel?: ImagePanel;
+  panelHref?: (panel: ImagePanel) => string;
+  onPanelChange?: (panel: ImagePanel) => void;
 }) {
   const batch = useImageBatch();
   const favicons = useFaviconCache(batch.sources.map((source) => source.id));
@@ -181,9 +183,9 @@ function ControlColumn({
   settings: EncodeSettings;
   webpSupported: boolean;
   faviconEntry: FaviconEntry | undefined;
-  panel: 'encode' | 'favicon';
-  panelHref?: (panel: 'encode' | 'favicon') => string;
-  onPanelChange: (panel: 'encode' | 'favicon') => void;
+  panel: ImagePanel;
+  panelHref?: (panel: ImagePanel) => string;
+  onPanelChange: (panel: ImagePanel) => void;
   onSettings: (partial: Partial<EncodeSettings>) => void;
   onFavicon: (id: string, entry: FaviconEntry) => void;
   onClear: () => void;
@@ -194,9 +196,28 @@ function ControlColumn({
     .join('|');
   const { packing, packError, pack } = usePackDownload(packKey);
   const tabs = [
-    ['encode', imageText.tabEncode],
+    ['compress', imageText.tabCompress],
+    ['convert', imageText.tabConvert],
     ['favicon', imageText.tabFavicon],
   ] as const;
+  const encodePane = (
+    <EncodePane
+      idle={idle}
+      source={source}
+      result={result}
+      sources={sources}
+      results={results}
+      settings={settings}
+      webpSupported={webpSupported}
+      packing={packing}
+      packError={packError}
+      onSettings={onSettings}
+      onPack={() =>
+        void pack(() => downloadArchive(sources, results), imageText.packFailed)
+      }
+      onClear={onClear}
+    />
+  );
   return (
     <Tabs
       value={panel}
@@ -204,19 +225,24 @@ function ControlColumn({
         panelHref
           ? undefined
           : (value) => {
-              if (value === 'encode' || value === 'favicon') {
+              if (
+                value === 'compress' ||
+                value === 'convert' ||
+                value === 'favicon'
+              ) {
                 onPanelChange(value);
               }
             }
       }
       className="gap-5"
     >
-      <TabsList>
+      <TabsList className="h-auto max-w-full flex-wrap">
         {tabs.map(([value, label]) => (
           <TabsTrigger
             key={value}
             value={value}
             nativeButton={panelHref ? false : undefined}
+            className="px-3"
             render={
               panelHref ? (
                 <Link to={panelHref(value)} preventScrollReset />
@@ -227,57 +253,11 @@ function ControlColumn({
           </TabsTrigger>
         ))}
       </TabsList>
-      <TabsContent value="encode" className="flex flex-col gap-6">
-        {idle ? (
-          <p className="text-muted-foreground text-sm">
-            {imageText.needsImage}
-          </p>
-        ) : null}
-        <EncodeControls
-          settings={settings}
-          webpSupported={webpSupported}
-          disabled={idle}
-          onChange={onSettings}
-        />
-        {source ? <ResultStats source={source} result={result} /> : null}
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            disabled={!canDownload(result)}
-            onClick={() => {
-              if (!source) return;
-              downloadOne(sources, results, source.id);
-            }}
-          >
-            {imageText.downloadCurrent}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={!readyToPack(sources, results) || packing}
-            onClick={() =>
-              void pack(
-                () => downloadArchive(sources, results),
-                imageText.packFailed,
-              )
-            }
-          >
-            {packing ? imageText.packing : imageText.downloadAll}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={idle}
-            onClick={onClear}
-          >
-            {imageText.clear}
-          </Button>
-        </div>
-        {packError ? (
-          <p role="alert" className="text-destructive text-sm">
-            {packError}
-          </p>
-        ) : null}
+      <TabsContent value="compress" className="flex flex-col gap-6">
+        {encodePane}
+      </TabsContent>
+      <TabsContent value="convert" className="flex flex-col gap-6">
+        {encodePane}
       </TabsContent>
       <TabsContent value="favicon">
         <FaviconPanel
@@ -287,6 +267,82 @@ function ControlColumn({
         />
       </TabsContent>
     </Tabs>
+  );
+}
+
+function EncodePane({
+  idle,
+  source,
+  result,
+  sources,
+  results,
+  settings,
+  webpSupported,
+  packing,
+  packError,
+  onSettings,
+  onPack,
+  onClear,
+}: {
+  idle: boolean;
+  source: SourceImage | null;
+  result: EncodeResult | undefined;
+  sources: readonly SourceImage[];
+  results: Record<string, EncodeResult>;
+  settings: EncodeSettings;
+  webpSupported: boolean;
+  packing: boolean;
+  packError: string | null;
+  onSettings: (partial: Partial<EncodeSettings>) => void;
+  onPack: () => void;
+  onClear: () => void;
+}) {
+  return (
+    <>
+      {idle ? (
+        <p className="text-muted-foreground text-sm">{imageText.needsImage}</p>
+      ) : null}
+      <EncodeControls
+        settings={settings}
+        webpSupported={webpSupported}
+        disabled={idle}
+        onChange={onSettings}
+      />
+      {source ? <ResultStats source={source} result={result} /> : null}
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          disabled={!canDownload(result)}
+          onClick={() => {
+            if (!source) return;
+            downloadOne(sources, results, source.id);
+          }}
+        >
+          {imageText.downloadCurrent}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={!readyToPack(sources, results) || packing}
+          onClick={onPack}
+        >
+          {packing ? imageText.packing : imageText.downloadAll}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={idle}
+          onClick={onClear}
+        >
+          {imageText.clear}
+        </Button>
+      </div>
+      {packError ? (
+        <p role="alert" className="text-destructive text-sm">
+          {packError}
+        </p>
+      ) : null}
+    </>
   );
 }
 

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { Button } from '#/components/ui/button.tsx';
 import { Field, FieldLabel } from '#/components/ui/field.tsx';
+import { Tabs, TabsList, TabsTrigger } from '#/components/ui/tabs.tsx';
 import { track } from '#/features/analytics/index.ts';
 import { type CleanAction, cleanActions } from './core/clean.ts';
 import { countText } from './core/stats.ts';
@@ -11,29 +13,29 @@ import {
   replaceText,
   undoSnapshot,
 } from './edit.ts';
-import { textToolText } from './text.ts';
+import { type TextFocus, textFocuses, textToolText } from './text.ts';
 
 const PROCESS_GAP_MS = 800;
 const COPY_FEEDBACK_MS = 2000;
 
-const focusActions = {
-  count: [],
-  spaces: ['spaces', 'blankLines', 'newlines'],
-  width: ['toHalf', 'toFull'],
-} as const;
-
 export function TextTool({
-  focus = 'all',
+  focus: initialFocus = 'count',
+  focusHref,
 }: {
-  focus?: 'all' | 'count' | 'spaces' | 'width';
+  focus?: TextFocus;
+  focusHref?: (focus: TextFocus) => string;
 }) {
+  const [focus, setFocus] = useState<TextFocus>(initialFocus);
   const [snapshot, setSnapshot] = useState(() => createSnapshot(''));
   const text = snapshot.text;
-  const visibleActions = focus === 'all' ? cleanActions : focusActions[focus];
   const stats = countText(text);
   const processed = useRef(false);
   const [copyNotice, setCopyNotice] = useState<string | null>(null);
   const [copyAttempt, setCopyAttempt] = useState(0);
+
+  useEffect(() => {
+    setFocus(initialFocus);
+  }, [initialFocus]);
 
   useEffect(() => {
     track('tool_opened', { tool: 'text' });
@@ -76,6 +78,35 @@ export function TextTool({
 
   return (
     <div className="flex flex-col gap-6">
+      <Tabs
+        value={focus}
+        onValueChange={
+          focusHref
+            ? undefined
+            : (value) => {
+                if (isTextFocus(value)) setFocus(value);
+              }
+        }
+        className="gap-4"
+      >
+        <TabsList className="h-auto max-w-full flex-wrap">
+          {textFocuses.map((item) => (
+            <TabsTrigger
+              key={item}
+              value={item}
+              nativeButton={focusHref ? false : undefined}
+              className="px-3"
+              render={
+                focusHref ? (
+                  <Link to={focusHref(item)} preventScrollReset />
+                ) : undefined
+              }
+            >
+              {textToolText.features[item]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {items.map(([label, value]) => (
           <div key={label} className="flex flex-col gap-1">
@@ -99,7 +130,7 @@ export function TextTool({
         />
       </Field>
       <div className="flex flex-wrap gap-2">
-        {visibleActions.map((action) => (
+        {cleanActions.map((action) => (
           <Button
             key={action}
             type="button"
@@ -138,6 +169,10 @@ export function TextTool({
       </div>
     </div>
   );
+}
+
+function isTextFocus(value: unknown): value is TextFocus {
+  return textFocuses.some((item) => item === value);
 }
 
 async function writeClipboard(text: string): Promise<boolean> {

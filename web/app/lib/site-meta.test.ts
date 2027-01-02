@@ -5,6 +5,7 @@ import {
   homePublicPage,
   INDEX_ROBOTS,
   notFoundMeta,
+  type PublicPage,
   pageMeta,
   pageTitle,
   publicPage,
@@ -23,6 +24,14 @@ function field(
     return false;
   }) as { content?: string; href?: string } | undefined;
 }
+
+const sampleFeaturePage: PublicPage = {
+  path: '/image-compress/',
+  heading: '图片压缩',
+  title: pageTitle('图片压缩'),
+  description: '在线压缩图片，全部在浏览器本地处理。',
+  ogDescription: '本地压缩图片。',
+};
 
 describe('canonicalUrl', () => {
   test('首页规范地址是站点根加尾斜杠', () => {
@@ -55,86 +64,6 @@ describe('公开页文案', () => {
     expect(homePublicPage().ogDescription).toBe(
       '本地处理的免费在线工具，不上传，免登录。',
     );
-  });
-
-  test('图片工具标题', () => {
-    expect(publicPage('/image/').title).toBe('图片压缩与格式转换 - 小桓工具箱');
-  });
-
-  test('图片工具描述', () => {
-    expect(publicPage('/image/').description).toBe(
-      '在线压缩 JPG、PNG、WebP 图片，调整尺寸与格式互转，支持生成 favicon，全部在浏览器本地处理。',
-    );
-  });
-
-  test('图片工具短 OG 描述', () => {
-    expect(publicPage('/image/').ogDescription).toBe(
-      '本地压缩图片，JPG、PNG、WebP 互转，一键生成 favicon。',
-    );
-  });
-
-  test('开发者格式工具标题', () => {
-    expect(publicPage('/devformat/').title).toBe(
-      'JSON 格式化与时间戳、Base64 转换 - 小桓工具箱',
-    );
-  });
-
-  test('开发者格式工具描述', () => {
-    expect(publicPage('/devformat/').description).toBe(
-      '在线格式化和校验 JSON，秒与毫秒时间戳互转，Base64 和 URL 编解码，输入不离开浏览器。',
-    );
-  });
-
-  test('开发者格式工具短 OG 描述', () => {
-    expect(publicPage('/devformat/').ogDescription).toBe(
-      'JSON 格式化、时间戳转换、Base64 与 URL 编解码。',
-    );
-  });
-
-  test('二维码生成器标题', () => {
-    expect(publicPage('/qrcode/').title).toBe('二维码生成器 - 小桓工具箱');
-  });
-
-  test('二维码生成器描述', () => {
-    expect(publicPage('/qrcode/').description).toBe(
-      '在线把网址、文本和 Wi-Fi 生成二维码，可自定义颜色和中心 Logo，并导出 PNG 或 SVG，全部在浏览器本地完成。',
-    );
-  });
-
-  test('二维码生成器短 OG 描述', () => {
-    expect(publicPage('/qrcode/').ogDescription).toBe(
-      '本地生成网址、文本和 Wi-Fi 二维码，可导出 PNG 与 SVG。',
-    );
-  });
-
-  test('字数统计与文本清理标题', () => {
-    expect(publicPage('/text/').title).toBe('字数统计与文本清理 - 小桓工具箱');
-  });
-
-  test('字数统计与文本清理描述', () => {
-    expect(publicPage('/text/').description).toBe(
-      '在线统计字数、字符数、行数、段落数和阅读时长，并清理多余空格、空行、换行与全角半角，全部在浏览器本地完成。',
-    );
-  });
-
-  test('字数统计与文本清理短 OG 描述', () => {
-    expect(publicPage('/text/').ogDescription).toBe(
-      '本地统计字数并清理文本，不上传。',
-    );
-  });
-
-  test('PDF 合并与拆分标题', () => {
-    expect(publicPage('/pdf/').title).toBe('PDF 合并与拆分 - 小桓工具箱');
-  });
-
-  test('PDF 合并与拆分描述', () => {
-    expect(publicPage('/pdf/').description).toBe(
-      '在线合并多个 PDF，或按页码范围拆分 PDF，全部在浏览器本地处理，不上传。',
-    );
-  });
-
-  test('PDF 合并与拆分短 OG 描述', () => {
-    expect(publicPage('/pdf/').ogDescription).toBe('本地合并或拆分 PDF。');
   });
 
   test('隐私政策标题', () => {
@@ -237,41 +166,36 @@ describe('notFoundMeta', () => {
 });
 
 describe('webApplicationJsonLd', () => {
-  test('图片工具 applicationCategory 为 UtilitiesApplication', () => {
+  test('功能页 applicationCategory 为 UtilitiesApplication', () => {
     expect(
-      JSON.parse(webApplicationJsonLd(publicPage('/image/')))
-        .applicationCategory,
+      JSON.parse(webApplicationJsonLd(sampleFeaturePage)).applicationCategory,
     ).toBe('UtilitiesApplication');
   });
 
-  test('开发者格式工具 isAccessibleForFree 为 true', () => {
+  test('功能页 isAccessibleForFree 为 true', () => {
     expect(
-      JSON.parse(webApplicationJsonLd(publicPage('/devformat/')))
-        .isAccessibleForFree,
+      JSON.parse(webApplicationJsonLd(sampleFeaturePage)).isAccessibleForFree,
     ).toBe(true);
   });
 
-  test('开发者格式工具 operatingSystem 为 Any', () => {
+  test('功能页 operatingSystem 为 Any', () => {
     expect(
-      JSON.parse(webApplicationJsonLd(publicPage('/devformat/')))
-        .operatingSystem,
+      JSON.parse(webApplicationJsonLd(sampleFeaturePage)).operatingSystem,
     ).toBe('Any');
   });
 
-  test('图片工具免费价格为 0 CNY', () => {
-    expect(
-      JSON.parse(webApplicationJsonLd(publicPage('/image/'))).offers,
-    ).toEqual({
+  test('功能页免费价格为 0 CNY', () => {
+    expect(JSON.parse(webApplicationJsonLd(sampleFeaturePage)).offers).toEqual({
       '@type': 'Offer',
       price: '0',
       priceCurrency: 'CNY',
     });
   });
 
-  test('开发者格式工具语言为简体中文', () => {
-    expect(
-      JSON.parse(webApplicationJsonLd(publicPage('/devformat/'))).inLanguage,
-    ).toBe('zh-CN');
+  test('功能页语言为简体中文', () => {
+    expect(JSON.parse(webApplicationJsonLd(sampleFeaturePage)).inLanguage).toBe(
+      'zh-CN',
+    );
   });
 });
 

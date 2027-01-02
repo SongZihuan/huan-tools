@@ -1,6 +1,12 @@
-import { toolsText } from './text.ts';
+import {
+  type ToolFeaturePage,
+  type ToolFeatureSlug,
+  toolFeaturePages,
+} from './features/index.ts';
 
-/** 公开路径清单。构建脚本只读这份清单，避免在 Node 里加载工具组件。 */
+export { type ToolFeaturePage, type ToolFeatureSlug, toolFeaturePages };
+
+/** 工具标识清单。构建脚本只读这份清单，避免在 Node 里加载工具组件。 */
 export const toolSlugs = [
   'image',
   'devformat',
@@ -21,7 +27,8 @@ export const devformatTabPaths = {
 export type DevformatTabPath = keyof typeof devformatTabPaths;
 
 export const imagePanelPaths = {
-  encode: '/image/',
+  compress: '/image-compress/',
+  convert: '/image-convert/',
   favicon: '/favicon/',
 } as const;
 
@@ -51,136 +58,45 @@ export const pdfModePaths = {
 
 export type PdfModePath = keyof typeof pdfModePaths;
 
-export const toolLandingPages = [
-  {
-    slug: 'json',
-    path: devformatTabPaths.json,
-    toolId: 'devformat',
-    tab: 'json',
-    ...toolsText.landings.json,
-  },
-  {
-    slug: 'timestamp',
-    path: devformatTabPaths.timestamp,
-    toolId: 'devformat',
-    tab: 'timestamp',
-    ...toolsText.landings.timestamp,
-  },
-  {
-    slug: 'base64',
-    path: devformatTabPaths.base64,
-    toolId: 'devformat',
-    tab: 'base64',
-    ...toolsText.landings.base64,
-  },
-  {
-    slug: 'url',
-    path: devformatTabPaths.url,
-    toolId: 'devformat',
-    tab: 'url',
-    ...toolsText.landings.url,
-  },
-  {
-    slug: 'favicon',
-    path: imagePanelPaths.favicon,
-    toolId: 'image',
-    tab: 'favicon',
-    ...toolsText.landings.favicon,
-  },
-  {
-    slug: 'url-qrcode',
-    path: qrcodeKindPaths.url,
-    toolId: 'qrcode',
-    tab: 'url',
-    ...toolsText.landings['url-qrcode'],
-  },
-  {
-    slug: 'wifi-qrcode',
-    path: qrcodeKindPaths.wifi,
-    toolId: 'qrcode',
-    tab: 'wifi',
-    ...toolsText.landings['wifi-qrcode'],
-  },
-  {
-    slug: 'text-qrcode',
-    path: qrcodeKindPaths.text,
-    toolId: 'qrcode',
-    tab: 'text',
-    ...toolsText.landings['text-qrcode'],
-  },
-  {
-    slug: 'logo-qrcode',
-    path: qrcodeKindPaths.logo,
-    toolId: 'qrcode',
-    tab: 'url',
-    ...toolsText.landings['logo-qrcode'],
-  },
-  {
-    slug: 'pdf-merge',
-    path: pdfModePaths.merge,
-    toolId: 'pdf',
-    tab: 'merge',
-    ...toolsText.landings['pdf-merge'],
-  },
-  {
-    slug: 'word-count',
-    path: textFocusPaths.count,
-    toolId: 'text',
-    tab: 'count',
-    ...toolsText.landings['word-count'],
-  },
-  {
-    slug: 'clean-spaces',
-    path: textFocusPaths.spaces,
-    toolId: 'text',
-    tab: 'spaces',
-    ...toolsText.landings['clean-spaces'],
-  },
-  {
-    slug: 'width-convert',
-    path: textFocusPaths.width,
-    toolId: 'text',
-    tab: 'width',
-    ...toolsText.landings['width-convert'],
-  },
-  {
-    slug: 'pdf-split',
-    path: pdfModePaths.split,
-    toolId: 'pdf',
-    tab: 'split',
-    ...toolsText.landings['pdf-split'],
-  },
-] as const;
+/** 每个工具对应的默认功能页路径。首页卡片与已退役的工具级路径重定向均使用此映射。 */
+export const defaultToolFeaturePaths = {
+  image: imagePanelPaths.compress,
+  devformat: devformatTabPaths.json,
+  qrcode: qrcodeKindPaths.url,
+  text: textFocusPaths.count,
+  pdf: pdfModePaths.merge,
+} as const satisfies Record<ToolSlug, ToolFeaturePage['path']>;
 
-type ToolLanding = (typeof toolLandingPages)[number];
+export function defaultToolFeaturePath(toolId: ToolSlug): string {
+  return defaultToolFeaturePaths[toolId];
+}
 
-export function toolLanding<S extends ToolLanding['slug']>(
+/** 已退役的工具级路径，全部 301 重定向到各自默认功能页。 */
+export const retiredToolRedirects = toolSlugs.map((slug) => ({
+  from: `/${slug}/` as const,
+  to: defaultToolFeaturePaths[slug],
+}));
+
+export function toolFeature<S extends ToolFeatureSlug>(
   slug: S,
-): Extract<ToolLanding, { readonly slug: S }> {
-  return toolLandingPages.find((page) => page.slug === slug) as Extract<
-    ToolLanding,
+): Extract<ToolFeaturePage, { readonly slug: S }> {
+  return toolFeaturePages.find((page) => page.slug === slug) as Extract<
+    ToolFeaturePage,
     { readonly slug: S }
   >;
 }
 
-export function toolLandingsFor(toolId: ToolSlug) {
-  return toolLandingPages.filter((page) => page.toolId === toolId);
-}
-
-export function toolPublicPath<T extends string>(slug: T): `/${T}/` {
-  return `/${slug}/`;
+export function toolFeaturesFor(toolId: ToolSlug) {
+  return toolFeaturePages.filter((page) => page.toolId === toolId);
 }
 
 export function toolPublicPaths(): readonly string[] {
-  return [
-    ...toolSlugs.map(toolPublicPath),
-    ...toolLandingPages.map((page) => page.path),
-  ];
+  return toolFeaturePages.map((page) => page.path);
 }
 
-export function toolLandingPage(pathname: string) {
+export function toolFeaturePage(pathname: string) {
   const normalized = pathname.endsWith('/') ? pathname : `${pathname}/`;
-  return toolLandingPages.find((page) => page.path === normalized);
+  return toolFeaturePages.find((page) => page.path === normalized);
 }
 
 export function devformatPathForTab(tab: DevformatTabPath): string {
@@ -202,7 +118,9 @@ export function imagePathForPanel(panel: ImagePanelPath): string {
 
 export function imagePanelForPath(pathname: string): ImagePanelPath {
   const normalized = pathname.endsWith('/') ? pathname : `${pathname}/`;
-  return normalized === imagePanelPaths.favicon ? 'favicon' : 'encode';
+  if (normalized === imagePanelPaths.convert) return 'convert';
+  if (normalized === imagePanelPaths.favicon) return 'favicon';
+  return 'compress';
 }
 
 export function qrcodePathForKind(kind: 'url' | 'text' | 'wifi'): string {
@@ -210,19 +128,23 @@ export function qrcodePathForKind(kind: 'url' | 'text' | 'wifi'): string {
 }
 
 export function qrcodeKindForPath(pathname: string): 'url' | 'text' | 'wifi' {
-  const landing = toolLandingPage(pathname);
-  if (landing?.toolId === 'qrcode' && landing.tab !== 'url') {
-    return landing.tab;
+  const feature = toolFeaturePage(pathname);
+  if (feature?.toolId === 'qrcode' && feature.tab !== 'url') {
+    return feature.tab;
   }
   return 'url';
 }
 
-export function textFocusForPath(pathname: string): 'all' | TextFocusPath {
-  const landing = toolLandingPage(pathname);
-  if (landing?.toolId === 'text') {
-    return landing.tab;
+export function textPathForFocus(focus: TextFocusPath): string {
+  return textFocusPaths[focus];
+}
+
+export function textFocusForPath(pathname: string): TextFocusPath {
+  const feature = toolFeaturePage(pathname);
+  if (feature?.toolId === 'text') {
+    return feature.tab;
   }
-  return 'all';
+  return 'count';
 }
 
 export function pdfPathForMode(mode: PdfModePath): string {

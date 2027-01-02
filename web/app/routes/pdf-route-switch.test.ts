@@ -3,8 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { expect, test } from 'vitest';
 import { pdfText } from '#/features/pdf/index.ts';
-import PdfPage from './pdf-page.tsx';
-import PdfShell from './pdf-shell.tsx';
+import FeaturePage from './feature-page.tsx';
+import ToolShell from './tool-shell.tsx';
 
 type FakeEvent = {
   type: string;
@@ -288,11 +288,10 @@ async function renderPdfRoute(initialPath: string) {
   const router = createMemoryRouter(
     [
       {
-        Component: PdfShell,
+        Component: ToolShell,
         children: [
-          { path: '/pdf/', Component: PdfPage },
-          { path: '/pdf-merge/', Component: PdfPage },
-          { path: '/pdf-split/', Component: PdfPage },
+          { path: '/pdf-merge/', Component: FeaturePage },
+          { path: '/pdf-split/', Component: FeaturePage },
         ],
       },
     ],
@@ -304,15 +303,6 @@ async function renderPdfRoute(initialPath: string) {
   });
   return { document, root, router };
 }
-
-test('从 /pdf/ 点击拆分标签后地址变为 /pdf-split/', async () => {
-  const view = await renderPdfRoute('/pdf/');
-  await act(async () => {
-    findLink(view.document.body, '/pdf-split/').click();
-  });
-  expect(view.router.state.location.pathname).toBe('/pdf-split/');
-  view.root.unmount();
-});
 
 test('从 /pdf-merge/ 点击拆分标签后地址变为 /pdf-split/', async () => {
   const view = await renderPdfRoute('/pdf-merge/');

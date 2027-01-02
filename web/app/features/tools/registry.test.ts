@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { toolLandingPages, toolLandingsFor, toolSlugs } from './paths.ts';
+import { toolFeaturePages, toolFeaturesFor, toolSlugs } from './paths.ts';
 import {
   nextAfter,
   nextTool,
@@ -8,45 +8,47 @@ import {
   toolsMatching,
 } from './registry.ts';
 
-test('注册表顺序与公开路径清单一致', () => {
+test('注册表顺序与工具标识清单一致', () => {
   expect(tools.map((tool) => tool.slug)).toEqual([...toolSlugs]);
 });
 
-test('注册表路径带尾斜杠', () => {
+test('注册表默认路径指向各工具默认功能页', () => {
   expect(tools.map(toolPath)).toEqual([
-    '/image/',
-    '/devformat/',
-    '/qrcode/',
-    '/text/',
-    '/pdf/',
+    '/image-compress/',
+    '/json/',
+    '/url-qrcode/',
+    '/word-count/',
+    '/pdf-merge/',
   ]);
 });
 
-test('单工具落地页路径带尾斜杠并映射到对应工具', () => {
-  expect(toolLandingPages.map((page) => page.path)).toEqual([
+test('功能页路径带尾斜杠并按工具顺序登记', () => {
+  expect(toolFeaturePages.map((page) => page.path)).toEqual([
+    '/image-compress/',
+    '/image-convert/',
+    '/favicon/',
     '/json/',
     '/timestamp/',
     '/base64/',
     '/url/',
-    '/favicon/',
     '/url-qrcode/',
     '/wifi-qrcode/',
     '/text-qrcode/',
     '/logo-qrcode/',
-    '/pdf-merge/',
     '/word-count/',
     '/clean-spaces/',
     '/width-convert/',
+    '/pdf-merge/',
     '/pdf-split/',
   ]);
 });
 
-test.each(tools)('工具 %s 至少有一个落地页', (tool) => {
-  expect(toolLandingsFor(tool.id).length).toBeGreaterThan(0);
+test.each(tools)('工具 %s 至少有一个功能页', (tool) => {
+  expect(toolFeaturesFor(tool.id).length).toBeGreaterThan(0);
 });
 
 test('二维码标签集合等于全部功能', () => {
-  expect(toolLandingsFor('qrcode').map((page) => page.path)).toEqual([
+  expect(toolFeaturesFor('qrcode').map((page) => page.path)).toEqual([
     '/url-qrcode/',
     '/wifi-qrcode/',
     '/text-qrcode/',
@@ -59,7 +61,7 @@ test.each([
   ['split', '/pdf-split/'],
 ] as const)('PDF 功能 %s 有独立 path %s', (tab, path) => {
   expect(
-    toolLandingsFor('pdf').some(
+    toolFeaturesFor('pdf').some(
       (page) => page.tab === tab && page.path === path,
     ),
   ).toBe(true);

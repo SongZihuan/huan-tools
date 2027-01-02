@@ -1,17 +1,12 @@
-import { toolLanding } from '#/features/tools/index.ts';
-import { type PublicPage, pageTitle } from '#/lib/site-meta.ts';
-
-const { path, title, summary } = toolLanding('timestamp');
-
-export const timestampLanding = {
-  page: {
-    path,
-    heading: title,
-    title: pageTitle(title),
-    description:
-      '在线转换 Unix 时间戳与日期时间，支持秒、毫秒以及本地时区、UTC 和常用时区，输入仅在浏览器本地处理。',
-    ogDescription: summary,
-  } satisfies PublicPage,
+export const timestampFeature = {
+  slug: 'timestamp',
+  toolId: 'devformat',
+  tab: 'timestamp',
+  path: '/timestamp/',
+  title: '时间戳转换',
+  summary: 'Unix 秒、毫秒时间戳与日期时间互转。',
+  description:
+    '在线转换 Unix 时间戳与日期时间，支持秒、毫秒以及本地时区、UTC 和常用时区，输入仅在浏览器本地处理。',
   usage:
     '输入 Unix 时间戳或日期时间，选择秒、毫秒及目标时区，即可查看转换结果和 ISO 8601 格式。',
   faqs: [

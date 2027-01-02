@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { toolLandingPages } from '../web/app/features/tools/paths.ts';
+import { toolFeaturePages } from '../web/app/features/tools/paths.ts';
 
 function writeArtifacts(env: Record<string, string>): string {
   const dir = mkdtempSync(join(tmpdir(), 'huan-llms-'));
@@ -18,11 +18,11 @@ function writeArtifacts(env: Record<string, string>): string {
   return dir;
 }
 
-test('默认生产模式构建出的 llms.txt 列出全部独立落地页', () => {
+test('默认生产模式构建出的 llms.txt 列出全部功能页', () => {
   const dir = writeArtifacts({ SITE_URL: '', SITE_NOINDEX: '' });
   const content = readFileSync(join(dir, 'llms.txt'), 'utf8');
 
-  for (const page of toolLandingPages) {
+  for (const page of toolFeaturePages) {
     expect(content).toContain(
       `[${page.title}](https://tools.song-zh.com${page.path})：${page.summary}`,
     );

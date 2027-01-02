@@ -6,7 +6,7 @@ export const imageText = {
   title: '图片压缩与格式转换',
   description:
     '在浏览器里把 JPG、PNG、WebP 互转，并按质量或尺寸压缩，也可生成 favicon。',
-  keywords: ['图片压缩', 'WebP', 'favicon'],
+  keywords: ['图片压缩', '格式转换', 'WebP', 'favicon'],
   dropTitle: '把图片拖到这里',
   dropHint: '或点击选择，也可粘贴剪贴板图片',
   chooseFiles: '选择图片',
@@ -17,7 +17,8 @@ export const imageText = {
   sampleGeometryFile: '示例-几何.png',
   sampleCardFile: '示例-界面.png',
   pastedName: '粘贴的图片.png',
-  tabEncode: '压缩与转换',
+  tabCompress: '图片压缩',
+  tabConvert: '格式转换',
   tabFavicon: 'Favicon',
   formatLabel: '输出格式',
   qualityLabel: '质量',

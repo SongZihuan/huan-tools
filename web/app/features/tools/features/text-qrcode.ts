@@ -1,17 +1,12 @@
-import { toolLanding } from '#/features/tools/index.ts';
-import { type PublicPage, pageTitle } from '#/lib/site-meta.ts';
-
-const { path, title, summary } = toolLanding('text-qrcode');
-
-export const textQrcodeLanding = {
-  page: {
-    path,
-    heading: title,
-    title: pageTitle(title),
-    description:
-      '在线把文本生成二维码，填写内容后即可预览并导出 PNG 或 SVG，文本只在浏览器本地处理。',
-    ogDescription: summary,
-  } satisfies PublicPage,
+export const textQrcodeFeature = {
+  slug: 'text-qrcode',
+  toolId: 'qrcode',
+  tab: 'text',
+  path: '/text-qrcode/',
+  title: '文本二维码生成',
+  summary: '把一段文本生成可扫描读取的二维码。',
+  description:
+    '在线把文本生成二维码，填写内容后即可预览并导出 PNG 或 SVG，文本只在浏览器本地处理。',
   usage:
     '打开后默认选中文本。输入要编码的内容，预览二维码后可下载 PNG 或 SVG。',
   faqs: [
