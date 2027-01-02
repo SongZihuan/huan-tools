@@ -2,8 +2,8 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { expect, test } from 'vitest';
-import QrcodePage from './qrcode-page.tsx';
-import QrcodeShell from './qrcode-shell.tsx';
+import FeaturePage from './feature-page.tsx';
+import ToolShell from './tool-shell.tsx';
 
 type FakeEvent = {
   type: string;
@@ -271,17 +271,16 @@ async function renderQrcodeRoute() {
   const router = createMemoryRouter(
     [
       {
-        Component: QrcodeShell,
+        Component: ToolShell,
         children: [
-          { path: '/qrcode/', Component: QrcodePage },
-          { path: '/url-qrcode/', Component: QrcodePage },
-          { path: '/wifi-qrcode/', Component: QrcodePage },
-          { path: '/text-qrcode/', Component: QrcodePage },
-          { path: '/logo-qrcode/', Component: QrcodePage },
+          { path: '/url-qrcode/', Component: FeaturePage },
+          { path: '/wifi-qrcode/', Component: FeaturePage },
+          { path: '/text-qrcode/', Component: FeaturePage },
+          { path: '/logo-qrcode/', Component: FeaturePage },
         ],
       },
     ],
-    { initialEntries: ['/qrcode/'] },
+    { initialEntries: ['/url-qrcode/'] },
   );
   const root = createRoot(container as unknown as Element);
   await act(async () => {
@@ -299,7 +298,7 @@ async function renderQrcodeRoute() {
   };
 }
 
-test('从 /qrcode/ 点击 Wi-Fi 标签后地址变为 /wifi-qrcode/', async () => {
+test('从 /url-qrcode/ 点击 Wi-Fi 标签后地址变为 /wifi-qrcode/', async () => {
   const view = await renderQrcodeRoute();
   await act(async () => {
     findLink(view.document.body, '/wifi-qrcode/').click();
@@ -318,7 +317,7 @@ test('从 /wifi-qrcode/ 进入 /logo-qrcode/ 会回到网址选项卡', async ()
   view.root.unmount();
 });
 
-test('从 /qrcode/ 进入 /logo-qrcode/ 后仍保留已填写的网址', async () => {
+test('从 /url-qrcode/ 进入 /logo-qrcode/ 后仍保留已填写的网址', async () => {
   const view = await renderQrcodeRoute();
   const input = view.document.getElementById('qr-url');
   if (!input) throw new Error('Missing url input');

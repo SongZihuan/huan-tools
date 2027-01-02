@@ -9,6 +9,7 @@ import {
   qrcodeKindForPath,
   qrcodePathForKind,
   textFocusForPath,
+  textPathForFocus,
 } from './paths.ts';
 
 test.each([
@@ -26,14 +27,16 @@ test('/devformat/ 默认选择 JSON 标签', () => {
 });
 
 test.each([
-  ['encode', '/image/'],
+  ['compress', '/image-compress/'],
+  ['convert', '/image-convert/'],
   ['favicon', '/favicon/'],
 ] as const)('切换到 %s 面板导航到规范路径', (panel, path) => {
   expect(imagePathForPanel(panel)).toBe(path);
 });
 
 test('图片工具页面路径决定当前面板', () => {
-  expect(imagePanelForPath('/image/')).toBe('encode');
+  expect(imagePanelForPath('/image-compress/')).toBe('compress');
+  expect(imagePanelForPath('/image-convert/')).toBe('convert');
   expect(imagePanelForPath('/favicon/')).toBe('favicon');
 });
 
@@ -68,15 +71,16 @@ test('Wi-Fi 二维码无尾斜杠路径仍识别对应选项卡', () => {
 });
 
 test.each([
-  ['/word-count/', 'count'],
-  ['/clean-spaces/', 'spaces'],
-  ['/width-convert/', 'width'],
-] as const)('%s 决定文本工具默认打开 %s', (path, focus) => {
+  ['count', '/word-count/'],
+  ['spaces', '/clean-spaces/'],
+  ['width', '/width-convert/'],
+] as const)('切换到文本 %s 功能导航到规范路径', (focus, path) => {
+  expect(textPathForFocus(focus)).toBe(path);
   expect(textFocusForPath(path)).toBe(focus);
 });
 
-test('/text/ 默认打开全部功能', () => {
-  expect(textFocusForPath('/text/')).toBe('all');
+test('/text/ 默认选择字数统计功能', () => {
+  expect(textFocusForPath('/text/')).toBe('count');
 });
 
 test('字数统计无尾斜杠路径仍识别对应功能', () => {

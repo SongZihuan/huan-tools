@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { AuthorCard, ToolLinkCard } from '#/components/layout/index.ts';
 import { Input } from '#/components/ui/input.tsx';
 import {
-  toolLandingsFor,
+  toolFeaturesFor,
   toolPath,
   toolsMatching,
 } from '#/features/tools/index.ts';
@@ -48,7 +48,7 @@ export default function Home() {
                 title={tool.title}
                 description={tool.description}
                 icon={tool.icon}
-                links={toolLandingsFor(tool.id).map((page) => ({
+                links={toolFeaturesFor(tool.id).map((page) => ({
                   href: page.path,
                   label: page.title,
                 }))}

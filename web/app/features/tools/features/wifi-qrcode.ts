@@ -1,17 +1,12 @@
-import { toolLanding } from '#/features/tools/index.ts';
-import { type PublicPage, pageTitle } from '#/lib/site-meta.ts';
-
-const { path, title, summary } = toolLanding('wifi-qrcode');
-
-export const wifiQrcodeLanding = {
-  page: {
-    path,
-    heading: title,
-    title: pageTitle(title),
-    description:
-      '在线生成 Wi-Fi 二维码，填写网络名称、密码和加密方式后即可扫码连接，内容只在浏览器本地处理。',
-    ogDescription: summary,
-  } satisfies PublicPage,
+export const wifiQrcodeFeature = {
+  slug: 'wifi-qrcode',
+  toolId: 'qrcode',
+  tab: 'wifi',
+  path: '/wifi-qrcode/',
+  title: 'Wi-Fi 二维码生成',
+  summary: '把 Wi-Fi 名称和密码生成可扫码连接的二维码。',
+  description:
+    '在线生成 Wi-Fi 二维码，填写网络名称、密码和加密方式后即可扫码连接，内容只在浏览器本地处理。',
   usage:
     '打开后默认选中 Wi-Fi。填写网络名称、加密方式和密码，隐藏网络可打开对应开关。生成后可下载 PNG 或 SVG。',
   faqs: [

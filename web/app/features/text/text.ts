@@ -1,10 +1,19 @@
 import type { CleanAction } from './core/clean.ts';
 
+export const textFocuses = ['count', 'spaces', 'width'] as const;
+
+export type TextFocus = (typeof textFocuses)[number];
+
 export const textToolText = {
   title: '字数统计与文本清理',
   description:
     '在浏览器里统计字数、字符、行数、段落和阅读时长，并清理空格、空行和全角半角。',
   keywords: ['字数', '字符', '文本清理', '全角', '半角'],
+  features: {
+    count: '字数统计',
+    spaces: '去除空格空行',
+    width: '全角半角转换',
+  },
   input: '文本',
   words: '字数',
   characters: '字符数',

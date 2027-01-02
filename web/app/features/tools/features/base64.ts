@@ -1,17 +1,12 @@
-import { toolLanding } from '#/features/tools/index.ts';
-import { type PublicPage, pageTitle } from '#/lib/site-meta.ts';
-
-const { path, title, summary } = toolLanding('base64');
-
-export const base64Landing = {
-  page: {
-    path,
-    heading: title,
-    title: pageTitle(title),
-    description:
-      '在线进行 UTF-8 文本的 Base64 编码与解码，支持 URL-safe 格式，内容只在浏览器本地处理。',
-    ogDescription: summary,
-  } satisfies PublicPage,
+export const base64Feature = {
+  slug: 'base64',
+  toolId: 'devformat',
+  tab: 'base64',
+  path: '/base64/',
+  title: 'Base64 编码与解码',
+  summary: '在线转换 UTF-8 文本与 Base64。',
+  description:
+    '在线进行 UTF-8 文本的 Base64 编码与解码，支持 URL-safe 格式，内容只在浏览器本地处理。',
   usage:
     '输入文本并选择编码或解码方向，结果会即时生成。需要在 URL 中使用时，可启用 URL-safe 格式。',
   faqs: [

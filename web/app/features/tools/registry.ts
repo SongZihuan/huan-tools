@@ -6,7 +6,13 @@ import { ImageTool, imageText } from '#/features/image/index.ts';
 import { PdfWorkbench, pdfText } from '#/features/pdf/index.ts';
 import { QrcodeTool, qrcodeText } from '#/features/qrcode/index.ts';
 import { TextTool, textToolText } from '#/features/text/index.ts';
-import { type ToolSlug, toolLandingPages } from './paths.ts';
+import { type PublicPage, pageTitle } from '#/lib/site-meta.ts';
+import {
+  defaultToolFeaturePath,
+  type ToolFeaturePage,
+  type ToolSlug,
+  toolFeaturePages,
+} from './paths.ts';
 
 export type ToolLink = {
   readonly path: string;
@@ -23,7 +29,7 @@ export type ToolDefinition = {
   readonly Component: ComponentType;
 };
 
-/** 有序列表。首页卡片、工具页收尾的下一个工具、路由和站点地图都按这份顺序。 */
+/** 有序列表。首页卡片和工具页收尾的下一个工具按这份顺序。 */
 export const tools: readonly ToolDefinition[] = [
   {
     id: 'image',
@@ -73,12 +79,17 @@ export const tools: readonly ToolDefinition[] = [
 ];
 
 export function toolPath(tool: ToolDefinition): string {
-  return `/${tool.slug}/`;
+  return defaultToolFeaturePath(tool.id);
 }
 
-export function toolByPathname(pathname: string): ToolDefinition | undefined {
-  const normalized = pathname.endsWith('/') ? pathname : `${pathname}/`;
-  return tools.find((tool) => toolPath(tool) === normalized);
+export function featurePublicPage(feature: ToolFeaturePage): PublicPage {
+  return {
+    path: feature.path,
+    heading: feature.title,
+    title: pageTitle(feature.title),
+    description: feature.description,
+    ogDescription: feature.summary,
+  };
 }
 
 /** 注册表中当前项的下一项。到末尾后回到第一项。只有一项或找不到时没有下一项。 */
@@ -95,18 +106,16 @@ export function nextTool(current: ToolDefinition): ToolDefinition | undefined {
   return nextAfter(tools, current.id);
 }
 
-/** 全部可互链的工具与独立落地页，排除给定路径（如当前页与主推荐按钮）。 */
+/** 全部功能页互链，排除给定路径（如当前页与主推荐按钮）。 */
 export function otherToolLinks(
   excludePaths: readonly string[],
 ): readonly ToolLink[] {
   const excluded = new Set(
     excludePaths.map((path) => (path.endsWith('/') ? path : `${path}/`)),
   );
-  const all: ToolLink[] = [
-    ...tools.map((tool) => ({ path: toolPath(tool), title: tool.title })),
-    ...toolLandingPages.map((page) => ({ path: page.path, title: page.title })),
-  ];
-  return all.filter((item) => !excluded.has(item.path));
+  return toolFeaturePages
+    .filter((page) => !excluded.has(page.path))
+    .map((page) => ({ path: page.path, title: page.title }));
 }
 
 /** 按名称、简介或关键词筛选。空白查询返回全部工具。 */

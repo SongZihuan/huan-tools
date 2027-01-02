@@ -1,60 +1,52 @@
 import { expect, test } from 'vitest';
 import { pageLastmodSources } from './lastmod.ts';
 
-const landingCopyPaths = [
-  'web/app/routes/landings/json.ts',
-  'web/app/routes/landings/timestamp.ts',
-  'web/app/routes/landings/base64.ts',
-  'web/app/routes/landings/url.ts',
-  'web/app/routes/landings/favicon.ts',
-  'web/app/routes/landings/url-qrcode.ts',
-  'web/app/routes/landings/wifi-qrcode.ts',
-  'web/app/routes/landings/text-qrcode.ts',
-  'web/app/routes/landings/logo-qrcode.ts',
-  'web/app/routes/landings/pdf-merge.ts',
-  'web/app/routes/landings/word-count.ts',
-  'web/app/routes/landings/clean-spaces.ts',
-  'web/app/routes/landings/width-convert.ts',
-  'web/app/routes/landings/pdf-split.ts',
+const featureCopyPaths = [
+  'web/app/features/tools/features/image-compress.ts',
+  'web/app/features/tools/features/image-convert.ts',
+  'web/app/features/tools/features/favicon.ts',
+  'web/app/features/tools/features/json.ts',
+  'web/app/features/tools/features/timestamp.ts',
+  'web/app/features/tools/features/base64.ts',
+  'web/app/features/tools/features/url.ts',
+  'web/app/features/tools/features/url-qrcode.ts',
+  'web/app/features/tools/features/wifi-qrcode.ts',
+  'web/app/features/tools/features/text-qrcode.ts',
+  'web/app/features/tools/features/logo-qrcode.ts',
+  'web/app/features/tools/features/word-count.ts',
+  'web/app/features/tools/features/clean-spaces.ts',
+  'web/app/features/tools/features/width-convert.ts',
+  'web/app/features/tools/features/pdf-merge.ts',
+  'web/app/features/tools/features/pdf-split.ts',
 ] as const;
 
 test.each([
-  ['/json/', landingCopyPaths[0]],
-  ['/timestamp/', landingCopyPaths[1]],
-  ['/base64/', landingCopyPaths[2]],
-  ['/url/', landingCopyPaths[3]],
-  ['/favicon/', landingCopyPaths[4]],
-  ['/url-qrcode/', landingCopyPaths[5]],
-  ['/wifi-qrcode/', landingCopyPaths[6]],
-  ['/text-qrcode/', landingCopyPaths[7]],
-  ['/logo-qrcode/', landingCopyPaths[8]],
-  ['/pdf-merge/', landingCopyPaths[9]],
-  ['/word-count/', landingCopyPaths[10]],
-  ['/clean-spaces/', landingCopyPaths[11]],
-  ['/width-convert/', landingCopyPaths[12]],
-  ['/pdf-split/', landingCopyPaths[13]],
-] as const)(
-  '%s lastmod only tracks its own landing-page copy file',
-  (path, copyPath) => {
-    const sources = pageLastmodSources(path);
-    expect(sources).toContain(copyPath);
-    expect(
-      landingCopyPaths.filter((otherPath) => sources.includes(otherPath)),
-    ).toEqual([copyPath]);
-  },
-);
-
-test('首页 lastmod 追踪首页文案且不追踪落地页文案', () => {
-  const sources = pageLastmodSources('/');
-  expect(sources).toContain('web/app/routes/home-text.ts');
-  expect(landingCopyPaths.some((path) => sources.includes(path))).toBe(false);
+  ['/image-compress/', featureCopyPaths[0]],
+  ['/image-convert/', featureCopyPaths[1]],
+  ['/favicon/', featureCopyPaths[2]],
+  ['/json/', featureCopyPaths[3]],
+  ['/timestamp/', featureCopyPaths[4]],
+  ['/base64/', featureCopyPaths[5]],
+  ['/url/', featureCopyPaths[6]],
+  ['/url-qrcode/', featureCopyPaths[7]],
+  ['/wifi-qrcode/', featureCopyPaths[8]],
+  ['/text-qrcode/', featureCopyPaths[9]],
+  ['/logo-qrcode/', featureCopyPaths[10]],
+  ['/word-count/', featureCopyPaths[11]],
+  ['/clean-spaces/', featureCopyPaths[12]],
+  ['/width-convert/', featureCopyPaths[13]],
+  ['/pdf-merge/', featureCopyPaths[14]],
+  ['/pdf-split/', featureCopyPaths[15]],
+] as const)('%s lastmod 只追踪自己的功能页文案文件', (path, copyPath) => {
+  const sources = pageLastmodSources(path);
+  expect(sources).toContain(copyPath);
+  expect(
+    featureCopyPaths.filter((otherPath) => sources.includes(otherPath)),
+  ).toEqual([copyPath]);
 });
 
-test.each(['/image/', '/devformat/', '/qrcode/', '/text/', '/pdf/'] as const)(
-  '%s lastmod 追踪工具路径映射',
-  (path) => {
-    expect(pageLastmodSources(path)).toContain(
-      'web/app/features/tools/paths.ts',
-    );
-  },
-);
+test('首页 lastmod 追踪首页文案且不追踪单个功能页文案', () => {
+  const sources = pageLastmodSources('/');
+  expect(sources).toContain('web/app/routes/home-text.ts');
+  expect(featureCopyPaths.some((path) => sources.includes(path))).toBe(false);
+});

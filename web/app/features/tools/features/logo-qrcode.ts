@@ -1,17 +1,12 @@
-import { toolLanding } from '#/features/tools/index.ts';
-import { type PublicPage, pageTitle } from '#/lib/site-meta.ts';
-
-const { path, title, summary } = toolLanding('logo-qrcode');
-
-export const logoQrcodeLanding = {
-  page: {
-    path,
-    heading: title,
-    title: pageTitle(title),
-    description:
-      '在线生成带中心 Logo 的二维码，上传 JPG、PNG 或 WebP 图片后仍可扫描，图片只在浏览器本地读取。',
-    ogDescription: summary,
-  } satisfies PublicPage,
+export const logoQrcodeFeature = {
+  slug: 'logo-qrcode',
+  toolId: 'qrcode',
+  tab: 'url',
+  path: '/logo-qrcode/',
+  title: '带 Logo 二维码',
+  summary: '在二维码中心放入本地图片作为 Logo。',
+  description:
+    '在线生成带中心 Logo 的二维码，上传 JPG、PNG 或 WebP 图片后仍可扫描，图片只在浏览器本地读取。',
   usage:
     '打开后默认选中网址。先填写要编码的内容，再在中心 Logo 处选择 JPG、PNG 或 WebP 图片。带 Logo 时使用更高纠错等级，并把 Logo 放在中心、四周留出衬底，因此仍可扫描。可去掉 Logo，并下载 PNG 或 SVG。',
   faqs: [

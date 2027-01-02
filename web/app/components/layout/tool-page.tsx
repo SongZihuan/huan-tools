@@ -16,12 +16,18 @@ export function ToolPage({
   currentPath = toolPath(tool),
   heading = tool.title,
   description = tool.description,
+  usage,
+  faqs,
+  sectionIdPrefix = tool.slug,
   children,
 }: {
   tool: ToolDefinition;
   currentPath?: string;
   heading?: string;
   description?: string;
+  usage?: string;
+  faqs?: readonly { readonly question: string; readonly answer: string }[];
+  sectionIdPrefix?: string;
   children: ReactNode;
 }) {
   return (
@@ -34,11 +40,62 @@ export function ToolPage({
         <p className="text-sm">{layoutText.localProcessing}</p>
       </header>
       <div className="mt-10 sm:mt-12">{children}</div>
+      {usage && faqs ? (
+        <FeatureInformation
+          prefix={sectionIdPrefix}
+          usage={usage}
+          faqs={faqs}
+        />
+      ) : null}
       <div className="mt-16 sm:mt-24">
         <AuthorCard />
       </div>
       <DiscoverBand tool={tool} currentPath={currentPath} />
     </article>
+  );
+}
+
+function FeatureInformation({
+  prefix,
+  usage,
+  faqs,
+}: {
+  prefix: string;
+  usage: string;
+  faqs: readonly { readonly question: string; readonly answer: string }[];
+}) {
+  return (
+    <div className="mt-10 flex flex-col gap-10 sm:mt-12 sm:gap-12">
+      <section aria-labelledby={`${prefix}-usage`}>
+        <h2
+          id={`${prefix}-usage`}
+          className="font-heading text-2xl font-semibold tracking-tight"
+        >
+          {layoutText.usageHeading}
+        </h2>
+        <p className="text-muted-foreground mt-3 text-base leading-7">
+          {usage}
+        </p>
+      </section>
+      <section aria-labelledby={`${prefix}-faq`}>
+        <h2
+          id={`${prefix}-faq`}
+          className="font-heading text-2xl font-semibold tracking-tight"
+        >
+          {layoutText.faqHeading}
+        </h2>
+        <dl className="divide-border mt-4 divide-y border-y">
+          {faqs.map((item) => (
+            <div key={item.question} className="py-5">
+              <dt className="font-medium">{item.question}</dt>
+              <dd className="text-muted-foreground mt-2 text-base leading-7">
+                {item.answer}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </div>
   );
 }
 

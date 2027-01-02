@@ -33,7 +33,7 @@ test('预览模式 sitemap 的 loc 使用 SITE_URL', () => {
     SITE_NOINDEX: '1',
   });
   expect(readFileSync(join(dir, 'sitemap.xml'), 'utf8')).toContain(
-    '<loc>https://preview.example.com/image/</loc>',
+    '<loc>https://preview.example.com/image-compress/</loc>',
   );
 });
 
@@ -50,7 +50,7 @@ test('预览模式 _headers 带 noindex', () => {
 test('默认生产模式 sitemap 使用 config.json 的正式地址', () => {
   const dir = writePreview({ SITE_URL: '', SITE_NOINDEX: '' });
   expect(readFileSync(join(dir, 'sitemap.xml'), 'utf8')).toContain(
-    '<loc>https://tools.song-zh.com/devformat/</loc>',
+    '<loc>https://tools.song-zh.com/json/</loc>',
   );
 });
 

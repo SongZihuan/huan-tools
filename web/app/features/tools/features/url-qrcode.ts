@@ -1,17 +1,12 @@
-import { toolLanding } from '#/features/tools/index.ts';
-import { type PublicPage, pageTitle } from '#/lib/site-meta.ts';
-
-const { path, title, summary } = toolLanding('url-qrcode');
-
-export const urlQrcodeLanding = {
-  page: {
-    path,
-    heading: title,
-    title: pageTitle(title),
-    description:
-      '在线把网址生成二维码，填写链接后即可预览并导出 PNG 或 SVG，内容只在浏览器本地处理。',
-    ogDescription: summary,
-  } satisfies PublicPage,
+export const urlQrcodeFeature = {
+  slug: 'url-qrcode',
+  toolId: 'qrcode',
+  tab: 'url',
+  path: '/url-qrcode/',
+  title: '网址二维码生成',
+  summary: '把网址生成可扫描打开的二维码。',
+  description:
+    '在线把网址生成二维码，填写链接后即可预览并导出 PNG 或 SVG，内容只在浏览器本地处理。',
   usage:
     '打开后默认选中网址。输入要打开的链接，预览二维码后可下载 PNG 或 SVG。',
   faqs: [

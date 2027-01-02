@@ -29,66 +29,26 @@ export const NOT_FOUND_DESCRIPTION = '这个地址没有对应的页面。';
 
 export type PublicPath =
   | '/'
-  | '/image/'
-  | '/devformat/'
-  | '/qrcode/'
-  | '/text/'
-  | '/pdf/'
+  | '/image-compress/'
+  | '/image-convert/'
+  | '/favicon/'
   | '/json/'
   | '/timestamp/'
   | '/base64/'
   | '/url/'
-  | '/favicon/'
   | '/url-qrcode/'
   | '/wifi-qrcode/'
   | '/text-qrcode/'
   | '/logo-qrcode/'
-  | '/pdf-merge/'
   | '/word-count/'
   | '/clean-spaces/'
   | '/width-convert/'
+  | '/pdf-merge/'
   | '/pdf-split/'
   | '/privacy/'
   | '/terms/';
 
-type CorePublicPath = Exclude<
-  PublicPath,
-  | '/json/'
-  | '/timestamp/'
-  | '/base64/'
-  | '/url/'
-  | '/favicon/'
-  | '/url-qrcode/'
-  | '/wifi-qrcode/'
-  | '/text-qrcode/'
-  | '/logo-qrcode/'
-  | '/pdf-merge/'
-  | '/word-count/'
-  | '/clean-spaces/'
-  | '/width-convert/'
-  | '/pdf-split/'
->;
-
-export type ToolPagePath =
-  | '/image/'
-  | '/devformat/'
-  | '/qrcode/'
-  | '/text/'
-  | '/pdf/'
-  | '/json/'
-  | '/timestamp/'
-  | '/base64/'
-  | '/url/'
-  | '/favicon/'
-  | '/url-qrcode/'
-  | '/wifi-qrcode/'
-  | '/text-qrcode/'
-  | '/logo-qrcode/'
-  | '/pdf-merge/'
-  | '/word-count/'
-  | '/clean-spaces/'
-  | '/width-convert/'
-  | '/pdf-split/';
+type CorePublicPath = '/' | '/privacy/' | '/terms/';
 
 export type PublicPage = {
   readonly path: PublicPath;
@@ -119,46 +79,6 @@ const pages: Record<CorePublicPath, PublicPage> = {
     title: pageTitle('免费在线工具箱'),
     description: config.site.description,
     ogDescription: '本地处理的免费在线工具，不上传，免登录。',
-  },
-  '/image/': {
-    path: '/image/',
-    heading: '图片压缩与格式转换',
-    title: pageTitle('图片压缩与格式转换'),
-    description:
-      '在线压缩 JPG、PNG、WebP 图片，调整尺寸与格式互转，支持生成 favicon，全部在浏览器本地处理。',
-    ogDescription: '本地压缩图片，JPG、PNG、WebP 互转，一键生成 favicon。',
-  },
-  '/devformat/': {
-    path: '/devformat/',
-    heading: '开发者格式工具',
-    title: pageTitle('JSON 格式化与时间戳、Base64 转换'),
-    description:
-      '在线格式化和校验 JSON，秒与毫秒时间戳互转，Base64 和 URL 编解码，输入不离开浏览器。',
-    ogDescription: 'JSON 格式化、时间戳转换、Base64 与 URL 编解码。',
-  },
-  '/qrcode/': {
-    path: '/qrcode/',
-    heading: '二维码生成器',
-    title: pageTitle('二维码生成器'),
-    description:
-      '在线把网址、文本和 Wi-Fi 生成二维码，可自定义颜色和中心 Logo，并导出 PNG 或 SVG，全部在浏览器本地完成。',
-    ogDescription: '本地生成网址、文本和 Wi-Fi 二维码，可导出 PNG 与 SVG。',
-  },
-  '/text/': {
-    path: '/text/',
-    heading: '字数统计与文本清理',
-    title: pageTitle('字数统计与文本清理'),
-    description:
-      '在线统计字数、字符数、行数、段落数和阅读时长，并清理多余空格、空行、换行与全角半角，全部在浏览器本地完成。',
-    ogDescription: '本地统计字数并清理文本，不上传。',
-  },
-  '/pdf/': {
-    path: '/pdf/',
-    heading: 'PDF 合并与拆分',
-    title: pageTitle('PDF 合并与拆分'),
-    description:
-      '在线合并多个 PDF，或按页码范围拆分 PDF，全部在浏览器本地处理，不上传。',
-    ogDescription: '本地合并或拆分 PDF。',
   },
   '/privacy/': {
     path: '/privacy/',

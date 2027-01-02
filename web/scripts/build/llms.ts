@@ -1,10 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  toolLandingPages,
-  toolPublicPath,
-  toolSlugs,
-} from '../../app/features/tools/paths.ts';
+import { toolFeaturePages } from '../../app/features/tools/paths.ts';
 import {
   canonicalUrl,
   publicPage,
@@ -17,7 +13,7 @@ function linkUrl(path: string, origin?: string): string {
   return `${origin.replace(/\/$/, '')}${path.endsWith('/') ? path : `${path}/`}`;
 }
 
-/** llms.txt。页面与工具清单从公开路径清单和页面元数据自动派生。 */
+/** llms.txt。页面与功能清单从单一功能页表自动派生。 */
 export function llmsTxt(origin?: string): string {
   const privacy = publicPage('/privacy/');
   const terms = publicPage('/terms/');
@@ -29,11 +25,7 @@ export function llmsTxt(origin?: string): string {
     '## 页面与工具',
     '',
     `- [首页](${linkUrl('/', origin)})：${homeText.title}。`,
-    ...toolSlugs.map((slug) => {
-      const page = publicPage(toolPublicPath(slug));
-      return `- [${page.heading}](${linkUrl(page.path, origin)})：${page.ogDescription}`;
-    }),
-    ...toolLandingPages.map(
+    ...toolFeaturePages.map(
       (page) =>
         `- [${page.title}](${linkUrl(page.path, origin)})：${page.summary}`,
     ),
