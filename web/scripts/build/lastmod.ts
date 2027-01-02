@@ -3,6 +3,11 @@ import type { PublicPath } from '../../app/lib/site-meta.ts';
 
 const sharedSources = ['web/app/lib/site-meta.ts', 'web/config.json'];
 
+const featureDefinitionSources = [
+  'web/app/features/tools/features',
+  ':(exclude,glob)web/app/features/tools/features/**/*.test.ts',
+];
+
 const featureSources = [
   ...sharedSources,
   'web/app/routes.ts',
@@ -12,7 +17,7 @@ const featureSources = [
   'web/app/components/layout/text.ts',
   'web/app/features/tools/paths.ts',
   'web/app/features/tools/registry.ts',
-  'web/app/features/tools/features/index.ts',
+  ...featureDefinitionSources,
 ];
 
 const devformatSources = [
@@ -95,7 +100,7 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     'web/app/routes/home-text.ts',
     'web/app/features/tools/registry.ts',
     'web/app/features/tools/paths.ts',
-    'web/app/features/tools/features/index.ts',
+    ...featureDefinitionSources,
     'web/app/features/image/text.ts',
     'web/app/features/devformat/text.ts',
     'web/app/features/qrcode/text.ts',
