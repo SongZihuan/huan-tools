@@ -2,7 +2,7 @@ import { useLocation } from 'react-router';
 import { ToolPage } from '#/components/layout/index.ts';
 import { DevformatTool } from '#/features/devformat/index.ts';
 import { ImageTool } from '#/features/image/index.ts';
-import { PdfSplitTool } from '#/features/pdf/index.ts';
+import { PdfWorkbench } from '#/features/pdf/index.ts';
 import { QrcodeTool } from '#/features/qrcode/index.ts';
 import { TextTool } from '#/features/text/index.ts';
 import {
@@ -10,6 +10,8 @@ import {
   devformatTabForPath,
   imagePanelForPath,
   imagePathForPanel,
+  pdfModeForPath,
+  pdfPathForMode,
   qrcodeKindForPath,
   type ToolDefinition,
   textFocusForPath,
@@ -91,8 +93,10 @@ function toolBody(tool: ToolDefinition, pathname: string) {
   if (tool.id === 'text') {
     return <TextTool focus={textFocusForPath(pathname)} />;
   }
-  if (tool.id === 'pdf' && toolLandingPage(pathname)?.tab === 'split') {
-    return <PdfSplitTool />;
+  if (tool.id === 'pdf') {
+    return (
+      <PdfWorkbench mode={pdfModeForPath(pathname)} modeHref={pdfPathForMode} />
+    );
   }
   const Body = tool.Component;
   return <Body />;

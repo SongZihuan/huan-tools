@@ -1,8 +1,8 @@
 import { MAX_FILE_BYTES } from './core/accept.ts';
 
 export const pdfText = {
-  title: 'PDF 合并',
-  description: '在浏览器里合并多个 PDF，并可调整文件顺序。',
+  title: 'PDF 合并与拆分',
+  description: '在浏览器里合并多个 PDF，或按页码范围拆分 PDF。',
   keywords: ['PDF', '合并', 'PDF合并', '拆分', 'PDF拆分'],
   chooseFiles: '选择 PDF',
   replaceFile: '更换 PDF',

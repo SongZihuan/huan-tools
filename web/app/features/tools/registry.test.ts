@@ -44,6 +44,17 @@ test.each(tools)('工具 %s 至少有一个落地页', (tool) => {
   expect(toolLandingsFor(tool.id).length).toBeGreaterThan(0);
 });
 
+test.each([
+  ['merge', '/pdf-merge/'],
+  ['split', '/pdf-split/'],
+] as const)('PDF 功能 %s 有独立 path %s', (tab, path) => {
+  expect(
+    toolLandingsFor('pdf').some(
+      (page) => page.tab === tab && page.path === path,
+    ),
+  ).toBe(true);
+});
+
 test('空白搜索返回全部工具', () => {
   expect(toolsMatching('  ').map((tool) => tool.slug)).toEqual([
     'image',

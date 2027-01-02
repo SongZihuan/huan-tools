@@ -151,10 +151,11 @@ const pages: Record<CorePublicPath, PublicPage> = {
   },
   '/pdf/': {
     path: '/pdf/',
-    heading: 'PDF 合并',
-    title: pageTitle('PDF 合并'),
-    description: '在线合并多个 PDF，可调整顺序后下载，本地处理不上传。',
-    ogDescription: '本地合并多个 PDF，可调整顺序后下载。',
+    heading: 'PDF 合并与拆分',
+    title: pageTitle('PDF 合并与拆分'),
+    description:
+      '在线合并多个 PDF，或按页码范围拆分 PDF，全部在浏览器本地处理，不上传。',
+    ogDescription: '本地合并或拆分 PDF。',
   },
   '/privacy/': {
     path: '/privacy/',
