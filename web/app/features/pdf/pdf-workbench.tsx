@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import {
   Tabs,
@@ -22,6 +23,12 @@ export function PdfWorkbench({
     ['merge', pdfText.merge],
     ['split', pdfText.split],
   ] as const;
+  const [visited, setVisited] = useState<readonly PdfMode[]>(() => [mode]);
+  const mounted = visited.includes(mode) ? visited : [...visited, mode];
+
+  useEffect(() => {
+    setVisited((prev) => (prev.includes(mode) ? prev : [...prev, mode]));
+  }, [mode]);
 
   return (
     <Tabs value={mode} className="gap-6">
@@ -41,10 +48,10 @@ export function PdfWorkbench({
           </TabsTrigger>
         ))}
       </TabsList>
-      <TabsContent value="merge">
+      <TabsContent value="merge" keepMounted={mounted.includes('merge')}>
         <PdfTool />
       </TabsContent>
-      <TabsContent value="split">
+      <TabsContent value="split" keepMounted={mounted.includes('split')}>
         <PdfSplitTool />
       </TabsContent>
     </Tabs>
