@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { Button } from '#/components/ui/button.tsx';
 import {
   Dialog,
@@ -51,9 +52,11 @@ type Preview = {
 export function QrcodeTool({
   kind: initialKind = 'url',
   routePath = '',
+  kindHref,
 }: {
   kind?: QrKind;
   routePath?: string;
+  kindHref?: (kind: QrKind) => string;
 }) {
   const [kind, setKind] = useState<QrKind>(initialKind);
   const routePathRef = useRef(routePath);
@@ -196,6 +199,7 @@ export function QrcodeTool({
       <FieldGroup className="gap-6">
         <KindTabs
           kind={kind}
+          kindHref={kindHref}
           url={url}
           text={text}
           ssid={ssid}
@@ -341,6 +345,7 @@ function PreviewPane({ preview }: { preview: Preview | null }) {
 
 function KindTabs({
   kind,
+  kindHref,
   url,
   text,
   ssid,
@@ -356,6 +361,7 @@ function KindTabs({
   onHidden,
 }: {
   kind: QrKind;
+  kindHref?: (kind: QrKind) => string;
   url: string;
   text: string;
   ssid: string;
@@ -373,16 +379,30 @@ function KindTabs({
   return (
     <Tabs
       value={kind}
-      onValueChange={(value) => {
-        if (typeof value === 'string' && isQrKind(value)) onKind(value);
-      }}
+      onValueChange={
+        kindHref
+          ? undefined
+          : (value) => {
+              if (typeof value === 'string' && isQrKind(value)) onKind(value);
+            }
+      }
       className="gap-4"
     >
       <Field>
         <FieldLabel>{qrcodeText.kindLabel}</FieldLabel>
         <TabsList className="h-auto max-w-full flex-wrap">
           {qrKinds.map((item) => (
-            <TabsTrigger key={item} value={item} className="px-3">
+            <TabsTrigger
+              key={item}
+              value={item}
+              nativeButton={kindHref ? false : undefined}
+              className="px-3"
+              render={
+                kindHref ? (
+                  <Link to={kindHref(item)} preventScrollReset />
+                ) : undefined
+              }
+            >
               {qrcodeText.kinds[item]}
             </TabsTrigger>
           ))}

@@ -173,6 +173,11 @@ const pageSources: Record<PublicPath, readonly string[]> = {
     'web/app/routes/landings/favicon.ts',
     ...imageSources,
   ],
+  '/url-qrcode/': [
+    ...landingSources,
+    'web/app/routes/landings/url-qrcode.ts',
+    ...qrcodeSources,
+  ],
   '/wifi-qrcode/': [
     ...landingSources,
     'web/app/routes/landings/wifi-qrcode.ts',

@@ -29,6 +29,7 @@ test('单工具落地页路径带尾斜杠并映射到对应工具', () => {
     '/base64/',
     '/url/',
     '/favicon/',
+    '/url-qrcode/',
     '/wifi-qrcode/',
     '/text-qrcode/',
     '/logo-qrcode/',
@@ -42,6 +43,15 @@ test('单工具落地页路径带尾斜杠并映射到对应工具', () => {
 
 test.each(tools)('工具 %s 至少有一个落地页', (tool) => {
   expect(toolLandingsFor(tool.id).length).toBeGreaterThan(0);
+});
+
+test('二维码标签集合等于全部功能', () => {
+  expect(toolLandingsFor('qrcode').map((page) => page.path)).toEqual([
+    '/url-qrcode/',
+    '/wifi-qrcode/',
+    '/text-qrcode/',
+    '/logo-qrcode/',
+  ]);
 });
 
 test.each([

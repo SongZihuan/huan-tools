@@ -17,6 +17,8 @@ import {
   pdfModePaths,
   pdfPathForMode,
   qrcodeKindForPath,
+  qrcodeKindPaths,
+  qrcodePathForKind,
   textFocusForPath,
   toolLandingPages,
   toolLandingsFor,
@@ -44,6 +46,35 @@ test('首页输出指向所有主工具与独立落地页的 a href 链接', () 
   for (const page of toolLandingPages) {
     expect(markup).toContain(`href="${page.path}"`);
   }
+});
+
+test('首页二维码卡片标签链接到全部功能 path', () => {
+  const markup = renderInRouter(createElement(Home));
+
+  expect(toolLandingsFor('qrcode').map((page) => page.path)).toEqual([
+    '/url-qrcode/',
+    '/wifi-qrcode/',
+    '/text-qrcode/',
+    '/logo-qrcode/',
+  ]);
+  expect(markup).toContain('href="/qrcode/"');
+  expect(markup).toContain('href="/url-qrcode/"');
+  expect(markup).toContain('href="/wifi-qrcode/"');
+  expect(markup).toContain('href="/text-qrcode/"');
+  expect(markup).toContain('href="/logo-qrcode/"');
+});
+
+test('QrcodeTool 传入 kindHref 时每个选项卡渲染为对应功能 path 的 a href 链接', () => {
+  const markup = renderInRouter(
+    createElement(QrcodeTool, {
+      kind: 'url',
+      kindHref: qrcodePathForKind,
+    }),
+  );
+
+  expect(markup).toContain(`href="${qrcodeKindPaths.url}"`);
+  expect(markup).toContain(`href="${qrcodeKindPaths.text}"`);
+  expect(markup).toContain(`href="${qrcodeKindPaths.wifi}"`);
 });
 
 test('首页 PDF 卡片标签链接到合并与拆分功能 path', () => {

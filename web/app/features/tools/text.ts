@@ -20,6 +20,10 @@ export const toolsText = {
       title: 'Favicon 图标生成',
       summary: '从图片生成多尺寸 PNG 与 ICO 网站图标。',
     },
+    'url-qrcode': {
+      title: '网址二维码生成',
+      summary: '把网址生成可扫描打开的二维码。',
+    },
     'wifi-qrcode': {
       title: 'Wi-Fi 二维码生成',
       summary: '把 Wi-Fi 名称和密码生成可扫码连接的二维码。',

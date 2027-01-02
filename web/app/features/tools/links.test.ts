@@ -44,6 +44,7 @@ test('toolLandingsFor 只返回属于目标工具的独立落地页', () => {
     '/url/',
   ]);
   expect(qrcodeLandings).toEqual([
+    '/url-qrcode/',
     '/wifi-qrcode/',
     '/text-qrcode/',
     '/logo-qrcode/',

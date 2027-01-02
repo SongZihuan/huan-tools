@@ -8,6 +8,7 @@ import { pdfSplitLanding } from './pdf-split.ts';
 import { textQrcodeLanding } from './text-qrcode.ts';
 import { timestampLanding } from './timestamp.ts';
 import { urlLanding } from './url.ts';
+import { urlQrcodeLanding } from './url-qrcode.ts';
 import { widthConvertLanding } from './width-convert.ts';
 import { wifiQrcodeLanding } from './wifi-qrcode.ts';
 import { wordCountLanding } from './word-count.ts';
@@ -18,6 +19,7 @@ export const landingPages = {
   base64: base64Landing,
   url: urlLanding,
   favicon: faviconLanding,
+  'url-qrcode': urlQrcodeLanding,
   'wifi-qrcode': wifiQrcodeLanding,
   'text-qrcode': textQrcodeLanding,
   'logo-qrcode': logoQrcodeLanding,

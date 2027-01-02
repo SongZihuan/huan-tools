@@ -13,6 +13,7 @@ const expectedPaths = {
   base64: '/base64/',
   url: '/url/',
   favicon: '/favicon/',
+  'url-qrcode': '/url-qrcode/',
   'wifi-qrcode': '/wifi-qrcode/',
   'text-qrcode': '/text-qrcode/',
   'logo-qrcode': '/logo-qrcode/',
