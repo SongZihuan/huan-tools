@@ -2,12 +2,18 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { expect, test } from 'vitest';
-import { qrcodeText } from '#/features/qrcode/index.ts';
-import ToolRoute from './tool.tsx';
+import QrcodePage from './qrcode-page.tsx';
+import QrcodeShell from './qrcode-shell.tsx';
 
 type FakeEvent = {
   type: string;
   bubbles: boolean;
+  button: number;
+  metaKey: boolean;
+  altKey: boolean;
+  ctrlKey: boolean;
+  shiftKey: boolean;
+  defaultPrevented: boolean;
   target: FakeNode | null;
   currentTarget: FakeNode | null;
   preventDefault: () => void;
@@ -97,6 +103,7 @@ class FakeText extends FakeNode {
 
 class FakeElement extends FakeNode {
   tagName: string;
+  localName: string;
   attributes = new Map<string, string>();
   style = { setProperty() {}, removeProperty() {} };
   namespaceURI = 'http://www.w3.org/1999/xhtml';
@@ -106,6 +113,7 @@ class FakeElement extends FakeNode {
   constructor(tag: string) {
     super();
     this.tagName = tag.toUpperCase();
+    this.localName = tag.toLowerCase();
     this.nodeName = this.tagName;
   }
 
@@ -156,14 +164,23 @@ type FakeDocument = {
 };
 
 function fakeEvent(type: string, target: FakeNode): FakeEvent {
-  return {
+  const event: FakeEvent = {
     type,
     bubbles: true,
+    button: 0,
+    metaKey: false,
+    altKey: false,
+    ctrlKey: false,
+    shiftKey: false,
+    defaultPrevented: false,
     target,
     currentTarget: target,
-    preventDefault() {},
+    preventDefault() {
+      event.defaultPrevented = true;
+    },
     stopPropagation() {},
   };
+  return event;
 }
 
 function walk(node: FakeNode, visit: (node: FakeNode) => void) {
@@ -231,19 +248,19 @@ function installDom(): FakeDocument {
   return document;
 }
 
-function findButton(root: FakeNode, label: string): FakeElement {
+function findLink(root: FakeNode, href: string): FakeElement {
   let found: FakeElement | null = null;
   walk(root, (node) => {
     if (
       !found &&
       node instanceof FakeElement &&
-      node.tagName === 'BUTTON' &&
-      node.textContent === label
+      node.tagName === 'A' &&
+      node.getAttribute('href') === href
     ) {
       found = node;
     }
   });
-  if (!found) throw new Error(`Missing button: ${label}`);
+  if (!found) throw new Error(`Missing link: ${href}`);
   return found;
 }
 
@@ -253,8 +270,16 @@ async function renderQrcodeRoute() {
   document.body.appendChild(container);
   const router = createMemoryRouter(
     [
-      { path: '/qrcode/', Component: ToolRoute },
-      { path: '/logo-qrcode/', Component: ToolRoute },
+      {
+        Component: QrcodeShell,
+        children: [
+          { path: '/qrcode/', Component: QrcodePage },
+          { path: '/url-qrcode/', Component: QrcodePage },
+          { path: '/wifi-qrcode/', Component: QrcodePage },
+          { path: '/text-qrcode/', Component: QrcodePage },
+          { path: '/logo-qrcode/', Component: QrcodePage },
+        ],
+      },
     ],
     { initialEntries: ['/qrcode/'] },
   );
@@ -265,6 +290,7 @@ async function renderQrcodeRoute() {
   return {
     document,
     root,
+    router,
     navigate: async (path: string) => {
       await act(async () => {
         await router.navigate(path);
@@ -273,10 +299,19 @@ async function renderQrcodeRoute() {
   };
 }
 
-test('从 /qrcode/ 手选 Wi-Fi 后进入 /logo-qrcode/ 会回到网址选项卡', async () => {
+test('从 /qrcode/ 点击 Wi-Fi 标签后地址变为 /wifi-qrcode/', async () => {
   const view = await renderQrcodeRoute();
   await act(async () => {
-    findButton(view.document.body, qrcodeText.kinds.wifi).click();
+    findLink(view.document.body, '/wifi-qrcode/').click();
+  });
+  expect(view.router.state.location.pathname).toBe('/wifi-qrcode/');
+  view.root.unmount();
+});
+
+test('从 /wifi-qrcode/ 进入 /logo-qrcode/ 会回到网址选项卡', async () => {
+  const view = await renderQrcodeRoute();
+  await act(async () => {
+    findLink(view.document.body, '/wifi-qrcode/').click();
   });
   await view.navigate('/logo-qrcode/');
   expect(view.document.getElementById('qr-url')).not.toBeNull();

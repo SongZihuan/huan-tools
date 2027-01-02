@@ -7,6 +7,7 @@ import {
   pdfModeForPath,
   pdfPathForMode,
   qrcodeKindForPath,
+  qrcodePathForKind,
   textFocusForPath,
 } from './paths.ts';
 
@@ -41,6 +42,16 @@ test('Favicon 无尾斜杠路径仍识别对应面板', () => {
 });
 
 test.each([
+  ['url', '/url-qrcode/'],
+  ['text', '/text-qrcode/'],
+  ['wifi', '/wifi-qrcode/'],
+] as const)('切换到二维码 %s 功能导航到规范路径', (kind, path) => {
+  expect(qrcodePathForKind(kind)).toBe(path);
+  expect(qrcodeKindForPath(path)).toBe(kind);
+});
+
+test.each([
+  ['/url-qrcode/', 'url'],
   ['/wifi-qrcode/', 'wifi'],
   ['/text-qrcode/', 'text'],
   ['/logo-qrcode/', 'url'],

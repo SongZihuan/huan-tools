@@ -20,6 +20,7 @@ export {
   type QrcodeKindPath,
   qrcodeKindForPath,
   qrcodeKindPaths,
+  qrcodePathForKind,
   type TextFocusPath,
   type ToolSlug,
   textFocusForPath,

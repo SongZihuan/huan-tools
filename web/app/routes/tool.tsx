@@ -13,6 +13,7 @@ import {
   pdfModeForPath,
   pdfPathForMode,
   qrcodeKindForPath,
+  qrcodePathForKind,
   type ToolDefinition,
   textFocusForPath,
   toolByPathname,
@@ -87,7 +88,11 @@ function toolBody(tool: ToolDefinition, pathname: string) {
   }
   if (tool.id === 'qrcode') {
     return (
-      <QrcodeTool kind={qrcodeKindForPath(pathname)} routePath={pathname} />
+      <QrcodeTool
+        kind={qrcodeKindForPath(pathname)}
+        routePath={pathname}
+        kindHref={qrcodePathForKind}
+      />
     );
   }
   if (tool.id === 'text') {
